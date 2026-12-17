@@ -59,7 +59,8 @@ export default function DeadLetterTable({
     [deliveries, staleIds]
   );
   const items = useMemo(
-    () => toDeadLetterItems(visibleDeliveries, { webhookUrl, exhaustedAttempts }),
+    () =>
+      toDeadLetterItems(visibleDeliveries, { webhookUrl, exhaustedAttempts }),
     [visibleDeliveries, webhookUrl, exhaustedAttempts]
   );
 
@@ -119,7 +120,9 @@ export default function DeadLetterTable({
   };
 
   return (
-    <div className={cn('rounded-xl border border-slate-200 bg-white', className)}>
+    <div
+      className={cn('rounded-xl border border-slate-200 bg-white', className)}
+    >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
@@ -196,7 +199,11 @@ export default function DeadLetterTable({
               </th>
               {['Event', 'Endpoint', 'Error', 'Retries', 'Last attempt'].map(
                 (column) => (
-                  <th key={column} scope="col" className="px-4 py-2 font-medium">
+                  <th
+                    key={column}
+                    scope="col"
+                    className="px-4 py-2 font-medium"
+                  >
                     {column}
                   </th>
                 )
@@ -206,7 +213,10 @@ export default function DeadLetterTable({
           <tbody data-testid="dead-letter-rows">
             {isLoading && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-slate-400">
+                <td
+                  colSpan={6}
+                  className="px-4 py-6 text-center text-slate-400"
+                >
                   Loading dead-letter queue…
                 </td>
               </tr>
@@ -214,7 +224,10 @@ export default function DeadLetterTable({
 
             {!isLoading && items.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-6 text-center text-slate-400">
+                <td
+                  colSpan={6}
+                  className="px-4 py-6 text-center text-slate-400"
+                >
                   Nothing in the dead-letter queue. All dispatches succeeded.
                 </td>
               </tr>

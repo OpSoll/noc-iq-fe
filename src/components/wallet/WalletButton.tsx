@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { getAddress, isConnected, requestAccess } from '@stellar/freighter-api';
 
 import QrCodeModal from '@/components/wallet/QrCodeModal';
@@ -25,20 +25,15 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
 
   // Connection state lives in the store, so a disconnect genuinely resets the
   // app-wide wallet context rather than just this component's local state.
+  // The store value is the single source of truth — no local mirror to sync.
   // (Closes #657)
-  const storePublicKey = useWalletStore((state) => state.publicKey);
+  const publicKey = useWalletStore((state) => state.publicKey);
   const connect = useWalletStore((state) => state.connect);
   const disconnect = useWalletStore((state) => state.disconnect);
 
-  const [publicKey, setPublicKey] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [hasFreighter, setHasFreighter] = useState<boolean>(true);
   const [isQrOpen, setIsQrOpen] = useState<boolean>(false);
-
-  // Reflect store changes (e.g. a disconnect triggered elsewhere) locally.
-  useEffect(() => {
-    if (storePublicKey === null) setPublicKey(null);
-  }, [storePublicKey]);
 
   // Auto-connect check on mount if previously authorized
   useEffect(() => {
@@ -48,7 +43,6 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
         if (connected.isConnected) {
           const { address } = await getAddress();
           if (address) {
-            setPublicKey(address);
             connect({ publicKey: address, network });
             if (onConnect) onConnect(address);
           }
@@ -72,7 +66,6 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
 
       const { address } = await requestAccess();
       if (address) {
-        setPublicKey(address);
         connect({ publicKey: address, network });
         if (onConnect) onConnect(address);
       }
@@ -91,7 +84,6 @@ export const WalletButton: React.FC<WalletButtonProps> = ({
    */
   const handleDisconnect = () => {
     disconnect();
-    setPublicKey(null);
     setIsQrOpen(false);
     toast('Wallet disconnected', 'success');
     onDisconnect?.();

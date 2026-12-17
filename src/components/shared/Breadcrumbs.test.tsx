@@ -62,22 +62,26 @@ describe('Breadcrumbs', () => {
   it('marks only the final crumb as the current page', () => {
     render(<Breadcrumbs pathname="/outages/incident/timeline" />);
 
-    const current = screen.getAllByText(/Home|Outages|Timeline/).filter(
-      (el) => el.getAttribute('aria-current') === 'page'
-    );
+    const current = screen
+      .getAllByText(/Home|Outages|Timeline/)
+      .filter((el) => el.getAttribute('aria-current') === 'page');
     expect(current).toHaveLength(1);
     expect(current[0]).toHaveTextContent('Timeline');
   });
 
   it('does not link the current page', () => {
     render(<Breadcrumbs pathname="/outages" />);
-    expect(screen.queryByRole('link', { name: 'Outages' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: 'Outages' })
+    ).not.toBeInTheDocument();
   });
 
   it('uses friendly labels rather than raw segments', () => {
     render(<Breadcrumbs pathname="/bulk-import/history" />);
 
-    expect(screen.getByRole('link', { name: 'Bulk Import' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Bulk Import' })
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'History' })).toBeInTheDocument();
   });
 

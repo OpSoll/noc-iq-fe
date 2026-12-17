@@ -10,7 +10,7 @@
  * Closes #614 – Outage Table: Add date range calendar filter picker
  */
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 type PresetName = 'today' | '7d' | 'this-month' | 'custom';
 type PresetLabel = 'Today' | 'Past 7 Days' | 'This Month' | 'Custom';
@@ -76,7 +76,9 @@ function isWithinRange(
 ): boolean {
   if (!range.from && !range.to) return true;
   const d = new Date(outageDate).setHours(0, 0, 0, 0);
-  const from = range.from ? new Date(range.from).setHours(0, 0, 0, 0) : -Infinity;
+  const from = range.from
+    ? new Date(range.from).setHours(0, 0, 0, 0)
+    : -Infinity;
   const to = range.to ? new Date(range.to).setHours(0, 0, 0, 0) : Infinity;
   return d >= from && d <= to;
 }
@@ -93,10 +95,10 @@ function todayRange(): { from: string; to: string } {
 
 function sevenDRange(): { from: string; to: string } {
   const now = new Date();
-  const from = formatDate(now);
-  const to = formatDate(
+  const from = formatDate(
     new Date(now.getTime() - 7 * 86400000) // 7 days ago
   );
+  const to = formatDate(now);
   return { from, to };
 }
 
@@ -134,10 +136,26 @@ export function DateRangePicker({
   const [internalValue, setInternalValue] = useState(value);
   const [focused, setFocused] = useState<'from' | 'to' | null>(null);
 
+  // Adopt externally driven range changes during render (guarded by the last
+  // adopted value) instead of syncing them through an effect.
+  const [adoptedValue, setAdoptedValue] = useState(value);
+  if (adoptedValue !== value) {
+    setAdoptedValue(value);
+    setInternalValue(value);
+  }
+
   // Default presets if none provided
   const presets = propsPresets ?? [
-    { name: 'today', label: 'Today', callback: () => setInternalValue(todayRange()) },
-    { name: '7d', label: 'Past 7 Days', callback: () => setInternalValue(sevenDRange()) },
+    {
+      name: 'today',
+      label: 'Today',
+      callback: () => setInternalValue(todayRange()),
+    },
+    {
+      name: '7d',
+      label: 'Past 7 Days',
+      callback: () => setInternalValue(sevenDRange()),
+    },
     {
       name: 'this-month',
       label: 'This Month',
@@ -150,13 +168,8 @@ export function DateRangePicker({
     },
   ];
 
-  // Sync internal value with prop changes
-  useEffect(() => {
-    setInternalValue(value);
-  }, [value]);
-
   // Apply a preset selection
-  const applyPreset = (p: typeof presets[number]) => {
+  const applyPreset = (p: (typeof presets)[number]) => {
     p.callback();
     const range = todayRange();
     if (range) onChange(range);
@@ -196,20 +209,18 @@ export function DateRangePicker({
 
       {/* Custom date range inputs (mounted when focused) */}
       {focused && (
-        <div
-          className="absolute right-0 mt-2 w-64 rounded-md border border-slate-300 bg-white shadow-lg p-4 max-h-[300px] overflow-y-auto z-20"
-        >
+        <div className="absolute right-0 mt-2 w-64 rounded-md border border-slate-300 bg-white shadow-lg p-4 max-h-[300px] overflow-y-auto z-20">
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">
-              From
-            </label>
+            <label className="block text-sm font-medium mb-1">From</label>
             <input
               type="date"
-              value = {internalValue.from}
+              value={internalValue.from}
               onChange={(e) => {
                 const range = customRange(
                   e.target as HTMLInputElement,
-                  document.querySelector('input[type="date"]') as HTMLInputElement
+                  document.querySelector(
+                    'input[type="date"]'
+                  ) as HTMLInputElement
                 );
                 if (range) onChange(range);
               }}
@@ -218,9 +229,7 @@ export function DateRangePicker({
             />
           </div>
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">
-              To
-            </label>
+            <label className="block text-sm font-medium mb-1">To</label>
             <input
               type="date"
               value={internalValue.to}

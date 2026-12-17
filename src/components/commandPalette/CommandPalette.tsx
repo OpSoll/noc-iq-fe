@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -25,7 +32,11 @@ import { cn } from '@/lib/utils';
  */
 
 export interface CommandPaletteProps {
-  outages?: Array<{ id: string; siteId?: string | null; severity?: string | null }>;
+  outages?: Array<{
+    id: string;
+    siteId?: string | null;
+    severity?: string | null;
+  }>;
   sites?: Array<{ id: string; name?: string | null }>;
   extraCommands?: CommandItem[];
   /** Controlled open state; omit to let the component own the shortcut. */
@@ -55,17 +66,22 @@ export default function CommandPalette({
 
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const isOpen = controlledOpen ?? uncontrolledOpen;
+  const [query, setQuery] = useState('');
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const setOpen = useCallback(
     (next: boolean) => {
       if (controlledOpen === undefined) setUncontrolledOpen(next);
+      if (next) {
+        // Opening always starts from a clean query and highlight; doing it in
+        // the handler keeps the effect below free of synchronous setState.
+        setQuery('');
+        setSelectedIndex(0);
+      }
       onOpenChange?.(next);
     },
     [controlledOpen, onOpenChange]
   );
-
-  const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const commands = useMemo(
     () => buildCommandSet({ outages, sites, extraCommands }),
@@ -76,10 +92,9 @@ export default function CommandPalette({
     [commands, query]
   );
 
-  // Keep the highlight in range as the result set changes size.
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
+  // Keep the highlight in range as the result set changes size. The clamp is
+  // derived at render, and the hard reset happens in the input handler.
+  const activeIndex = Math.min(selectedIndex, Math.max(0, results.length - 1));
 
   // Global Cmd+K / Ctrl+K from anywhere in the app.
   useEffect(() => {
@@ -93,9 +108,9 @@ export default function CommandPalette({
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [isOpen, setOpen]);
 
+  // Focus the palette input whenever the dialog opens.
   useEffect(() => {
     if (isOpen) {
-      setQuery('');
       inputRef.current?.focus();
     }
   }, [isOpen]);
@@ -130,7 +145,7 @@ export default function CommandPalette({
         break;
       case 'Enter': {
         event.preventDefault();
-        const command = results[selectedIndex];
+        const command = results[activeIndex];
         if (command) run(command);
         break;
       }
@@ -165,15 +180,18 @@ export default function CommandPalette({
           id="command-palette-input"
           ref={inputRef}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedIndex(0);
+          }}
           onKeyDown={handleKeyDown}
           placeholder="Search commands, outages, and sites…"
           role="combobox"
           aria-expanded="true"
           aria-controls={listboxId}
           aria-activedescendant={
-            results[selectedIndex]
-              ? `${listboxId}-${results[selectedIndex].id}`
+            results[activeIndex]
+              ? `${listboxId}-${results[activeIndex].id}`
               : undefined
           }
           data-testid="command-palette-input"
@@ -207,14 +225,14 @@ export default function CommandPalette({
                         type="button"
                         id={`${listboxId}-${command.id}`}
                         role="option"
-                        aria-selected={index === selectedIndex}
+                        aria-selected={index === activeIndex}
                         onClick={() => run(command)}
                         onMouseMove={() => setSelectedIndex(index)}
                         data-testid="command-palette-option"
                         data-command-id={command.id}
                         className={cn(
                           'flex w-full items-center gap-3 px-4 py-2 text-left text-sm',
-                          index === selectedIndex
+                          index === activeIndex
                             ? 'bg-indigo-50 text-indigo-900'
                             : 'text-slate-700 hover:bg-slate-50'
                         )}
@@ -253,10 +271,14 @@ export default function CommandPalette({
  * `index` is the position in the flat, rank-ordered list — that is what the
  * keyboard highlight tracks, so grouping for display must not renumber it.
  */
-function groupResults(
-  results: RankedCommand[]
-): Array<{ group: string; items: Array<{ command: RankedCommand; index: number }> }> {
-  const groups = new Map<string, Array<{ command: RankedCommand; index: number }>>();
+function groupResults(results: RankedCommand[]): Array<{
+  group: string;
+  items: Array<{ command: RankedCommand; index: number }>;
+}> {
+  const groups = new Map<
+    string,
+    Array<{ command: RankedCommand; index: number }>
+  >();
 
   results.forEach((command, index) => {
     const existing = groups.get(command.group);
@@ -264,8 +286,9 @@ function groupResults(
     else groups.set(command.group, [{ command, index }]);
   });
 
-  const ordered = (GROUP_ORDER.filter((group) => groups.has(group)) as readonly string[])
-    .map((group) => ({ group, items: groups.get(group)! }));
+  const ordered = (
+    GROUP_ORDER.filter((group) => groups.has(group)) as readonly string[]
+  ).map((group) => ({ group, items: groups.get(group)! }));
 
   const extra = Array.from(groups.entries())
     .filter(([group]) => !(GROUP_ORDER as readonly string[]).includes(group))

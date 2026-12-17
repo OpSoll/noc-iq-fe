@@ -119,8 +119,16 @@ export default function OutageDetailsPage() {
   const { user } = useSession();
   const id = params?.id;
 
-  const [outage, setOutage] = useState<Outage | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The loaded outage is keyed by the route id it belongs to, so navigating
+  // between detail pages derives a fresh loading state instead of flashing
+  // the previous outage's data.
+  const [loaded, setLoaded] = useState<{ id: string; outage: Outage } | null>(
+    null
+  );
+  const [loadFailure, setLoadFailure] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
   const [isResolveModalOpen, setIsResolveModalOpen] = useState(false);
@@ -143,28 +151,38 @@ export default function OutageDetailsPage() {
 
   const abortRef = useRef<AbortController | null>(null);
 
+  const outage = loaded?.id === id ? loaded.outage : null;
+  const loadError = loadFailure?.id === id ? loadFailure.message : null;
+  const loading = Boolean(id) && outage === null && loadError === null;
+
+  function applyOutage(next: Outage) {
+    if (!id) return;
+    setLoaded({ id, outage: next });
+    setLoadFailure(null);
+  }
+
   useEffect(() => {
     if (!id) return;
 
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-
-    setLoading(true);
-    setError(null);
+    let active = true;
 
     getOutage(id, { signal: controller.signal })
       .then((data) => {
-        setOutage(data);
-        setLoading(false);
+        if (!active) return;
+        setLoaded({ id, outage: data });
+        setLoadFailure(null);
       })
       .catch((err: unknown) => {
+        if (!active) return;
         if ((err as { name?: string }).name === 'CanceledError') return;
-        setError(getErrorMessage(err));
-        setLoading(false);
+        setLoadFailure({ id, message: getErrorMessage(err) });
       });
 
     return () => {
+      active = false;
       controller.abort();
     };
   }, [id]);
@@ -176,7 +194,9 @@ export default function OutageDetailsPage() {
     const controller = new AbortController();
     const intervalId = setInterval(() => {
       getOutage(id, { signal: controller.signal })
-        .then((data) => setOutage(data))
+        .then((data) => {
+          setLoaded((prev) => (prev?.id === id ? { id, outage: data } : prev));
+        })
         .catch((err: unknown) => {
           if ((err as { name?: string }).name !== 'CanceledError') {
             console.error('Poll error:', err);
@@ -212,7 +232,7 @@ export default function OutageDetailsPage() {
       const statusChanged =
         editForm.status !== undefined && editForm.status !== outage.status;
       const updated = await updateOutage(id, editForm);
-      setOutage({ ...outage, ...updated });
+      applyOutage({ ...outage, ...updated });
       setEditing(false);
       toast('Outage updated.', 'success');
       if (statusChanged) {
@@ -231,7 +251,7 @@ export default function OutageDetailsPage() {
     setError(null);
     try {
       const updated = await resolveOutage(id, { mttr_minutes: mttrMinutes });
-      setOutage({ ...updated.outage, sla_status: updated.sla });
+      applyOutage({ ...updated.outage, sla_status: updated.sla });
       setResolutionPayment(updated.payment);
       setIsResolveModalOpen(false);
       toast('Outage resolved successfully.', 'success');
@@ -268,7 +288,7 @@ export default function OutageDetailsPage() {
         timestamp: new Date().toISOString(),
         actor: user?.full_name ?? user?.email ?? user?.id ?? null,
       };
-      setOutage({
+      applyOutage({
         ...response.outage,
         severity: escalationSeverity,
         severity_escalations: response.outage.severity_escalations ?? [
@@ -297,7 +317,7 @@ export default function OutageDetailsPage() {
     setTimelineError(null);
     try {
       const data = await getOutage(id);
-      setOutage(data);
+      applyOutage(data);
     } catch (err) {
       setTimelineError(getErrorMessage(err));
     }
@@ -331,7 +351,7 @@ export default function OutageDetailsPage() {
     );
   }
 
-  if (error && !outage) {
+  if (loadError) {
     return (
       <RouteErrorState
         title="Error loading outage"
@@ -358,21 +378,21 @@ export default function OutageDetailsPage() {
 
   return (
     <TooltipProvider>
-    <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Outage {outage.id}
-          </h1>
-          <Badge
-            variant={outage.status === 'open' ? 'destructive' : 'default'}
-            className="uppercase"
-          >
-            {outage.status}
-          </Badge>
-        </div>
-        <div className="flex items-center gap-2 no-print">
-          <PrintButton />
+      <div className="container mx-auto max-w-4xl space-y-6 px-4 py-8">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <h1 className="text-3xl font-bold tracking-tight">
+              Outage {outage.id}
+            </h1>
+            <Badge
+              variant={outage.status === 'open' ? 'destructive' : 'default'}
+              className="uppercase"
+            >
+              {outage.status}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-2 no-print">
+            <PrintButton />
             <button
               type="button"
               onClick={() => {
@@ -392,524 +412,524 @@ export default function OutageDetailsPage() {
             >
               Escalate Severity
             </button>
-          {!editing && (
+            {!editing && (
+              <button
+                onClick={startEdit}
+                aria-label="Edit outage"
+                className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                Edit
+              </button>
+            )}
             <button
-              onClick={startEdit}
-              aria-label="Edit outage"
-              className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              onClick={() => setIsResolveModalOpen(true)}
+              disabled={isResolved || resolving}
+              className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+                isResolved
+                  ? 'cursor-not-allowed bg-gray-100 text-gray-500'
+                  : 'bg-blue-600 text-white hover:bg-blue-700'
+              }`}
             >
-              Edit
+              {isResolved
+                ? 'Outage Resolved'
+                : resolving
+                  ? 'Resolving…'
+                  : 'Resolve Outage'}
             </button>
-          )}
-          <button
-            onClick={() => setIsResolveModalOpen(true)}
-            disabled={isResolved || resolving}
-            className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
-              isResolved
-                ? 'cursor-not-allowed bg-gray-100 text-gray-500'
-                : 'bg-blue-600 text-white hover:bg-blue-700'
-            }`}
-          >
-            {isResolved
-              ? 'Outage Resolved'
-              : resolving
-                ? 'Resolving…'
-                : 'Resolve Outage'}
-          </button>
-          <button
-            onClick={() => {
-              setShowDeleteConfirm(true);
-              setDeleteError(null);
-            }}
-            aria-label="Delete outage"
-            className="rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
-          >
-            Delete
-          </button>
+            <button
+              onClick={() => {
+                setShowDeleteConfirm(true);
+                setDeleteError(null);
+              }}
+              aria-label="Delete outage"
+              className="rounded-md border border-red-200 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+            >
+              Delete
+            </button>
+          </div>
         </div>
-      </div>
 
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
-          {error}
-        </div>
-      )}
+        {error && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+            {error}
+          </div>
+        )}
 
-      {editing && (
-        <Card className="no-print">
-          <CardHeader className="pb-3">
-            <CardTitle>Edit Outage</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="mb-1 block font-medium text-slate-700">
-                  Site Name
-                </label>
-                <input
-                  className="w-full rounded-md border border-slate-200 px-3 py-2"
-                  value={editForm.site_name ?? ''}
-                  onChange={(e) =>
-                    setEditForm((f) => ({ ...f, site_name: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <label className="mb-1 block font-medium text-slate-700">
-                  Severity
-                </label>
-                <select
-                  className="w-full rounded-md border border-slate-200 px-3 py-2"
-                  value={editForm.severity ?? ''}
-                  onChange={(e) =>
-                    setEditForm((f) => ({
-                      ...f,
-                      severity: e.target.value as Severity,
-                    }))
-                  }
-                >
-                  {(['critical', 'high', 'medium', 'low'] as Severity[]).map(
-                    (s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    )
-                  )}
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block font-medium text-slate-700">
-                  Status
-                </label>
-                <select
-                  className="w-full rounded-md border border-slate-200 px-3 py-2"
-                  value={editForm.status ?? ''}
-                  onChange={(e) =>
-                    setEditForm((f) => ({
-                      ...f,
-                      status: e.target.value as OutageStatus,
-                    }))
-                  }
-                >
-                  <option value="open">open</option>
-                  <option value="resolved">resolved</option>
-                </select>
-              </div>
-              <div>
-                <label className="mb-1 block font-medium text-slate-700">
-                  Assigned To
-                </label>
-                <input
-                  className="w-full rounded-md border border-slate-200 px-3 py-2"
-                  value={editForm.assigned_to ?? ''}
-                  onChange={(e) =>
+        {editing && (
+          <Card className="no-print">
+            <CardHeader className="pb-3">
+              <CardTitle>Edit Outage</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">
+                    Site Name
+                  </label>
+                  <input
+                    className="w-full rounded-md border border-slate-200 px-3 py-2"
+                    value={editForm.site_name ?? ''}
+                    onChange={(e) =>
+                      setEditForm((f) => ({ ...f, site_name: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">
+                    Severity
+                  </label>
+                  <select
+                    className="w-full rounded-md border border-slate-200 px-3 py-2"
+                    value={editForm.severity ?? ''}
+                    onChange={(e) =>
+                      setEditForm((f) => ({
+                        ...f,
+                        severity: e.target.value as Severity,
+                      }))
+                    }
+                  >
+                    {(['critical', 'high', 'medium', 'low'] as Severity[]).map(
+                      (s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      )
+                    )}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">
+                    Status
+                  </label>
+                  <select
+                    className="w-full rounded-md border border-slate-200 px-3 py-2"
+                    value={editForm.status ?? ''}
+                    onChange={(e) =>
+                      setEditForm((f) => ({
+                        ...f,
+                        status: e.target.value as OutageStatus,
+                      }))
+                    }
+                  >
+                    <option value="open">open</option>
+                    <option value="resolved">resolved</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block font-medium text-slate-700">
+                    Assigned To
+                  </label>
+                  <input
+                    className="w-full rounded-md border border-slate-200 px-3 py-2"
+                    value={editForm.assigned_to ?? ''}
+                    onChange={(e) =>
                       setEditForm((f) => ({
                         ...f,
                         assigned_to: e.target.value,
                       }))
+                    }
+                  />
+                </div>
+              </div>
+              <div>
+                <label
+                  htmlFor="outage-description"
+                  className="mb-1 block font-medium text-slate-700"
+                >
+                  Description
+                </label>
+                <TextArea
+                  id="outage-description"
+                  maxLength={500}
+                  className="w-full rounded-md border border-slate-200 px-3 py-2"
+                  rows={3}
+                  value={editForm.description ?? ''}
+                  onChange={(e) =>
+                    setEditForm((f) => ({ ...f, description: e.target.value }))
                   }
                 />
               </div>
-            </div>
-            <div>
-              <label
-                htmlFor="outage-description"
-                className="mb-1 block font-medium text-slate-700"
-              >
-                Description
-              </label>
-              <TextArea
-                id="outage-description"
-                maxLength={500}
-                className="w-full rounded-md border border-slate-200 px-3 py-2"
-                rows={3}
-                value={editForm.description ?? ''}
-                onChange={(e) =>
-                  setEditForm((f) => ({ ...f, description: e.target.value }))
-                }
-              />
-            </div>
-            <div>
-              <label className="mb-1 block font-medium text-slate-700">
-                Affected Services (comma-separated)
-              </label>
-              <input
-                className="w-full rounded-md border border-slate-200 px-3 py-2"
-                value={(editForm.affected_services ?? []).join(', ')}
-                onChange={(e) =>
-                  setEditForm((f) => ({
-                    ...f,
-                    affected_services: e.target.value
-                      .split(',')
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  }))
-                }
-              />
-            </div>
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                onClick={() => setEditing(false)}
-                className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => void handleSaveEdit()}
-                disabled={saving}
-                className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-              >
-                {saving ? 'Saving…' : 'Save Changes'}
-              </button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Metadata</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Site Name</span>
-              <span className="font-medium">{outage.site_name}</span>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Severity</span>
-              <Badge
-                variant={
-                  outage.severity === 'high' ? 'destructive' : 'secondary'
-                }
-              >
-                {outage.severity}
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Timeline</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Started At</span>
-              <span className="font-medium">
-                {formatTimestampWithTimeZone(outage.detected_at)}
-              </span>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Resolved At</span>
-              <span className="font-medium">
-                {outage.resolved_at
-                  ? formatTimestampWithTimeZone(outage.resolved_at)
-                  : 'Ongoing'}
-              </span>
-            </div>
-            {!outage.resolved_at && (
-              <>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Duration</span>
-                  <OutageDurationCounter
-                    detectedAt={outage.detected_at}
-                    status={outage.status}
-                  />
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>SLA Result</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {outage.sla_status ? (
-              <>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Status</span>
-                  {/* #985: focusable badge so keyboard users get the SLA explanation too. */}
-                  <span
-                    tabIndex={0}
-                    role="img"
-                    data-testid="sla-status-badge"
-                    title={getSlaStatusBadgeTooltip(
-                      outage.sla_status,
-                      outage.sla_status.reason_code
-                    )}
-                    aria-label={`SLA status ${outage.sla_status.status}. ${getSlaStatusBadgeTooltip(
-                      outage.sla_status,
-                      outage.sla_status.reason_code
-                    )}`}
-                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    {outage.sla_status.status}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Rating</span>
-                  <span
-                    tabIndex={0}
-                    role="img"
-                    data-testid="sla-rating-badge"
-                    title={getSlaRatingTooltip(outage.sla_status)}
-                    aria-label={`SLA rating ${outage.sla_status.rating}. ${getSlaRatingTooltip(
-                      outage.sla_status
-                    )}`}
-                    className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                  >
-                    {outage.sla_status.rating}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Amount</span>
-                  <span
-                    tabIndex={0}
-                    role="img"
-                    data-testid="sla-amount-badge"
-                    title={getSlaAmountTooltip(outage.sla_status)}
-                    aria-label={`SLA amount ${outage.sla_status.amount}. ${getSlaAmountTooltip(
-                      outage.sla_status
-                    )}`}
-                    className={`font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${outage.sla_status.amount > 0 ? 'text-green-600' : 'text-red-600'}`}
-                  >
-                    {outage.sla_status.amount > 0 ? '+' : ''}
-                    {outage.sla_status.amount}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <span className="italic text-muted-foreground">
-                No SLA computed yet.
-              </span>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-3">
-            <CardTitle>Resolution Payment</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            {resolutionPayment ? (
-              <>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Status</span>
-                  <Badge variant="outline">{resolutionPayment.status}</Badge>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Amount</span>
-                  <span className="font-medium text-slate-900">
-                    {resolutionPayment.amount} {resolutionPayment.asset_code}
-                  </span>
-                </div>
-                <Separator />
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-muted-foreground">Transaction</span>
-                  <span className="break-all text-right font-mono text-xs text-slate-900">
-                    {resolutionPayment.transaction_hash}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <span className="italic text-muted-foreground">
-                Resolve the outage to view the generated payment record.
-              </span>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="md:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle>Impact</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Affected Services</span>
-              <span className="font-medium">
-                {outage.affected_services.length > 0
-                  ? outage.affected_services.join(', ')
-                  : 'Not provided'}
-              </span>
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Subscribers</span>
-              <span className="font-medium">
-                {outage.affected_subscribers ?? 'Unknown'}
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="md:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle>Outage History</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {timelineError ? (
-              <div className="space-y-2">
-                <p className="text-sm text-red-600">{timelineError}</p>
+              <div>
+                <label className="mb-1 block font-medium text-slate-700">
+                  Affected Services (comma-separated)
+                </label>
+                <input
+                  className="w-full rounded-md border border-slate-200 px-3 py-2"
+                  value={(editForm.affected_services ?? []).join(', ')}
+                  onChange={(e) =>
+                    setEditForm((f) => ({
+                      ...f,
+                      affected_services: e.target.value
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                    }))
+                  }
+                />
+              </div>
+              <div className="flex justify-end gap-2 pt-1">
                 <button
-                  type="button"
-                  onClick={() => void retryTimeline()}
-                  className="rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  onClick={() => setEditing(false)}
+                  className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
-                  Retry
+                  Cancel
+                </button>
+                <button
+                  onClick={() => void handleSaveEdit()}
+                  disabled={saving}
+                  className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                >
+                  {saving ? 'Saving…' : 'Save Changes'}
                 </button>
               </div>
-            ) : timeline.length === 0 ? (
-              <p className="text-sm italic text-muted-foreground">
-                No history events available yet.
-              </p>
-            ) : (
-              <ol className="relative border-l border-slate-200 pl-6 space-y-4">
-                {timeline.map((event, i) => (
-                  <li key={i} className="relative">
-                    <span className="absolute -left-[1.35rem] top-1 h-3 w-3 rounded-full border-2 border-blue-500 bg-white" />
-                    <p className="text-sm font-medium text-slate-900">
-                      {event.label}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {formatTimestampWithTimeZone(event.time)}
-                    </p>
-                    {event.note && (
-                      <p className="mt-0.5 text-xs text-slate-400">
-                        {event.note}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
-        <Card className="md:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle>Location</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm">
-            {outage.location ? (
-              <div className="space-y-3">
-                <div className="flex flex-wrap gap-6">
-                  <div>
-                    <span className="text-muted-foreground">Latitude</span>
-                    <p className="font-medium font-mono">
-                      {outage.location.latitude.toFixed(6)}
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Longitude</span>
-                    <p className="font-medium font-mono">
-                      {outage.location.longitude.toFixed(6)}
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className="relative w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
-                  style={{ paddingBottom: '40%' }}
-                >
-                  <iframe
-                    title="Outage location map"
-                    className="absolute inset-0 h-full w-full"
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${outage.location.longitude - 0.05},${outage.location.latitude - 0.05},${outage.location.longitude + 0.05},${outage.location.latitude + 0.05}&layer=mapnik&marker=${outage.location.latitude},${outage.location.longitude}`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-                <p className="text-xs text-slate-400">
-                  Map data ©{' '}
-                  <a
-                    href="https://www.openstreetmap.org/copyright"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline"
-                  >
-                    OpenStreetMap
-                  </a>{' '}
-                  contributors
-                </p>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle>Metadata</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Site Name</span>
+                <span className="font-medium">{outage.site_name}</span>
               </div>
-            ) : (
-              <span className="italic text-muted-foreground">
-                No location data available for this outage.
-              </span>
-            )}
-          </CardContent>
-        </Card>
+              <Separator />
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Severity</span>
+                <Badge
+                  variant={
+                    outage.severity === 'high' ? 'destructive' : 'secondary'
+                  }
+                >
+                  {outage.severity}
+                </Badge>
+              </div>
+            </CardContent>
+          </Card>
 
-        <Card className="md:col-span-2">
-          <CardHeader className="pb-3">
-            <CardTitle>Post-Incident Analysis</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm">
-            <div>
-              <p className="font-medium text-slate-700 mb-1">Root Cause</p>
-              {outage.root_cause ? (
-                <p className="text-slate-900 whitespace-pre-wrap">
-                  {outage.root_cause}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle>Timeline</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Started At</span>
+                <span className="font-medium">
+                  {formatTimestampWithTimeZone(outage.detected_at)}
+                </span>
+              </div>
+              <Separator />
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Resolved At</span>
+                <span className="font-medium">
+                  {outage.resolved_at
+                    ? formatTimestampWithTimeZone(outage.resolved_at)
+                    : 'Ongoing'}
+                </span>
+              </div>
+              {!outage.resolved_at && (
+                <>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Duration</span>
+                    <OutageDurationCounter
+                      detectedAt={outage.detected_at}
+                      status={outage.status}
+                    />
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle>SLA Result</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {outage.sla_status ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Status</span>
+                    {/* #985: focusable badge so keyboard users get the SLA explanation too. */}
+                    <span
+                      tabIndex={0}
+                      role="img"
+                      data-testid="sla-status-badge"
+                      title={getSlaStatusBadgeTooltip(
+                        outage.sla_status,
+                        outage.sla_status.reason_code
+                      )}
+                      aria-label={`SLA status ${outage.sla_status.status}. ${getSlaStatusBadgeTooltip(
+                        outage.sla_status,
+                        outage.sla_status.reason_code
+                      )}`}
+                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {outage.sla_status.status}
+                    </span>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Rating</span>
+                    <span
+                      tabIndex={0}
+                      role="img"
+                      data-testid="sla-rating-badge"
+                      title={getSlaRatingTooltip(outage.sla_status)}
+                      aria-label={`SLA rating ${outage.sla_status.rating}. ${getSlaRatingTooltip(
+                        outage.sla_status
+                      )}`}
+                      className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {outage.sla_status.rating}
+                    </span>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Amount</span>
+                    <span
+                      tabIndex={0}
+                      role="img"
+                      data-testid="sla-amount-badge"
+                      title={getSlaAmountTooltip(outage.sla_status)}
+                      aria-label={`SLA amount ${outage.sla_status.amount}. ${getSlaAmountTooltip(
+                        outage.sla_status
+                      )}`}
+                      className={`font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${outage.sla_status.amount > 0 ? 'text-green-600' : 'text-red-600'}`}
+                    >
+                      {outage.sla_status.amount > 0 ? '+' : ''}
+                      {outage.sla_status.amount}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <span className="italic text-muted-foreground">
+                  No SLA computed yet.
+                </span>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle>Resolution Payment</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {resolutionPayment ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Status</span>
+                    <Badge variant="outline">{resolutionPayment.status}</Badge>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Amount</span>
+                    <span className="font-medium text-slate-900">
+                      {resolutionPayment.amount} {resolutionPayment.asset_code}
+                    </span>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-muted-foreground">Transaction</span>
+                    <span className="break-all text-right font-mono text-xs text-slate-900">
+                      {resolutionPayment.transaction_hash}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <span className="italic text-muted-foreground">
+                  Resolve the outage to view the generated payment record.
+                </span>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="md:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle>Impact</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Affected Services</span>
+                <span className="font-medium">
+                  {outage.affected_services.length > 0
+                    ? outage.affected_services.join(', ')
+                    : 'Not provided'}
+                </span>
+              </div>
+              <Separator />
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Subscribers</span>
+                <span className="font-medium">
+                  {outage.affected_subscribers ?? 'Unknown'}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="md:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle>Outage History</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {timelineError ? (
+                <div className="space-y-2">
+                  <p className="text-sm text-red-600">{timelineError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void retryTimeline()}
+                    className="rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : timeline.length === 0 ? (
+                <p className="text-sm italic text-muted-foreground">
+                  No history events available yet.
                 </p>
               ) : (
-                <p className="italic text-muted-foreground">
-                  No root cause recorded.
-                </p>
+                <ol className="relative border-l border-slate-200 pl-6 space-y-4">
+                  {timeline.map((event, i) => (
+                    <li key={i} className="relative">
+                      <span className="absolute -left-[1.35rem] top-1 h-3 w-3 rounded-full border-2 border-blue-500 bg-white" />
+                      <p className="text-sm font-medium text-slate-900">
+                        {event.label}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {formatTimestampWithTimeZone(event.time)}
+                      </p>
+                      {event.note && (
+                        <p className="mt-0.5 text-xs text-slate-400">
+                          {event.note}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ol>
               )}
-            </div>
-            <Separator />
-            <div>
-              <p className="font-medium text-slate-700 mb-1">
-                Resolution Notes
-              </p>
-              {outage.resolution_notes ? (
-                <p className="text-slate-900 whitespace-pre-wrap">
-                  {outage.resolution_notes}
-                </p>
+            </CardContent>
+          </Card>
+
+          <Card className="md:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle>Location</CardTitle>
+            </CardHeader>
+            <CardContent className="text-sm">
+              {outage.location ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-6">
+                    <div>
+                      <span className="text-muted-foreground">Latitude</span>
+                      <p className="font-medium font-mono">
+                        {outage.location.latitude.toFixed(6)}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="text-muted-foreground">Longitude</span>
+                      <p className="font-medium font-mono">
+                        {outage.location.longitude.toFixed(6)}
+                      </p>
+                    </div>
+                  </div>
+                  <div
+                    className="relative w-full overflow-hidden rounded-lg border border-slate-200 bg-slate-50"
+                    style={{ paddingBottom: '40%' }}
+                  >
+                    <iframe
+                      title="Outage location map"
+                      className="absolute inset-0 h-full w-full"
+                      src={`https://www.openstreetmap.org/export/embed.html?bbox=${outage.location.longitude - 0.05},${outage.location.latitude - 0.05},${outage.location.longitude + 0.05},${outage.location.latitude + 0.05}&layer=mapnik&marker=${outage.location.latitude},${outage.location.longitude}`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    Map data ©{' '}
+                    <a
+                      href="https://www.openstreetmap.org/copyright"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                    >
+                      OpenStreetMap
+                    </a>{' '}
+                    contributors
+                  </p>
+                </div>
               ) : (
-                <p className="italic text-muted-foreground">
-                  No resolution notes recorded.
-                </p>
+                <span className="italic text-muted-foreground">
+                  No location data available for this outage.
+                </span>
               )}
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <PostMortemUploader outageId={outage.id} isResolved={isResolved} />
+          <Card className="md:col-span-2">
+            <CardHeader className="pb-3">
+              <CardTitle>Post-Incident Analysis</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 text-sm">
+              <div>
+                <p className="font-medium text-slate-700 mb-1">Root Cause</p>
+                {outage.root_cause ? (
+                  <p className="text-slate-900 whitespace-pre-wrap">
+                    {outage.root_cause}
+                  </p>
+                ) : (
+                  <p className="italic text-muted-foreground">
+                    No root cause recorded.
+                  </p>
+                )}
+              </div>
+              <Separator />
+              <div>
+                <p className="font-medium text-slate-700 mb-1">
+                  Resolution Notes
+                </p>
+                {outage.resolution_notes ? (
+                  <p className="text-slate-900 whitespace-pre-wrap">
+                    {outage.resolution_notes}
+                  </p>
+                ) : (
+                  <p className="italic text-muted-foreground">
+                    No resolution notes recorded.
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
 
-        <SLADisputesPanel
+          <PostMortemUploader outageId={outage.id} isResolved={isResolved} />
+
+          <SLADisputesPanel
+            outageId={outage.id}
+            canResolve={isResolved}
+            outageSeverity={outage.severity}
+            originalSlaResult={
+              outage.sla_status
+                ? { ...outage.sla_status, outage_id: outage.id }
+                : null
+            }
+          />
+        </div>
+
+        <ResolveOutageModal
           outageId={outage.id}
-          canResolve={isResolved}
-          outageSeverity={outage.severity}
-          originalSlaResult={
-            outage.sla_status
-              ? { ...outage.sla_status, outage_id: outage.id }
-              : null
-          }
+          siteName={outage.site_name}
+          severity={outage.severity}
+          initialMttrMinutes={outage.sla_status?.mttr_minutes}
+          isOpen={isResolveModalOpen}
+          isResolving={resolving}
+          error={error}
+          onClose={() => {
+            if (!resolving) setIsResolveModalOpen(false);
+          }}
+          onConfirmResolve={(mttr) => handleResolve(mttr)}
         />
-      </div>
-
-      <ResolveOutageModal
-        outageId={outage.id}
-        siteName={outage.site_name}
-        severity={outage.severity}
-        initialMttrMinutes={outage.sla_status?.mttr_minutes}
-        isOpen={isResolveModalOpen}
-        isResolving={resolving}
-        error={error}
-        onClose={() => {
-          if (!resolving) setIsResolveModalOpen(false);
-        }}
-        onConfirmResolve={(mttr) => handleResolve(mttr)}
-      />
 
         {showEscalationModal ? (
           <div
@@ -997,60 +1017,60 @@ export default function OutageDetailsPage() {
           </div>
         ) : null}
 
-      {showDeleteConfirm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-        >
-          <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl space-y-4">
-            <h2
-              id="delete-dialog-title"
-              className="text-lg font-semibold text-slate-900"
-            >
-              Delete outage?
-            </h2>
-            <p className="text-sm text-slate-600">
-              This will permanently delete outage{' '}
-              <span className="font-medium">{outage.id}</span> (
-              {outage.site_name}). This action cannot be undone.
-            </p>
-            {deleteError && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                {deleteError}{' '}
+        {showDeleteConfirm && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          >
+            <div className="w-full max-w-sm rounded-xl bg-white p-6 shadow-xl space-y-4">
+              <h2
+                id="delete-dialog-title"
+                className="text-lg font-semibold text-slate-900"
+              >
+                Delete outage?
+              </h2>
+              <p className="text-sm text-slate-600">
+                This will permanently delete outage{' '}
+                <span className="font-medium">{outage.id}</span> (
+                {outage.site_name}). This action cannot be undone.
+              </p>
+              {deleteError && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                  {deleteError}{' '}
+                  <button
+                    className="underline font-medium"
+                    onClick={() => void handleDelete()}
+                    disabled={deleting}
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+              <div className="flex justify-end gap-2">
                 <button
-                  className="underline font-medium"
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeleteError(null);
+                  }}
+                  disabled={deleting}
+                  className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
                   onClick={() => void handleDelete()}
                   disabled={deleting}
+                  className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
                 >
-                  Retry
+                  {deleting ? 'Deleting…' : 'Delete'}
                 </button>
               </div>
-            )}
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => {
-                  setShowDeleteConfirm(false);
-                  setDeleteError(null);
-                }}
-                disabled={deleting}
-                className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => void handleDelete()}
-                disabled={deleting}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? 'Deleting…' : 'Delete'}
-              </button>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
     </TooltipProvider>
   );
 }

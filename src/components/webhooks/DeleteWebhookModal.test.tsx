@@ -178,7 +178,9 @@ describe('DeleteWebhookModal', () => {
     expect(screen.getByTestId('delete-confirm-error')).toBeInTheDocument();
 
     await user.type(screen.getByTestId('delete-confirm-input'), 'x');
-    expect(screen.queryByTestId('delete-confirm-error')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('delete-confirm-error')
+    ).not.toBeInTheDocument();
   });
 
   it('disables the actions while the deletion is in flight', () => {

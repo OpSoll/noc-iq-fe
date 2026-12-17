@@ -239,9 +239,12 @@ export function OutageSearchBar({
   }, [onChange]);
 
   // Adopt external resets such as the "Clear Search" empty-state action.
-  useEffect(() => {
+  // Guarded state adjustment during render keeps this off the effect path.
+  const [adoptedValue, setAdoptedValue] = useState(value);
+  if (adoptedValue !== value) {
+    setAdoptedValue(value);
     setDraft(value);
-  }, [value]);
+  }
 
   useEffect(() => {
     if (debounced === lastEmittedRef.current) return;
@@ -251,9 +254,7 @@ export function OutageSearchBar({
 
   const hasCounts =
     typeof resultCount === 'number' && typeof totalCount === 'number';
-  const summary = hasCounts
-    ? formatResultSummary(resultCount, totalCount)
-    : '';
+  const summary = hasCounts ? formatResultSummary(resultCount, totalCount) : '';
 
   function handleClear() {
     setDraft('');

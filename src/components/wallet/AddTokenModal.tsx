@@ -57,7 +57,11 @@ export default function AddTokenModal({
   const [preview, setPreview] = useState<TrackedToken | null>(null);
 
   // Reset when the modal is (re)opened so a previous attempt never leaks in.
-  useEffect(() => {
+  // Guarded state adjustment during render keeps this off the effect path.
+  const [resetKey, setResetKey] = useState('');
+  const nextResetKey = `${isOpen}:${initialContractId}`;
+  if (nextResetKey !== resetKey) {
+    setResetKey(nextResetKey);
     if (isOpen) {
       setContractId(initialContractId);
       setTouched(false);
@@ -65,7 +69,7 @@ export default function AddTokenModal({
       setLookupError(null);
       setPreview(null);
     }
-  }, [isOpen, initialContractId]);
+  }
 
   const contractIdError = validateContractId(contractId);
   const isValid = contractIdError === null;

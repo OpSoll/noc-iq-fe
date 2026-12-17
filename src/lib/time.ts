@@ -42,7 +42,8 @@ export interface RelativeTimeOptions {
  */
 export function parseDate(value: unknown): Date | null {
   if (value === null || value === undefined || value === '') return null;
-  const date = value instanceof Date ? value : new Date(value as string | number);
+  const date =
+    value instanceof Date ? value : new Date(value as string | number);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
@@ -64,7 +65,8 @@ export function formatRelativeTime(
     });
   }
 
-  const nowMs = options.now === undefined ? Date.now() : new Date(options.now).getTime();
+  const nowMs =
+    options.now === undefined ? Date.now() : new Date(options.now).getTime();
   const diffSeconds = Math.round((date.getTime() - nowMs) / 1000);
 
   // Future or invalid-relative cases fall back to absolute text.
@@ -125,7 +127,7 @@ export function formatTimestamp(
   return formatAbsoluteDateTime(value, options);
 }
 
-export interface TimeZoneOptions extends AbsoluteTimeOptions {}
+export type TimeZoneOptions = AbsoluteTimeOptions;
 
 /**
  * Short timezone abbreviation for a timestamp (e.g. "UTC", "GMT+1"), or `null`
@@ -141,7 +143,7 @@ export function getTimeZoneAbbreviation(
   const options =
     typeof localeOrOptions === 'string'
       ? { locale: localeOrOptions }
-      : localeOrOptions ?? {};
+      : (localeOrOptions ?? {});
   const { locale, timeZone } = options;
   try {
     const parts = new Intl.DateTimeFormat(locale, {

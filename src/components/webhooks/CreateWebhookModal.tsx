@@ -1,14 +1,18 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import Modal from '@/components/ui/modal';
+import { CopyValueButton } from '@/components/shared/CopyValueButton';
 import { useToast } from '@/components/ui/toast';
 import {
   generateWebhookSecret,
   maskSecret,
   validateWebhookForm,
+  WEBHOOK_CREDENTIALS_ERROR,
+  WEBHOOK_HTTPS_ERROR,
   WEBHOOK_TOPICS,
+  WEBHOOK_URL_ERROR,
   type WebhookFieldErrors,
   type WebhookFormValues,
 } from '@/lib/webhookForm';
@@ -62,8 +66,30 @@ export default function CreateWebhookModal({
   const [isSaving, setIsSaving] = useState(false);
   const [generatedSecret, setGeneratedSecret] = useState<string | null>(null);
 
-  // Never leave a previous attempt's data behind when the modal reopens.
-  useEffect(() => {
+  // Closes #1147 — keep an inline hint visible while the operator types. The
+  // hint names the broken rule; the submit-time error block keeps the full
+  // message, so the two never render identical text.
+  const liveUrlHint = values.url.trim()
+    ? (validateWebhookForm(values, { requireHttps }).url ?? null)
+    : null;
+  const urlHintText = liveUrlHint
+    ? `URL check: ${
+        liveUrlHint === WEBHOOK_HTTPS_ERROR
+          ? 'https is required in production'
+          : liveUrlHint === WEBHOOK_CREDENTIALS_ERROR
+            ? 'embedded credentials are not allowed'
+            : liveUrlHint === WEBHOOK_URL_ERROR
+              ? 'enter a complete URL'
+              : 'use a publicly routable host'
+      }`
+    : 'Public https:// URL. Private hosts and embedded credentials are rejected.';
+
+  // Never leave a previous attempt's data behind when the modal reopens. The
+  // reset runs as guarded state adjustment during render, so reopening does
+  // not schedule an extra effect-driven render pass.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setValues(EMPTY);
       setErrors({});
@@ -71,7 +97,7 @@ export default function CreateWebhookModal({
       setIsSaving(false);
       setGeneratedSecret(null);
     }
-  }, [isOpen]);
+  }
 
   const setField = <K extends keyof WebhookFormValues>(
     key: K,
@@ -79,7 +105,9 @@ export default function CreateWebhookModal({
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     if (submitted) {
-      setErrors(validateWebhookForm({ ...values, [key]: value }, { requireHttps }));
+      setErrors(
+        validateWebhookForm({ ...values, [key]: value }, { requireHttps })
+      );
     }
   };
 
@@ -155,6 +183,22 @@ export default function CreateWebhookModal({
             data-testid="webhook-url-input"
             className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           />
+          {liveUrlHint ? (
+            <p
+              data-testid="webhook-url-hint"
+              role="status"
+              className="text-xs text-amber-700"
+            >
+              {urlHintText}
+            </p>
+          ) : (
+            <p
+              data-testid="webhook-url-hint"
+              className="text-xs text-slate-500"
+            >
+              {urlHintText}
+            </p>
+          )}
           {errors.url && (
             <p
               id={`${id}-url-error`}
@@ -176,7 +220,8 @@ export default function CreateWebhookModal({
             htmlFor={`${id}-description`}
             className="block text-sm font-medium text-slate-700"
           >
-            Description <span className="font-normal text-slate-400">(optional)</span>
+            Description{' '}
+            <span className="font-normal text-slate-400">(optional)</span>
           </label>
           <input
             id={`${id}-description`}
@@ -234,10 +279,19 @@ export default function CreateWebhookModal({
           {generatedSecret && (
             <p className="text-xs text-emerald-700">
               Generated secret:{' '}
-              <code data-testid="webhook-generated-secret" className="font-mono">
+              <code
+                data-testid="webhook-generated-secret"
+                className="font-mono"
+              >
                 {maskSecret(generatedSecret)}
               </code>{' '}
-              — copy it now, it is not shown again.
+              — copy it now, it is not shown again.{' '}
+              <CopyValueButton
+                value={generatedSecret}
+                label="Copy secret"
+                ariaLabel="Copy the generated signing secret"
+                testId="webhook-copy-secret"
+              />
             </p>
           )}
         </div>

@@ -49,7 +49,10 @@ export default function WebhookStatusPill({
       >
         <span
           aria-hidden="true"
-          className={cn('mr-1.5 h-1.5 w-1.5 rounded-full', HEALTH_DOT_CLASSES[health.status])}
+          className={cn(
+            'mr-1.5 h-1.5 w-1.5 rounded-full',
+            HEALTH_DOT_CLASSES[health.status]
+          )}
         />
         {HEALTH_LABELS[health.status]}
         <span className="sr-only"> — {HEALTH_DESCRIPTIONS[health.status]}</span>

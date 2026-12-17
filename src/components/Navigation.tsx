@@ -52,7 +52,14 @@ const Navigation = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    setCollapsed(getInitialCollapsedState(window.innerWidth, readCollapsedPreference()));
+    // Applied post-paint so hydration markup is never based on localStorage or
+    // the live viewport; the viewport only decides on a first visit. (#676)
+    const raf = requestAnimationFrame(() =>
+      setCollapsed(
+        getInitialCollapsedState(window.innerWidth, readCollapsedPreference())
+      )
+    );
+    return () => cancelAnimationFrame(raf);
   }, []);
 
   useEffect(() => {

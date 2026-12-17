@@ -101,7 +101,9 @@ describe('WebhookStatusPill', () => {
         onReenable={vi.fn()}
       />
     );
-    expect(screen.queryByTestId('webhook-reenable-button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('webhook-reenable-button')
+    ).not.toBeInTheDocument();
   });
 
   it('hides re-enable when no handler is supplied', () => {
@@ -110,6 +112,8 @@ describe('WebhookStatusPill', () => {
         health={calculateWebhookHealth(mix(10, 0), { isActive: false })}
       />
     );
-    expect(screen.queryByTestId('webhook-reenable-button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('webhook-reenable-button')
+    ).not.toBeInTheDocument();
   });
 });

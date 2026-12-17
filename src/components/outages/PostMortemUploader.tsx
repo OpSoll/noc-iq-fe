@@ -1,11 +1,18 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
-import { Upload, FileText, Download, Trash2, AlertCircle, FileCheck } from 'lucide-react';
+import {
+  Upload,
+  FileText,
+  Download,
+  Trash2,
+  AlertCircle,
+  FileCheck,
+} from 'lucide-react';
 
 export interface PostMortemDocument {
   id: string;
@@ -36,26 +43,37 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderProps) {
+/** Reads persisted post-mortem attachments for an outage, if any. */
+function readStoredAttachments(storageKey: string): PostMortemDocument[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    return stored ? (JSON.parse(stored) as PostMortemDocument[]) : [];
+  } catch {
+    // Treat restricted or corrupt storage as "no attachments yet".
+    return [];
+  }
+}
+
+export function PostMortemUploader({
+  outageId,
+  isResolved,
+}: PostMortemUploaderProps) {
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [attachments, setAttachments] = useState<PostMortemDocument[]>([]);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-
   const storageKey = `outage_post_mortems_${outageId}`;
 
-  // Load persisted attachments
-  useEffect(() => {
-    if (!outageId) return;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        setAttachments(JSON.parse(stored));
-      }
-    } catch {
-      // Fallback silently if localStorage is restricted
-    }
-  }, [outageId, storageKey]);
+  // Persisted attachments are read lazily and re-read when the outage changes,
+  // so no synchronous setState runs inside an effect.
+  const [attachments, setAttachments] = useState<PostMortemDocument[]>(() =>
+    readStoredAttachments(storageKey)
+  );
+  const [adoptedOutageId, setAdoptedOutageId] = useState(outageId);
+  if (outageId !== adoptedOutageId) {
+    setAdoptedOutageId(outageId);
+    setAttachments(readStoredAttachments(storageKey));
+  }
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Save attachments on change
   const saveAttachments = (updated: PostMortemDocument[]) => {
@@ -75,8 +93,11 @@ export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderP
 
     // 2. Check extension
     const nameLower = file.name.toLowerCase();
-    const hasValidExt = ALLOWED_EXTENSIONS.some((ext) => nameLower.endsWith(ext));
-    const hasValidMime = ALLOWED_MIME_TYPES.includes(file.type) || file.type === '';
+    const hasValidExt = ALLOWED_EXTENSIONS.some((ext) =>
+      nameLower.endsWith(ext)
+    );
+    const hasValidMime =
+      ALLOWED_MIME_TYPES.includes(file.type) || file.type === '';
 
     if (!hasValidExt && !hasValidMime) {
       return `Invalid file format for "${file.name}". Only PDF, PNG, and DOCX are allowed.`;
@@ -85,7 +106,9 @@ export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderP
     return null;
   };
 
-  const handleFileSelection = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelection = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
@@ -158,10 +181,14 @@ export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderP
             Outage Post-Mortem & Incident Attachments
           </CardTitle>
           <p className="text-xs text-muted-foreground mt-1">
-            Attach post-mortem analysis reports, root cause summaries, or incident logs (PDF, PNG, DOCX up to 10MB).
+            Attach post-mortem analysis reports, root cause summaries, or
+            incident logs (PDF, PNG, DOCX up to 10MB).
           </p>
         </div>
-        <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-700">
+        <Badge
+          variant="outline"
+          className="border-blue-200 bg-blue-50 text-blue-700"
+        >
           Resolved Outage Artifacts
         </Badge>
       </CardHeader>
@@ -206,7 +233,8 @@ export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderP
         <div className="space-y-2 pt-2">
           {attachments.length === 0 ? (
             <div className="rounded-lg border border-slate-100 bg-slate-50/60 p-4 text-center text-xs text-muted-foreground">
-              No post-mortem documents attached yet. Click &quot;Upload Document&quot; above to attach incident files.
+              No post-mortem documents attached yet. Click &quot;Upload
+              Document&quot; above to attach incident files.
             </div>
           ) : (
             <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
@@ -219,11 +247,15 @@ export function PostMortemUploader({ outageId, isResolved }: PostMortemUploaderP
                   <div className="flex items-center gap-3 overflow-hidden">
                     <FileCheck className="h-5 w-5 shrink-0 text-emerald-600" />
                     <div className="truncate">
-                      <p className="font-medium text-slate-900 truncate" title={doc.name}>
+                      <p
+                        className="font-medium text-slate-900 truncate"
+                        title={doc.name}
+                      >
                         {doc.name}
                       </p>
                       <p className="text-xs text-slate-500">
-                        {formatFileSize(doc.size)} · Uploaded {new Date(doc.uploadedAt).toLocaleString()}
+                        {formatFileSize(doc.size)} · Uploaded{' '}
+                        {new Date(doc.uploadedAt).toLocaleString()}
                       </p>
                     </div>
                   </div>

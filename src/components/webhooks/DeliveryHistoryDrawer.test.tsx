@@ -15,7 +15,10 @@ const DELIVERIES: WebhookDelivery[] = [
     created_at: '2026-01-15T10:30:00.000Z',
     request_body: { outage_id: 7 },
     response_body: { ok: true },
-    request_headers: { 'Content-Type': 'application/json', 'X-Signature': 'sig' },
+    request_headers: {
+      'Content-Type': 'application/json',
+      'X-Signature': 'sig',
+    },
     response_headers: { 'X-Request-Id': 'req-1' },
     latency_ms: 120,
     attempts: 1,
@@ -178,14 +181,18 @@ describe('DeliveryHistoryDrawer', () => {
     renderDrawer({ onResend: undefined });
 
     await user.click(screen.getAllByTestId('delivery-log-toggle')[0]);
-    expect(screen.queryByTestId('delivery-resend-button')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('delivery-resend-button')
+    ).not.toBeInTheDocument();
   });
 
   it('closes via the labelled close button', async () => {
     const user = userEvent.setup();
     const { onClose } = renderDrawer();
 
-    await user.click(screen.getByRole('button', { name: /close delivery history/i }));
+    await user.click(
+      screen.getByRole('button', { name: /close delivery history/i })
+    );
     expect(onClose).toHaveBeenCalled();
   });
 

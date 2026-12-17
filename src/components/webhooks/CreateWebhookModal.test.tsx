@@ -129,7 +129,9 @@ describe('CreateWebhookModal', () => {
     await user.type(screen.getByTestId('webhook-url-input'), VALID_URL);
     await user.click(screen.getByTestId('webhook-submit'));
 
-    expect(await screen.findByTestId('webhook-topics-error')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('webhook-topics-error')
+    ).toBeInTheDocument();
     expect(onCreate).not.toHaveBeenCalled();
   });
 
@@ -142,7 +144,9 @@ describe('CreateWebhookModal', () => {
     await user.click(screen.getByTestId('webhook-topic-outage.created'));
     await user.click(screen.getByTestId('webhook-submit'));
 
-    expect(await screen.findByTestId('webhook-secret-error')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('webhook-secret-error')
+    ).toBeInTheDocument();
     expect(onCreate).not.toHaveBeenCalled();
   });
 
@@ -215,20 +219,26 @@ describe('CreateWebhookModal', () => {
 
     await user.type(screen.getByTestId('webhook-url-input'), VALID_URL);
     await user.click(screen.getByTestId('webhook-submit'));
-    expect(await screen.findByTestId('webhook-topics-error')).toBeInTheDocument();
+    expect(
+      await screen.findByTestId('webhook-topics-error')
+    ).toBeInTheDocument();
     expect(onCreate).not.toHaveBeenCalled();
   });
 
   it('surfaces a registration failure and stays open', async () => {
     const user = userEvent.setup();
-    const onCreate = vi.fn().mockRejectedValue(new Error('URL already registered'));
+    const onCreate = vi
+      .fn()
+      .mockRejectedValue(new Error('URL already registered'));
     const { onClose } = renderModal({ onCreate });
 
     await user.type(screen.getByTestId('webhook-url-input'), VALID_URL);
     await user.click(screen.getByTestId('webhook-topic-outage.created'));
     await user.click(screen.getByTestId('webhook-submit'));
 
-    expect(await screen.findByText('URL already registered')).toBeInTheDocument();
+    expect(
+      await screen.findByText('URL already registered')
+    ).toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 

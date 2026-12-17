@@ -10,6 +10,22 @@ import {
   WEBHOOK_TOPICS,
 } from '@/lib/webhookEvents';
 
+/** Loose structural view of a JSON Schema document used by these assertions. */
+interface JsonSchemaProperty {
+  description?: unknown;
+  type?: unknown;
+  pattern?: unknown;
+  enum?: unknown;
+}
+
+interface JsonSchemaShape {
+  $schema?: unknown;
+  type?: unknown;
+  $id?: unknown;
+  required?: unknown[];
+  properties: Record<string, JsonSchemaProperty>;
+}
+
 describe('WEBHOOK_EVENTS catalog', () => {
   it('lists the event topics the issue names', () => {
     expect(WEBHOOK_TOPICS).toContain('outage.created');
@@ -39,7 +55,7 @@ describe('WEBHOOK_EVENTS catalog', () => {
 describe('event schemas', () => {
   it('declares a JSON Schema 2020-12 envelope for every event', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
+      const schema = event.schema as JsonSchemaShape;
       expect(schema.$schema).toBe(
         'https://json-schema.org/draft/2020-12/schema'
       );
@@ -50,7 +66,7 @@ describe('event schemas', () => {
 
   it('requires the shared envelope fields on every event', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
+      const schema = event.schema as JsonSchemaShape;
       expect(schema.required).toEqual(
         expect.arrayContaining(['event', 'delivery_id', 'occurred_at'])
       );
@@ -61,10 +77,10 @@ describe('event schemas', () => {
 
   it('documents every property', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
-      for (const [name, prop] of Object.entries(schema.properties)) {
+      const schema = event.schema as JsonSchemaShape;
+      for (const [name, prop] of Object.entries(schema.properties ?? {})) {
         expect(
-          (prop as any).description,
+          prop.description,
           `${event.topic}.${name} needs a description`
         ).toBeTruthy();
       }
@@ -72,14 +88,16 @@ describe('event schemas', () => {
   });
 
   it('constrains severity and payment status to known values', () => {
-    const outage = getEventDefinition('outage.created')!.schema as any;
+    const outage = getEventDefinition('outage.created')!
+      .schema as JsonSchemaShape;
     expect(outage.properties.severity.enum).toEqual([
       'minor',
       'major',
       'critical',
     ]);
 
-    const payment = getEventDefinition('payment.processed')!.schema as any;
+    const payment = getEventDefinition('payment.processed')!
+      .schema as JsonSchemaShape;
     expect(payment.properties.status.enum).toEqual([
       'pending',
       'completed',
@@ -88,13 +106,17 @@ describe('event schemas', () => {
   });
 
   it('allows a null transaction hash while a payment is pending', () => {
-    const schema = getEventDefinition('payment.processed')!.schema as any;
+    const schema = getEventDefinition('payment.processed')!
+      .schema as JsonSchemaShape;
     expect(schema.properties.transaction_hash.type).toEqual(['string', 'null']);
-    expect(schema.properties.transaction_hash.pattern).toBe('^[0-9a-fA-F]{64}$');
+    expect(schema.properties.transaction_hash.pattern).toBe(
+      '^[0-9a-fA-F]{64}$'
+    );
   });
 
   it('includes the extra fields required by the outage.resolved issue', () => {
-    const schema = getEventDefinition('outage.resolved')!.schema as any;
+    const schema = getEventDefinition('outage.resolved')!
+      .schema as JsonSchemaShape;
     expect(schema.properties.duration_minutes).toBeDefined();
     expect(schema.required).toEqual(
       expect.arrayContaining(['outage_id', 'site_id', 'duration_minutes'])
@@ -131,10 +153,9 @@ describe('normalizeTopics', () => {
 
 describe('findUnknownTopics', () => {
   it('reports topics the platform does not recognise', () => {
-    expect(findUnknownTopics(['outage.created', 'made.up', 'also.fake'])).toEqual([
-      'made.up',
-      'also.fake',
-    ]);
+    expect(
+      findUnknownTopics(['outage.created', 'made.up', 'also.fake'])
+    ).toEqual(['made.up', 'also.fake']);
   });
 
   it('reports nothing for a clean list', () => {

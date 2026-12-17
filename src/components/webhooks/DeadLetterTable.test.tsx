@@ -28,7 +28,8 @@ const DELIVERIES = [
 function renderTable(
   props: Partial<React.ComponentProps<typeof DeadLetterTable>> = {}
 ) {
-  const onReplayBatch = props.onReplayBatch ?? vi.fn().mockResolvedValue(undefined);
+  const onReplayBatch =
+    props.onReplayBatch ?? vi.fn().mockResolvedValue(undefined);
   const onPurgeSelected =
     props.onPurgeSelected ?? vi.fn().mockResolvedValue(undefined);
   render(
@@ -136,7 +137,9 @@ describe('DeadLetterTable', () => {
     await user.click(screen.getAllByTestId('dead-letter-select')[0]);
     await user.click(screen.getByTestId('dead-letter-replay'));
 
-    await waitFor(() => expect(screen.getByText('0 selected')).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('0 selected')).toBeInTheDocument()
+    );
     expect(screen.getByTestId('dead-letter-replay')).toBeDisabled();
   });
 
@@ -144,7 +147,9 @@ describe('DeadLetterTable', () => {
     const user = userEvent.setup();
     renderTable();
 
-    const selectAll = screen.getByTestId('dead-letter-select-all') as HTMLInputElement;
+    const selectAll = screen.getByTestId(
+      'dead-letter-select-all'
+    ) as HTMLInputElement;
     await user.click(selectAll);
     expect(selectAll).toBeChecked();
     expect(screen.getByText('2 selected')).toBeInTheDocument();
@@ -158,7 +163,9 @@ describe('DeadLetterTable', () => {
     const user = userEvent.setup();
     renderTable();
 
-    const box = screen.getAllByTestId('dead-letter-select')[0] as HTMLInputElement;
+    const box = screen.getAllByTestId(
+      'dead-letter-select'
+    )[0] as HTMLInputElement;
     await user.click(box);
     expect(box).toBeChecked();
     await user.click(box);
@@ -169,7 +176,9 @@ describe('DeadLetterTable', () => {
   it('shows an empty state when the queue is clear', () => {
     renderTable({ deliveries: [] });
     expect(
-      screen.getByText('Nothing in the dead-letter queue. All dispatches succeeded.')
+      screen.getByText(
+        'Nothing in the dead-letter queue. All dispatches succeeded.'
+      )
     ).toBeInTheDocument();
   });
 

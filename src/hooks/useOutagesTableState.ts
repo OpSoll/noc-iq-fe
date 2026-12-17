@@ -164,20 +164,36 @@ export function useOutagesList(
   sortField?: SortField,
   sortOrder?: SortOrder
 ) {
-  const [outages, setOutages] = useState<Outage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{
+    key: string;
+    outages: Outage[];
+  } | null>(null);
+  const [failure, setFailure] = useState<{
+    key: string;
+    message: string;
+  } | null>(null);
 
   const isFetching = useRef(false);
   const hasOutagesRef = useRef(false);
 
   useEffect(() => {
-    hasOutagesRef.current = outages.length > 0;
-  }, [outages]);
+    hasOutagesRef.current = (result?.outages.length ?? 0) > 0;
+  }, [result]);
+
+  // The fetch key identifies the request shape, so loading and error states
+  // are derived per key instead of being reset synchronously in the effect.
+  const requestKey = JSON.stringify([
+    page,
+    pageSize,
+    severity,
+    status,
+    search,
+    sortField,
+    sortOrder,
+  ]);
 
   useEffect(() => {
     let isMounted = true;
-    setLoading(true);
 
     const fetchList = async () => {
       if (isFetching.current) return;
@@ -194,16 +210,15 @@ export function useOutagesList(
           sort_order: sortOrder,
         });
         if (isMounted) {
-          setOutages(data.items);
-          setError(null);
+          setResult({ key: requestKey, outages: data.items });
+          setFailure(null);
         }
       } catch (error: unknown) {
         if (isMounted && !hasOutagesRef.current) {
-          setError(getErrorMessage(error));
+          setFailure({ key: requestKey, message: getErrorMessage(error) });
         }
       } finally {
         isFetching.current = false;
-        if (isMounted) setLoading(false);
       }
     };
 
@@ -217,7 +232,21 @@ export function useOutagesList(
       isMounted = false;
       clearInterval(intervalId);
     };
-  }, [page, pageSize, severity, status, search, sortField, sortOrder]);
+  }, [
+    requestKey,
+    page,
+    pageSize,
+    severity,
+    status,
+    search,
+    sortField,
+    sortOrder,
+  ]);
+
+  const outages = result?.key === requestKey ? result.outages : [];
+  const error = failure?.key === requestKey ? failure.message : null;
+  const loading =
+    outages.length === 0 && error === null && result?.key !== requestKey;
 
   return { outages, loading, error };
 }
