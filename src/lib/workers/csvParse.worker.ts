@@ -36,9 +36,15 @@ export type CsvWorkerOutMessage =
   | { type: 'done'; id: string; headers: string[]; totalRows: number }
   | { type: 'error'; id: string; message: string };
 
-declare const self: any;
+interface CsvWorkerScope {
+  onmessage:
+    ((event: MessageEvent<CsvWorkerInMessage>) => void | Promise<void>) | null;
+  postMessage(message: CsvWorkerOutMessage): void;
+}
 
-let cancelledIds = new Set<string>();
+declare const self: CsvWorkerScope;
+
+const cancelledIds = new Set<string>();
 
 function parseLine(line: string): string[] {
   const result: string[] = [];
@@ -70,7 +76,7 @@ function parseCsvFallback(
   text: string,
   batchSize: number,
   id: string,
-  post: (msg: CsvWorkerOutMessage) => void,
+  post: (msg: CsvWorkerOutMessage) => void
 ): void {
   const lines = text
     .replace(/^\uFEFF/, '')
@@ -99,7 +105,12 @@ function parseCsvFallback(
         rows: batch,
         batchIndex,
       });
-      post({ type: 'progress', id, parsedRows, totalRowsEstimate: lines.length - 1 });
+      post({
+        type: 'progress',
+        id,
+        parsedRows,
+        totalRowsEstimate: lines.length - 1,
+      });
       batch = [];
       batchIndex++;
     }
@@ -115,7 +126,7 @@ async function parseWithPapa(
   text: string,
   batchSize: number,
   id: string,
-  post: (msg: CsvWorkerOutMessage) => void,
+  post: (msg: CsvWorkerOutMessage) => void
 ): Promise<boolean> {
   try {
     // Dynamic import keeps the worker usable in tests without bundling Papa.
@@ -157,7 +168,12 @@ async function parseWithPapa(
           if (batch.length > 0) {
             post({ type: 'batch', id, headers, rows: batch, batchIndex });
           }
-          post({ type: 'progress', id, parsedRows, totalRowsEstimate: parsedRows });
+          post({
+            type: 'progress',
+            id,
+            parsedRows,
+            totalRowsEstimate: parsedRows,
+          });
           post({ type: 'done', id, headers, totalRows: parsedRows });
           resolve();
         },

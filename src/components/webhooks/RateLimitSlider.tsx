@@ -50,7 +50,10 @@ export default function RateLimitSlider({
     setIsSaving(true);
     try {
       await onSave(webhookId, assessment.clamped);
-      toast(`Rate limit saved: ${formatRateLimit(assessment.clamped)}`, 'success');
+      toast(
+        `Rate limit saved: ${formatRateLimit(assessment.clamped)}`,
+        'success'
+      );
     } catch (err) {
       toast(
         err instanceof Error ? err.message : 'Could not save the rate limit',
@@ -110,8 +113,8 @@ export default function RateLimitSlider({
         className="text-xs text-slate-500"
       >
         Caps this endpoint at {assessment.clamped} dispatches per second (
-        {assessment.clamped * 3600} per hour). Raising it above the receiver's
-        real capacity only deepens its backlog.
+        {assessment.clamped * 3600} per hour). Raising it above the
+        receiver&apos;s real capacity only deepens its backlog.
       </p>
 
       {assessment.message && (

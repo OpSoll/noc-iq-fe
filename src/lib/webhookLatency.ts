@@ -34,9 +34,14 @@ export interface LatencySample {
 }
 
 function getLatencyMs(delivery: WebhookDelivery): number | null {
-  const raw = (delivery as WebhookDelivery & { latency_ms?: unknown }).latency_ms;
+  const raw = (delivery as WebhookDelivery & { latency_ms?: unknown })
+    .latency_ms;
   if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, raw);
-  if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) {
+  if (
+    typeof raw === 'string' &&
+    raw.trim() !== '' &&
+    Number.isFinite(Number(raw))
+  ) {
     return Math.max(0, Number(raw));
   }
   return null;
@@ -123,7 +128,12 @@ export interface LatencyPlot {
 
 export function buildLatencyPlot(
   samples: LatencySample[],
-  options: { width?: number; height?: number; padding?: number; thresholdMs?: number } = {}
+  options: {
+    width?: number;
+    height?: number;
+    padding?: number;
+    thresholdMs?: number;
+  } = {}
 ): LatencyPlot {
   const width = options.width ?? 560;
   const height = options.height ?? 180;
@@ -153,7 +163,9 @@ export function buildLatencyPlot(
 
 /** Builds an SVG polyline `points` attribute from the plot. */
 export function toPolylinePoints(plot: LatencyPlot): string {
-  return plot.points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  return plot.points
+    .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(' ');
 }
 
 /** Human summary of a series, for the chart's caption and screen readers. */
@@ -161,7 +173,9 @@ export function summarizeLatency(samples: LatencySample[]): string {
   if (samples.length === 0) return 'No latency data recorded.';
 
   const spikeDays = samples.filter((s) => s.isSpike).length;
-  const worst = samples.reduce((max, s) => (s.averageMs > max.averageMs ? s : max));
+  const worst = samples.reduce((max, s) =>
+    s.averageMs > max.averageMs ? s : max
+  );
   const total = samples.reduce((sum, s) => sum + s.count, 0);
 
   const parts = [
@@ -171,7 +185,9 @@ export function summarizeLatency(samples: LatencySample[]): string {
     `Peak daily average ${worst.averageMs}ms on ${worst.date}.`,
   ];
   if (spikeDays > 0) {
-    parts.push(`${spikeDays} day${spikeDays === 1 ? '' : 's'} exceeded the 1000ms threshold.`);
+    parts.push(
+      `${spikeDays} day${spikeDays === 1 ? '' : 's'} exceeded the 1000ms threshold.`
+    );
   }
   return parts.join(' ');
 }

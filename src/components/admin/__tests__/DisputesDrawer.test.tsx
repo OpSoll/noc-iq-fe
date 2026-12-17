@@ -38,9 +38,7 @@ const disputes: DisputeListItem[] = [
 
 describe('DisputesDrawer (#643)', () => {
   it('lists disputes with required columns', () => {
-    render(
-      <DisputesDrawer isOpen onClose={() => {}} disputes={disputes} />,
-    );
+    render(<DisputesDrawer isOpen onClose={() => {}} disputes={disputes} />);
     expect(screen.getByTestId('disputes-drawer')).toBeTruthy();
     expect(screen.getByText('Outage ID')).toBeTruthy();
     expect(screen.getByText('Site Name')).toBeTruthy();
@@ -54,9 +52,7 @@ describe('DisputesDrawer (#643)', () => {
   });
 
   it('filters by status pills', () => {
-    render(
-      <DisputesDrawer isOpen onClose={() => {}} disputes={disputes} />,
-    );
+    render(<DisputesDrawer isOpen onClose={() => {}} disputes={disputes} />);
     fireEvent.click(screen.getByRole('tab', { name: /Settled/i }));
     expect(screen.getByText('out-300')).toBeTruthy();
     expect(screen.queryByText('out-100')).toBeNull();
@@ -70,11 +66,11 @@ describe('DisputesDrawer (#643)', () => {
         onClose={() => {}}
         disputes={disputes}
         onSelectDispute={onSelect}
-      />,
+      />
     );
     fireEvent.click(screen.getByText('out-100'));
     expect(onSelect).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'd1', outageId: 'out-100' }),
+      expect.objectContaining({ id: 'd1', outageId: 'out-100' })
     );
   });
 

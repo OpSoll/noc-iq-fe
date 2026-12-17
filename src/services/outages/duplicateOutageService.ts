@@ -1,5 +1,4 @@
-
-import { apiClient } from "@/lib/apiClient";
+import { api } from '@/lib/api';
 
 export interface ExistingOpenOutage {
   id: string;
@@ -12,18 +11,15 @@ export interface ExistingOpenOutage {
 
 export async function getOpenOutagesBySite(
   siteId: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ExistingOpenOutage[]> {
-  const response = await apiClient.get<ExistingOpenOutage[]>(
-    "/outages",
-    {
-      params: {
-        site_id: siteId,
-        status: "OPEN",
-      },
-      signal,
+  const response = await api.get<ExistingOpenOutage[]>('/outages', {
+    params: {
+      site_id: siteId,
+      status: 'OPEN',
     },
-  );
+    signal,
+  });
 
   return response.data;
 }

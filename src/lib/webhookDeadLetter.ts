@@ -68,7 +68,8 @@ export function toDeadLetterItems(
 
 function getAttempts(delivery: WebhookDelivery): number {
   const raw = (delivery as WebhookDelivery & { attempts?: unknown }).attempts;
-  if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, Math.trunc(raw));
+  if (typeof raw === 'number' && Number.isFinite(raw))
+    return Math.max(0, Math.trunc(raw));
   if (typeof raw === 'string' && /^\d+$/.test(raw)) return Number(raw);
   return 1;
 }
@@ -127,7 +128,8 @@ export function getBatchActionState(
  * pending row in the UI forever, so callers need to distinguish it.
  */
 export function isStaleSubscriptionError(error: unknown): boolean {
-  const status = (error as { response?: { status?: unknown } })?.response?.status;
+  const status = (error as { response?: { status?: unknown } })?.response
+    ?.status;
   if (status === 404 || status === 410) return true;
 
   const message =

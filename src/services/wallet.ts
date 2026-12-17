@@ -97,8 +97,10 @@ export function parseWalletResponse<T extends object>(
     throw new Error('Invalid wallet response: expected an object');
   }
   for (const key of requiredKeys) {
-    if (!(key as string in data)) {
-      throw new Error(`Invalid wallet response: missing field "${String(key)}"`);
+    if (!((key as string) in data)) {
+      throw new Error(
+        `Invalid wallet response: missing field "${String(key)}"`
+      );
     }
   }
   return data as T;
@@ -110,8 +112,10 @@ export function mapWalletError(error: unknown): string {
     const e = error as Record<string, unknown>;
     const code = e['code'] ?? e['error_code'];
     if (code === 'WALLET_NOT_FOUND') return 'Wallet not found for this user.';
-    if (code === 'WALLET_ALREADY_EXISTS') return 'A wallet already exists for this user.';
-    if (code === 'TRUSTLINE_NOT_READY') return 'Wallet trustline is not ready yet.';
+    if (code === 'WALLET_ALREADY_EXISTS')
+      return 'A wallet already exists for this user.';
+    if (code === 'TRUSTLINE_NOT_READY')
+      return 'Wallet trustline is not ready yet.';
     if (code === 'WALLET_INACTIVE') return 'This wallet is inactive.';
     if (code === 'INSUFFICIENT_FUNDS') return 'Insufficient funds in wallet.';
     const message = e['message'];

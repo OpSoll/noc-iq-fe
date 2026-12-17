@@ -3,7 +3,11 @@
 import { useState } from 'react';
 
 import { useToast } from '@/components/ui/toast';
-import { buildPingError, buildPingResult, type PingResult } from '@/lib/webhookPing';
+import {
+  buildPingError,
+  buildPingResult,
+  type PingResult,
+} from '@/lib/webhookPing';
 import { cn } from '@/lib/utils';
 
 /**
@@ -20,7 +24,9 @@ export interface PingButtonProps {
   webhookId: string;
   url: string;
   /** Performs the ping; returns the HTTP status code and round-trip latency. */
-  onPing: (webhookId: string) => Promise<{ statusCode: number; latencyMs: number }>;
+  onPing: (
+    webhookId: string
+  ) => Promise<{ statusCode: number; latencyMs: number }>;
   className?: string;
 }
 

@@ -251,9 +251,7 @@ export function OutageSearchBar({
 
   const hasCounts =
     typeof resultCount === 'number' && typeof totalCount === 'number';
-  const summary = hasCounts
-    ? formatResultSummary(resultCount, totalCount)
-    : '';
+  const summary = hasCounts ? formatResultSummary(resultCount, totalCount) : '';
 
   function handleClear() {
     setDraft('');

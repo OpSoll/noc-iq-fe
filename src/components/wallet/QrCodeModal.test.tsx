@@ -7,16 +7,13 @@ import { ToastProvider } from '@/components/ui/toast';
 
 const PUBLIC_KEY = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 
-function renderModal(props: Partial<React.ComponentProps<typeof QrCodeModal>> = {}) {
+function renderModal(
+  props: Partial<React.ComponentProps<typeof QrCodeModal>> = {}
+) {
   const onClose = props.onClose ?? vi.fn();
   const utils = render(
     <ToastProvider>
-      <QrCodeModal
-        isOpen
-        publicKey={PUBLIC_KEY}
-        onClose={onClose}
-        {...props}
-      />
+      <QrCodeModal isOpen publicKey={PUBLIC_KEY} onClose={onClose} {...props} />
     </ToastProvider>
   );
   return { ...utils, onClose };
@@ -50,7 +47,10 @@ describe('QrCodeModal', () => {
 
     const svg = screen.getByTestId('qr-code-svg');
     expect(svg.tagName.toLowerCase()).toBe('svg');
-    expect(svg).toHaveAttribute('aria-label', expect.stringContaining(PUBLIC_KEY));
+    expect(svg).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining(PUBLIC_KEY)
+    );
     // The dark modules are drawn as a single path, and it is not empty.
     const path = screen.getByTestId('qr-modules');
     expect(path.getAttribute('d')).toMatch(/^M/);
@@ -71,7 +71,9 @@ describe('QrCodeModal', () => {
     await user.click(screen.getByRole('button', { name: /copy public key/i }));
 
     expect(writeText).toHaveBeenCalledWith(PUBLIC_KEY);
-    expect(await screen.findByText('Public key copied to clipboard')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Public key copied to clipboard')
+    ).toBeInTheDocument();
   });
 
   it('reports a clipboard failure as an error toast', async () => {
@@ -81,15 +83,21 @@ describe('QrCodeModal', () => {
 
     await user.click(screen.getByRole('button', { name: /copy public key/i }));
 
-    expect(await screen.findByText('Could not copy the public key')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Could not copy the public key')
+    ).toBeInTheDocument();
   });
 
   it('downloads the QR code as an SVG image', async () => {
     const user = userEvent.setup();
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const clickSpy = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
     renderModal();
 
-    await user.click(screen.getByRole('button', { name: /download qr image/i }));
+    await user.click(
+      screen.getByRole('button', { name: /download qr image/i })
+    );
 
     expect(URL.createObjectURL).toHaveBeenCalled();
     expect(clickSpy).toHaveBeenCalled();

@@ -58,9 +58,7 @@ function handleApiError(error: unknown, fallbackMessage: string): never {
 }
 
 function isDependencyStatus(value: unknown): value is DependencyStatus {
-  return (
-    value === 'operational' || value === 'degraded' || value === 'down'
-  );
+  return value === 'operational' || value === 'degraded' || value === 'down';
 }
 
 /**

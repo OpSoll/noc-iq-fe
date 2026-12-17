@@ -44,7 +44,10 @@ export default function PaymentLatencyChart({
   const plotHeight = height - top - bottom;
   const step = plotWidth / summary.buckets.length;
   const barWidth = step * 0.6;
-  const maxCount = Math.max(1, ...summary.buckets.map((bucket) => bucket.count));
+  const maxCount = Math.max(
+    1,
+    ...summary.buckets.map((bucket) => bucket.count)
+  );
   const thresholdX = left + step * 3;
   const caption = `${summary.count} confirmed transaction${
     summary.count === 1 ? '' : 's'
@@ -116,7 +119,9 @@ export default function PaymentLatencyChart({
             <g key={bucket.label}>
               <rect
                 data-testid={
-                  bucket.isSlow ? 'payment-latency-slow-bar' : 'payment-latency-bar'
+                  bucket.isSlow
+                    ? 'payment-latency-slow-bar'
+                    : 'payment-latency-bar'
                 }
                 x={x}
                 y={y}

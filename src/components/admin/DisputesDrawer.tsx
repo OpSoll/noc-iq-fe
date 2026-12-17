@@ -53,7 +53,7 @@ function timeLeftLabel(deadlineAt: string, now = Date.now()): string {
 }
 
 function statusBadgeVariant(
-  status: DisputeDrawerStatus,
+  status: DisputeDrawerStatus
 ): 'default' | 'secondary' | 'outline' | 'destructive' {
   switch (status) {
     case 'open':
@@ -67,7 +67,7 @@ function statusBadgeVariant(
 
 export function filterDisputes(
   disputes: DisputeListItem[],
-  filter: FilterId,
+  filter: FilterId
 ): DisputeListItem[] {
   if (filter === 'all') return disputes;
   return disputes.filter((d) => d.status === filter);
@@ -82,7 +82,7 @@ export function DisputesDrawer({
   const [filter, setFilter] = useState<FilterId>('all');
   const rows = useMemo(
     () => filterDisputes(disputes, filter),
-    [disputes, filter],
+    [disputes, filter]
   );
 
   return (
@@ -111,9 +111,7 @@ export function DisputesDrawer({
               {f.label}
               {f.id !== 'all' && (
                 <span className="ml-1 opacity-70">
-                  (
-                  {disputes.filter((d) => d.status === f.id).length}
-                  )
+                  ({disputes.filter((d) => d.status === f.id).length})
                 </span>
               )}
             </Button>
@@ -153,7 +151,9 @@ export function DisputesDrawer({
                     role="button"
                     aria-label={`Open dispute ${d.id} for outage ${d.outageId}`}
                   >
-                    <td className="px-2 py-2 font-mono text-xs">{d.outageId}</td>
+                    <td className="px-2 py-2 font-mono text-xs">
+                      {d.outageId}
+                    </td>
                     <td className="px-2 py-2">{d.siteName}</td>
                     <td className="px-2 py-2">{d.claimant}</td>
                     <td className="px-2 py-2 whitespace-nowrap">

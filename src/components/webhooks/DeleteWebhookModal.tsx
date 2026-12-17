@@ -90,9 +90,9 @@ export default function DeleteWebhookModal({
               <span className="font-mono break-all">{webhook.url}</span>
             </p>
             <p>
-              Any outage, SLA, or payment alerts this receiver was handling
-              will stop immediately. Deletion cannot be undone — you would need
-              to register the endpoint again and rotate its secret.
+              Any outage, SLA, or payment alerts this receiver was handling will
+              stop immediately. Deletion cannot be undone — you would need to
+              register the endpoint again and rotate its secret.
             </p>
           </div>
         </div>

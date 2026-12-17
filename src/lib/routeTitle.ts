@@ -54,7 +54,8 @@ function humanize(segment: string): string {
  * ignored, and a missing/invalid pathname falls back to the bare app name.
  */
 export function getRouteTitle(pathname: string | null | undefined): string {
-  const path = (pathname ?? '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
+  const path =
+    (pathname ?? '/').split('?')[0].split('#')[0].replace(/\/+$/, '') || '/';
 
   if (path === '/') return HOME_TITLE;
 

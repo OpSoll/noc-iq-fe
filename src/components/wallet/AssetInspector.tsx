@@ -14,13 +14,23 @@ export interface AssetBalance {
 
 export interface AssetInspectorProps {
   initialAssets?: AssetBalance[];
-  onAddCustomToken?: (contractId: string, assetCode: string) => Promise<boolean>;
+  onAddCustomToken?: (
+    contractId: string,
+    assetCode: string
+  ) => Promise<boolean>;
   className?: string;
 }
 
 export const AssetInspector: React.FC<AssetInspectorProps> = ({
   initialAssets = [
-    { code: 'XLM', balance: '1,450.25', usdValue: 174.03, isNative: true, iconUrl: 'https://assets.coingecko.com/coins/images/100/large/Stellar_symbol_black_%281%29.png' }
+    {
+      code: 'XLM',
+      balance: '1,450.25',
+      usdValue: 174.03,
+      isNative: true,
+      iconUrl:
+        'https://assets.coingecko.com/coins/images/100/large/Stellar_symbol_black_%281%29.png',
+    },
   ],
   onAddCustomToken,
   className = '',
@@ -35,7 +45,9 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
   const handleAddTokenSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contractInput.trim() || !codeSymbolInput.trim()) {
-      setErrorMessage('Please provide both a token contract ID/address and asset code.');
+      setErrorMessage(
+        'Please provide both a token contract ID/address and asset code.'
+      );
       return;
     }
 
@@ -52,26 +64,34 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
         code: codeSymbolInput.trim().toUpperCase(),
         contractId: contractInput.trim(),
         balance: '0.00',
-        usdValue: 0.00,
+        usdValue: 0.0,
       };
 
-      setAssets(prev => [...prev, newAsset]);
+      setAssets((prev) => [...prev, newAsset]);
       setContractInput('');
       setCodeSymbolInput('');
       setIsModalOpen(false);
-    } catch (err: any) {
-      setErrorMessage(err?.message || 'Failed to add custom token.');
+    } catch (err: unknown) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Failed to add custom token.'
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-6 ${className}`}>
+    <div
+      className={`bg-white rounded-xl shadow-sm border border-gray-200 p-6 ${className}`}
+    >
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">Asset Balances</h3>
-          <p className="text-sm text-gray-500">Native XLM and tracked Soroban Asset Contract (SAC) tokens</p>
+          <h3 className="text-lg font-semibold text-gray-900">
+            Asset Balances
+          </h3>
+          <p className="text-sm text-gray-500">
+            Native XLM and tracked Soroban Asset Contract (SAC) tokens
+          </p>
         </div>
         <button
           onClick={() => setIsModalOpen(true)}
@@ -83,23 +103,38 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
 
       <div className="divide-y divide-gray-100">
         {assets.map((asset, idx) => (
-          <div key={asset.contractId || asset.code || idx} className="py-4 flex items-center justify-between first:pt-0 last:pb-0">
+          <div
+            key={asset.contractId || asset.code || idx}
+            className="py-4 flex items-center justify-between first:pt-0 last:pb-0"
+          >
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden border border-gray-200">
                 {asset.iconUrl ? (
-                  <img src={asset.iconUrl} alt={asset.code} className="w-6 h-6 object-contain" />
+                  <img
+                    src={asset.iconUrl}
+                    alt={asset.code}
+                    className="w-6 h-6 object-contain"
+                  />
                 ) : (
-                  <span className="text-xs font-bold text-gray-700">{asset.code.slice(0, 3)}</span>
+                  <span className="text-xs font-bold text-gray-700">
+                    {asset.code.slice(0, 3)}
+                  </span>
                 )}
               </div>
               <div>
                 <div className="flex items-center space-x-2">
-                  <span className="font-semibold text-gray-900">{asset.code}</span>
+                  <span className="font-semibold text-gray-900">
+                    {asset.code}
+                  </span>
                   {asset.isNative && (
-                    <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded">Native</span>
+                    <span className="px-2 py-0.5 bg-gray-100 text-gray-600 text-xs font-medium rounded">
+                      Native
+                    </span>
                   )}
                   {asset.contractId && (
-                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded">SAC</span>
+                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded">
+                      SAC
+                    </span>
                   )}
                 </div>
                 {asset.contractId && (
@@ -111,7 +146,9 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
             </div>
             <div className="text-right">
               <p className="text-sm font-bold text-gray-900">{asset.balance}</p>
-              <p className="text-xs text-gray-500">${asset.usdValue.toFixed(2)} USD</p>
+              <p className="text-xs text-gray-500">
+                ${asset.usdValue.toFixed(2)} USD
+              </p>
             </div>
           </div>
         ))}
@@ -121,9 +158,14 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
       {isModalOpen && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Add Custom SAC Token</h3>
-            <p className="text-sm text-gray-500 mb-4">Enter the contract address and symbol of the Soroban Asset Contract you wish to track.</p>
-            
+            <h3 className="text-lg font-bold text-gray-900 mb-2">
+              Add Custom SAC Token
+            </h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Enter the contract address and symbol of the Soroban Asset
+              Contract you wish to track.
+            </p>
+
             {errorMessage && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg">
                 {errorMessage}

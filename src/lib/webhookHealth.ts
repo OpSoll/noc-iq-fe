@@ -15,7 +15,8 @@ import type { WebhookDelivery } from '@/types/webhook';
 /** How many recent dispatches the health verdict is based on. */
 export const HEALTH_SAMPLE_SIZE = 100;
 
-export type WebhookHealthStatus = 'healthy' | 'degraded' | 'disabled' | 'unknown';
+export type WebhookHealthStatus =
+  'healthy' | 'degraded' | 'disabled' | 'unknown';
 
 export interface WebhookHealth {
   status: WebhookHealthStatus;

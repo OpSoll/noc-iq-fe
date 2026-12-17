@@ -2,9 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
-import SlaStatusBadge, {
-  getSlaStatusBadgeTooltipText,
-} from './SlaStatusBadge';
+import SlaStatusBadge, { getSlaStatusBadgeTooltipText } from './SlaStatusBadge';
 
 describe('SlaStatusBadge (#901)', () => {
   it('renders tooltip content explaining a met SLA status', async () => {

@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useFocusTrap } from '@/hooks/useFocusTrap';
@@ -25,7 +32,11 @@ import { cn } from '@/lib/utils';
  */
 
 export interface CommandPaletteProps {
-  outages?: Array<{ id: string; siteId?: string | null; severity?: string | null }>;
+  outages?: Array<{
+    id: string;
+    siteId?: string | null;
+    severity?: string | null;
+  }>;
   sites?: Array<{ id: string; name?: string | null }>;
   extraCommands?: CommandItem[];
   /** Controlled open state; omit to let the component own the shortcut. */
@@ -253,10 +264,14 @@ export default function CommandPalette({
  * `index` is the position in the flat, rank-ordered list — that is what the
  * keyboard highlight tracks, so grouping for display must not renumber it.
  */
-function groupResults(
-  results: RankedCommand[]
-): Array<{ group: string; items: Array<{ command: RankedCommand; index: number }> }> {
-  const groups = new Map<string, Array<{ command: RankedCommand; index: number }>>();
+function groupResults(results: RankedCommand[]): Array<{
+  group: string;
+  items: Array<{ command: RankedCommand; index: number }>;
+}> {
+  const groups = new Map<
+    string,
+    Array<{ command: RankedCommand; index: number }>
+  >();
 
   results.forEach((command, index) => {
     const existing = groups.get(command.group);
@@ -264,8 +279,9 @@ function groupResults(
     else groups.set(command.group, [{ command, index }]);
   });
 
-  const ordered = (GROUP_ORDER.filter((group) => groups.has(group)) as readonly string[])
-    .map((group) => ({ group, items: groups.get(group)! }));
+  const ordered = (
+    GROUP_ORDER.filter((group) => groups.has(group)) as readonly string[]
+  ).map((group) => ({ group, items: groups.get(group)! }));
 
   const extra = Array.from(groups.entries())
     .filter(([group]) => !(GROUP_ORDER as readonly string[]).includes(group))

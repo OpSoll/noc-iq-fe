@@ -41,7 +41,7 @@ export function TimezoneSelector({
 }: TimezoneSelectorProps) {
   const previews = previewTimestampConversions(
     sampleTimestamps.slice(0, 5),
-    value,
+    value
   );
 
   return (

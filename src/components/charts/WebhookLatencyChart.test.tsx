@@ -4,10 +4,7 @@ import { describe, it, expect } from 'vitest';
 import WebhookLatencyChart from '@/components/charts/WebhookLatencyChart';
 import type { WebhookDelivery } from '@/types/webhook';
 
-const delivery = (
-  createdAt: string,
-  latencyMs: number
-): WebhookDelivery =>
+const delivery = (createdAt: string, latencyMs: number): WebhookDelivery =>
   ({
     id: `${createdAt}-${latencyMs}`,
     webhook_id: 'w1',
@@ -44,8 +41,9 @@ describe('WebhookLatencyChart', () => {
 
     expect(screen.getAllByTestId('latency-point')).toHaveLength(2);
     expect(screen.getAllByTestId('latency-spike-point')).toHaveLength(1);
-    expect(screen.getByTestId('latency-line').getAttribute('points')?.split(' '))
-      .toHaveLength(3);
+    expect(
+      screen.getByTestId('latency-line').getAttribute('points')?.split(' ')
+    ).toHaveLength(3);
   });
 
   it('draws the 1000ms threshold line', () => {
@@ -60,10 +58,12 @@ describe('WebhookLatencyChart', () => {
   it('highlights spike points in amber', () => {
     render(<WebhookLatencyChart deliveries={DELIVERIES} />);
 
-    expect(screen.getAllByTestId('latency-spike-point')[0].getAttribute('class'))
-      .toContain('amber');
-    expect(screen.getAllByTestId('latency-point')[0].getAttribute('class'))
-      .not.toContain('amber');
+    expect(
+      screen.getAllByTestId('latency-spike-point')[0].getAttribute('class')
+    ).toContain('amber');
+    expect(
+      screen.getAllByTestId('latency-point')[0].getAttribute('class')
+    ).not.toContain('amber');
   });
 
   it('honours a custom threshold', () => {
@@ -80,7 +80,9 @@ describe('WebhookLatencyChart', () => {
     const rows = within(table).getAllByRole('row');
     // Header row plus one per day.
     expect(rows).toHaveLength(4);
-    expect(within(table).getByRole('rowheader', { name: '2026-01-15' })).toBeInTheDocument();
+    expect(
+      within(table).getByRole('rowheader', { name: '2026-01-15' })
+    ).toBeInTheDocument();
   });
 
   it('reports the average, p95, and dispatch count in the table', () => {
@@ -88,9 +90,12 @@ describe('WebhookLatencyChart', () => {
 
     const table = screen.getByTestId('latency-data-table');
     // 2026-01-15: (2000 + 3000) / 2 = 2500 average, 3000 p95, 2 dispatches.
-    const row = within(table).getByRole('rowheader', { name: '2026-01-15' })
+    const row = within(table)
+      .getByRole('rowheader', { name: '2026-01-15' })
       .closest('tr') as HTMLElement;
-    const cells = within(row).getAllByRole('cell').map((c) => c.textContent);
+    const cells = within(row)
+      .getAllByRole('cell')
+      .map((c) => c.textContent);
     expect(cells).toEqual(['2500', '3000', '2']);
   });
 
@@ -100,7 +105,9 @@ describe('WebhookLatencyChart', () => {
     expect(screen.getByTestId('webhook-latency-chart-empty')).toHaveTextContent(
       'No delivery latency recorded yet.'
     );
-    expect(screen.queryByTestId('webhook-latency-chart')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('webhook-latency-chart')
+    ).not.toBeInTheDocument();
   });
 
   it('shows an empty state when dispatches have no latency recorded', () => {
@@ -118,7 +125,9 @@ describe('WebhookLatencyChart', () => {
         ]}
       />
     );
-    expect(screen.getByTestId('webhook-latency-chart-empty')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('webhook-latency-chart-empty')
+    ).toBeInTheDocument();
   });
 
   it('limits the window to the most recent days', () => {
@@ -135,7 +144,9 @@ describe('WebhookLatencyChart', () => {
   it('describes the series in the chart description', () => {
     render(<WebhookLatencyChart deliveries={DELIVERIES} />);
 
-    const desc = screen.getByTestId('webhook-latency-chart').querySelector('desc');
+    const desc = screen
+      .getByTestId('webhook-latency-chart')
+      .querySelector('desc');
     expect(desc?.textContent).toContain('3 days of data');
     expect(desc?.textContent).toContain('exceeded the 1000ms threshold');
   });

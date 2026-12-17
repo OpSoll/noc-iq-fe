@@ -72,7 +72,10 @@ export function validateGraceWindow(value: number): string | null {
  * both must be present and the expiry still in the future.
  */
 export function isInGraceWindow(
-  webhook: Pick<Webhook, 'secondary_secret_preview' | 'secondary_secret_expires_at'>,
+  webhook: Pick<
+    Webhook,
+    'secondary_secret_preview' | 'secondary_secret_expires_at'
+  >,
   now: Date = new Date()
 ): boolean {
   if (!webhook.secondary_secret_preview) return false;

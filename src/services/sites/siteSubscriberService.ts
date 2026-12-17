@@ -1,5 +1,4 @@
-
-import { apiClient } from "@/lib/apiClient";
+import { api } from '@/lib/api';
 
 export interface SiteSubscriberMetadata {
   site_id: string;
@@ -8,11 +7,11 @@ export interface SiteSubscriberMetadata {
 
 export async function getSiteSubscriberMetadata(
   siteId: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<SiteSubscriberMetadata> {
-  const response = await apiClient.get<SiteSubscriberMetadata>(
+  const response = await api.get<SiteSubscriberMetadata>(
     `/sites/${encodeURIComponent(siteId)}/subscriber-metadata`,
-    { signal },
+    { signal }
   );
 
   return response.data;

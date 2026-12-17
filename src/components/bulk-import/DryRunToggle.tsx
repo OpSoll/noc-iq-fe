@@ -1,17 +1,22 @@
-"use client";
+'use client';
 
-import { useCallback, useId, useState } from "react";
-import { AlertTriangle, CheckCircle2, FlaskConical, Loader2 } from "lucide-react";
+import { useCallback, useId, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FlaskConical,
+  Loader2,
+} from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
-import { dryRunImportOutages } from "@/services/bulkImportService";
-import type { BulkImportDryRunResult } from "@/types/bulkImport";
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
+import { cn } from '@/lib/utils';
+import { dryRunImportOutages } from '@/services/bulkImportService';
+import type { BulkImportDryRunResult } from '@/types/bulkImport';
 
 /** Message the issue specifies for a clean dry run. */
 export const DRY_RUN_SUCCESS_MESSAGE =
-  "Dry run completed successfully with zero database modifications";
+  'Dry run completed successfully with zero database modifications';
 
 export interface DryRunToggleProps {
   /** File to validate. The control is inert without one. */
@@ -80,28 +85,28 @@ export function DryRunToggle({
         // The endpoint was supposed to validate only. Say so plainly rather than
         // congratulating the user on a write that should not have happened.
         const message =
-          "Validation endpoint reported database modifications. Treating this as a failure.";
+          'Validation endpoint reported database modifications. Treating this as a failure.';
         setError(message);
-        toast(message, "error");
+        toast(message, 'error');
         return;
       }
 
       if (result.errors.length > 0) {
         toast(
           `Dry run finished with ${result.errors.length} validation ${
-            result.errors.length === 1 ? "error" : "errors"
+            result.errors.length === 1 ? 'error' : 'errors'
           }. Nothing was written.`,
-          "error",
+          'error'
         );
         return;
       }
 
-      toast(DRY_RUN_SUCCESS_MESSAGE, "success");
+      toast(DRY_RUN_SUCCESS_MESSAGE, 'success');
     } catch (caught) {
       const message =
-        caught instanceof Error ? caught.message : "Dry run failed.";
+        caught instanceof Error ? caught.message : 'Dry run failed.';
       setError(message);
-      toast(message, "error");
+      toast(message, 'error');
     } finally {
       setRunning(false);
     }
@@ -109,7 +114,7 @@ export function DryRunToggle({
 
   return (
     <section
-      className={cn("space-y-4 rounded-lg border border-border p-4", className)}
+      className={cn('space-y-4 rounded-lg border border-border p-4', className)}
       aria-label="Dry run"
     >
       <div className="flex items-start justify-between gap-4">
@@ -134,16 +139,16 @@ export function DryRunToggle({
           aria-checked={enabled}
           onClick={() => setEnabled((previous) => !previous)}
           className={cn(
-            "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            enabled ? "bg-primary" : "bg-muted",
+            'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+            enabled ? 'bg-primary' : 'bg-muted'
           )}
         >
           <span
             aria-hidden="true"
             className={cn(
-              "inline-block h-4 w-4 transform rounded-full bg-background shadow transition-transform",
-              enabled ? "translate-x-6" : "translate-x-1",
+              'inline-block h-4 w-4 transform rounded-full bg-background shadow transition-transform',
+              enabled ? 'translate-x-6' : 'translate-x-1'
             )}
           />
         </button>
@@ -159,11 +164,14 @@ export function DryRunToggle({
           >
             {running ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                <Loader2
+                  className="mr-2 h-4 w-4 animate-spin"
+                  aria-hidden="true"
+                />
                 Validating…
               </>
             ) : (
-              "Run validation"
+              'Run validation'
             )}
           </Button>
 
@@ -178,7 +186,10 @@ export function DryRunToggle({
               role="alert"
               className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               <p>{error}</p>
             </div>
           )}
@@ -214,9 +225,11 @@ export function DryRunToggle({
               {report.errors.length > 0 && (
                 <ul className="space-y-1 text-xs text-destructive">
                   {report.errors.map((issue, index) => (
-                    <li key={`${issue.row ?? "n"}-${issue.field ?? "f"}-${index}`}>
-                      {issue.row !== undefined ? `Row ${issue.row}: ` : ""}
-                      {issue.field ? `${issue.field} — ` : ""}
+                    <li
+                      key={`${issue.row ?? 'n'}-${issue.field ?? 'f'}-${index}`}
+                    >
+                      {issue.row !== undefined ? `Row ${issue.row}: ` : ''}
+                      {issue.field ? `${issue.field} — ` : ''}
                       {issue.message}
                     </li>
                   ))}
@@ -225,8 +238,8 @@ export function DryRunToggle({
 
               <p className="text-xs text-muted-foreground">
                 {report.database_modified === false
-                  ? "The server confirmed no database rows were modified."
-                  : "This was a validate-only request; the server did not report a modification count."}
+                  ? 'The server confirmed no database rows were modified.'
+                  : 'This was a validate-only request; the server did not report a modification count.'}
               </p>
             </div>
           )}

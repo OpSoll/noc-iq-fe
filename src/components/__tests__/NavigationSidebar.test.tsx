@@ -176,7 +176,10 @@ describe('Navigation sidebar collapse', () => {
     setViewportWidth(800);
     renderNav();
 
-    expect(screen.getByText('Dashboard')).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText('Dashboard')).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 
   it('removes the resize listener on unmount', () => {

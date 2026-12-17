@@ -85,16 +85,16 @@ describe('buildCrumbs', () => {
 
   it('treats a trailing identifier as a real page, not a parameter', () => {
     // A bare trailing segment has no value after it, so it is not a parameter.
-    expect(labels('/outages/incident-9')).toEqual(['Home', 'Outages', 'Incident-9']);
+    expect(labels('/outages/incident-9')).toEqual([
+      'Home',
+      'Outages',
+      'Incident-9',
+    ]);
   });
 
   it('renders a parameter pattern rather than the literal name', () => {
     const crumbs = buildCrumbs('/outages/incident/timeline');
-    expect(crumbs.map((c) => c.label)).toEqual([
-      'Home',
-      'Outages',
-      'Timeline',
-    ]);
+    expect(crumbs.map((c) => c.label)).toEqual(['Home', 'Outages', 'Timeline']);
     expect(hrefs('/outages/incident/timeline')).toEqual([
       '/',
       '/outages',

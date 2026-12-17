@@ -117,9 +117,7 @@ describe('applyColumnMapping', () => {
       'end_time',
       'Notes',
     ]);
-    expect(mapped.rows).toEqual([
-      ['api', '2026-01-01', '2026-01-02', 'note'],
-    ]);
+    expect(mapped.rows).toEqual([['api', '2026-01-01', '2026-01-02', 'note']]);
   });
 
   it('leaves unmapped columns untouched', () => {

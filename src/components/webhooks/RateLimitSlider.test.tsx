@@ -34,7 +34,9 @@ describe('RateLimitSlider', () => {
 
   it('shows the current value', () => {
     renderSlider(40);
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('40 req/s');
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '40 req/s'
+    );
   });
 
   it('explains the per-hour consequence of the limit', () => {
@@ -52,7 +54,9 @@ describe('RateLimitSlider', () => {
     slider.focus();
     await user.keyboard('{ArrowRight}');
 
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('26 req/s');
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '26 req/s'
+    );
   });
 
   it('warns when the limit is below the recommended minimum', async () => {
@@ -116,7 +120,9 @@ describe('RateLimitSlider', () => {
 
   it('keeps the draft when saving fails and reports the error', async () => {
     const user = userEvent.setup();
-    const onSave = vi.fn().mockRejectedValue(new Error('Backend rejected limit'));
+    const onSave = vi
+      .fn()
+      .mockRejectedValue(new Error('Backend rejected limit'));
     renderSlider(25, onSave);
 
     const slider = screen.getByTestId('rate-limit-slider');
@@ -124,8 +130,12 @@ describe('RateLimitSlider', () => {
     await user.keyboard('{ArrowRight}');
     await user.click(screen.getByTestId('rate-limit-save'));
 
-    expect(await screen.findByText('Backend rejected limit')).toBeInTheDocument();
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('26 req/s');
+    expect(
+      await screen.findByText('Backend rejected limit')
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '26 req/s'
+    );
     expect(screen.getByTestId('rate-limit-save')).toBeEnabled();
   });
 
@@ -141,18 +151,24 @@ describe('RateLimitSlider', () => {
     const slider = screen.getByTestId('rate-limit-slider');
     slider.focus();
     await user.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('28 req/s');
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '28 req/s'
+    );
 
     await user.click(screen.getByRole('button', { name: /reset/i }));
 
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('25 req/s');
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '25 req/s'
+    );
     expect(screen.getByTestId('rate-limit-save')).toBeDisabled();
     expect(onSave).not.toHaveBeenCalled();
   });
 
   it('clamps an out-of-range persisted value into the slider bounds', () => {
     renderSlider(500);
-    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent('100 req/s');
+    expect(screen.getByTestId('rate-limit-value')).toHaveTextContent(
+      '100 req/s'
+    );
   });
 
   it('clamps a persisted value below the minimum', () => {

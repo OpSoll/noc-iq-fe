@@ -10,6 +10,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 ## [Unreleased] — 2026-12-17
 
 ### Features
+
 - add a11y labels, confirm dialog, retry action, and resolve test ⚠️ **route-impacting** (`c4f286c`)
 - add server error mapping and no-results state for outages ⚠️ **route-impacting** (`7b3c728`)
 - add telemetry opt-in docs and missing base URL guard (`ea8012e`)
@@ -223,6 +224,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **ui**: announce toast messages via live region (`6d6e271`)
 - **ui**: announce async inline validation errors (`adb843d`)
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
@@ -240,11 +242,13 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - **outages**: use stable row keys ⚠️ **route-impacting** (`6d7ae78`)
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -252,6 +256,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - add auth-client docs, route map, and env diagnostics to README (`e4a1e63`)
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
@@ -262,10 +267,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-11-25
 
 ### Features
+
 - **dashboard**: add KPI card grid/compact layout switcher with localStorage persistence (`a860e87`)
 - **outages**: add scheduled maintenance exclusion toggle, SLA filter, and badge (`2369510`)
 - **outages**: add resolution notes template inserter, parser, and length validation (`8e2847d`)
@@ -465,6 +470,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **ui**: announce toast messages via live region (`6d6e271`)
 - **ui**: announce async inline validation errors (`adb843d`)
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
@@ -482,11 +488,13 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - **outages**: use stable row keys ⚠️ **route-impacting** (`6d7ae78`)
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -494,6 +502,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -503,10 +512,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-11-20
 
 ### Features
+
 - **payments**: add administrative override and force-retry modal (`b9508ac`)
 - **outages**: show relative detected_at timestamps ⚠️ **route-impacting** (`aacdb22`)
 - **outages**: show timezone abbreviations on detail timestamps ⚠️ **route-impacting** (`63dc9db`)
@@ -701,6 +710,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **ui**: announce toast messages via live region (`6d6e271`)
 - **ui**: announce async inline validation errors (`adb843d`)
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
@@ -718,11 +728,13 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - **outages**: use stable row keys ⚠️ **route-impacting** (`6d7ae78`)
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -730,6 +742,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -739,10 +752,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-11-20
 
 ### Features
+
 - **payments**: add administrative override and force-retry modal (`b9508ac`)
 - **outages**: show timezone abbreviations on detail timestamps ⚠️ **route-impacting** (`63dc9db`)
 - **outages**: add SLA status badge tooltips on outage rows ⚠️ **route-impacting** (`2bd4c5a`)
@@ -936,6 +949,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **ui**: announce toast messages via live region (`6d6e271`)
 - **ui**: announce async inline validation errors (`adb843d`)
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
@@ -953,11 +967,13 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - **outages**: use stable row keys ⚠️ **route-impacting** (`6d7ae78`)
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -965,6 +981,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -974,10 +991,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-11-20
 
 ### Features
+
 - **payments**: add administrative override and force-retry modal (`b9508ac`)
 - **outages**: show timezone abbreviations on detail timestamps ⚠️ **route-impacting** (`63dc9db`)
 - **dashboard**: add manual refresh action to dashboard header (`3f5c60d`)
@@ -1170,6 +1187,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **ui**: announce toast messages via live region (`6d6e271`)
 - **ui**: announce async inline validation errors (`adb843d`)
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
@@ -1187,11 +1205,13 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - **outages**: use stable row keys ⚠️ **route-impacting** (`6d7ae78`)
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -1199,6 +1219,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -1208,10 +1229,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-11-20
 
 ### Features
+
 - **config**: add bounds and helper text to SLA threshold inputs ⚠️ **route-impacting** (`c55778b`)
 - **outages**: make severity legend tooltips keyboard accessible ⚠️ **route-impacting** (`1f28ddf`)
 - **payments**: add a sticky totals row to the payments table (`72a619b`)
@@ -1392,6 +1413,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **outages**: validate date range filters ⚠️ **route-impacting** (`340829f`)
 - **webhooks**: recover from stale replay deliveries (`9513206`)
 - address auth, focus, evidence, and filter issues ⚠️ **route-impacting** (`9397c99`)
@@ -1407,10 +1429,12 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -1418,6 +1442,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -1427,10 +1452,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-10-20
 
 ### Features
+
 - **config**: add bounds and helper text to SLA threshold inputs ⚠️ **route-impacting** (`c55778b`)
 - **outages**: make severity legend tooltips keyboard accessible ⚠️ **route-impacting** (`1f28ddf`)
 - **payments**: add a sticky totals row to the payments table (`72a619b`)
@@ -1611,6 +1636,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **bulk-import**: restore state and imports the mapping refactor dropped (`843c556`)
 - **build**: repair two committed syntax errors that block compilation (`d7f1180`)
 - **build**: repair two committed syntax errors that block compilation (`f0cad07`)
@@ -1623,10 +1649,12 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -1634,6 +1662,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - document how to run and scope frontend tests (`69a780d`)
 - add a troubleshooting section for common local dev errors (`f7bbe7d`)
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
@@ -1643,10 +1672,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-10-20
 
 ### Features
+
 - **payments**: add a sticky totals row to the payments table (`72a619b`)
 - **bulk-import**: add a download-errors action for failed validation rows (`e5d74b6`)
 - **outages**: add SLA status tooltips to detail page badges ⚠️ **route-impacting** (`86969a9`)
@@ -1824,6 +1853,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **bulk-import**: restore state and imports the mapping refactor dropped (`843c556`)
 - **build**: repair two committed syntax errors that block compilation (`d7f1180`)
 - **build**: repair two committed syntax errors that block compilation (`f0cad07`)
@@ -1836,10 +1866,12 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -1847,6 +1879,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -1854,10 +1887,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-10-20
 
 ### Features
+
 - **outages**: add outage post-mortem document attachment uploader ⚠️ **route-impacting** (`29a3a96`)
 - **dashboard**: render the risk gauge, trend chart and site selector (`0b21158`)
 - **dashboard**: make the site filter a URL-synced selector (`8605340`)
@@ -2031,6 +2064,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - **bulk-import**: restore state and imports the mapping refactor dropped (`843c556`)
 - **build**: repair two committed syntax errors that block compilation (`d7f1180`)
 - **build**: repair two committed syntax errors that block compilation (`f0cad07`)
@@ -2043,10 +2077,12 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **time**: centralize relative and absolute time formatting ⚠️ **route-impacting** (`b48cfe3`)
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
@@ -2054,6 +2090,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2061,10 +2098,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-27
 
 ### Features
+
 - **navigation**: collapsible sidebar, breadcrumbs, shortcuts help, route focus ⚠️ **route-impacting** (`cc2f896`)
 - **webhooks,navigation**: latency chart, delete confirmation, command palette (`f265c2c`)
 - **webhooks**: event schemas, topic checklist, test ping, rate limit slider (`d6ca911`)
@@ -2228,6 +2265,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -2237,16 +2275,19 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2254,10 +2295,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-27
 
 ### Features
+
 - **navigation**: collapsible sidebar, breadcrumbs, shortcuts help, route focus ⚠️ **route-impacting** (`cc2f896`)
 - **webhooks,navigation**: latency chart, delete confirmation, command palette (`f265c2c`)
 - **webhooks**: event schemas, topic checklist, test ping, rate limit slider (`d6ca911`)
@@ -2417,6 +2458,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -2426,16 +2468,19 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2443,10 +2488,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-26
 
 ### Features
+
 - **status**: dispute lifecycle step tracker (`305eb47`)
 - **outages**: dispute filing modal (`e3b7407`)
 - **bulk-import**: dry-run (validate only) toggle (`cde12b9`)
@@ -2580,6 +2625,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -2589,16 +2635,19 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2606,10 +2655,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-26
 
 ### Features
+
 - **frontend**: implement DisputeCountdown component with real-time arbitration deadline tracking (`0b45f61`)
 - **frontend**: implement MultiSigProgress component for disbursement signature collection (`bf9fbe6`)
 - **frontend**: implement WalletButton with Freighter auto-connect and persistent status indicator (`7eee053`)
@@ -2739,6 +2788,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -2748,16 +2798,19 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2765,10 +2818,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-26
 
 ### Features
+
 - **frontend**: add DisputeOutcomeBanner component for outage detail views (`c9bc54b`)
 - **frontend**: implement DisputeComments component for internal arbitrator notes and public discussion threads (`e63568c`)
 - **frontend**: implement SettlementConfirmationModal requiring exact text verification before resolution (`b99a2a7`)
@@ -2894,6 +2947,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -2903,16 +2957,19 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
@@ -2920,10 +2977,10 @@ Versions align with [Semantic Versioning](https://semver.org/).
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
 
-
 ## [Unreleased] — 2026-09-26
 
 ### Features
+
 - Sync outage filters with the URL ⚠️ **route-impacting** (`9756393`)
 - **hooks**: block in-app navigation on unsaved form changes (`5a1d2c6`)
 - **resilience**: implement AppErrorBoundary with fallback recovery UI and telemetry logging (`fd1a3b2`)
@@ -3044,6 +3101,7 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - create outage report model (`e53bc67`)
 
 ### Bug Fixes
+
 - improve lighthouse accessibility and style generation ⚠️ **route-impacting** (`a3aee66`)
 - resolve pull request 737 CI failures ⚠️ **route-impacting** (`d93a3df`)
 - **a11y**: update dark mode text contrast tokens and add visible focus rings (closes #433) ⚠️ **route-impacting** (`d152e69`)
@@ -3053,23 +3111,25 @@ Versions align with [Semantic Versioning](https://semver.org/).
 - clean up imports, general errors ⚠️ **route-impacting** (`17bf446`)
 
 ### Performance
+
 - virtualize webhook delivery log list with react-window ⚠️ **route-impacting** (`b05ac32`)
 - add DNS prefetch and preconnect hints for Stellar endpoints ⚠️ **route-impacting** (`e6284bf`)
 
 ### Refactoring
+
 - **settings**: extract card sub-components and reduce page size (closes #431) ⚠️ **route-impacting** (`0db8896`)
 - **http**: migrate API services from axios to typed fetch client (`336a81b`)
 - **tests**: reorganize and enhance test cases for outage report functionality (`0cb56bf`)
 - **api**: streamline report handling and introduce RCA management logic (`f47df11`)
 
 ### Documentation
+
 - **contributing**: add UI guidelines, hook testing, and query key conventions (closes #432) (`1bd0ae9`)
 - add .env.local.example documenting frontend environment variables (`83aba34`)
 - add CODEOWNERS and escalation map for high-risk modules (`42198c4`)
 - add route-level ADR templates and baseline ADR entries (`9312375`)
 
 > **Rollout notes:** Review route-impacting changes above before deploying. Manual corrections can be made directly in CHANGELOG.md.
-
 
 ## [Unreleased] — 2026-08-31
 

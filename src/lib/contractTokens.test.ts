@@ -77,9 +77,9 @@ describe('parseAssetMetadata', () => {
   });
 
   it('ignores non-numeric decimals', () => {
-    expect(
-      parseAssetMetadata({ symbol: 'X', decimals: 'abc' }).decimals
-    ).toBe(7);
+    expect(parseAssetMetadata({ symbol: 'X', decimals: 'abc' }).decimals).toBe(
+      7
+    );
   });
 });
 

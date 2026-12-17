@@ -101,7 +101,9 @@ describe('searchCommands', () => {
   });
 
   it('finds a command by its label', () => {
-    expect(searchCommands(commandSet(), 'Dashboard')[0].id).toBe('nav-dashboard');
+    expect(searchCommands(commandSet(), 'Dashboard')[0].id).toBe(
+      'nav-dashboard'
+    );
   });
 
   it('finds a command by a keyword', () => {
@@ -122,10 +124,9 @@ describe('searchCommands', () => {
   });
 
   it('requires every token to match, so extra words narrow the results', () => {
-    expect(searchCommands(commandSet(), 'bulk import').map((c) => c.id)).toEqual([
-      'nav-bulk-import',
-      'action-bulk-import',
-    ]);
+    expect(
+      searchCommands(commandSet(), 'bulk import').map((c) => c.id)
+    ).toEqual(['nav-bulk-import', 'action-bulk-import']);
     expect(searchCommands(commandSet(), 'bulk nonsense')).toEqual([]);
   });
 
@@ -142,7 +143,9 @@ describe('searchCommands', () => {
   });
 
   it('is case-insensitive', () => {
-    expect(searchCommands(commandSet(), 'DASHBOARD')[0].id).toBe('nav-dashboard');
+    expect(searchCommands(commandSet(), 'DASHBOARD')[0].id).toBe(
+      'nav-dashboard'
+    );
   });
 
   it('returns nothing when there is no match', () => {

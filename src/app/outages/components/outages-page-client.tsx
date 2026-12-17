@@ -125,13 +125,14 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
     queryFn: fetchOutageQueue,
     enabled: data === undefined,
   });
-  const rawRows = (data ?? outageResponse ?? []) as any[];
-  const outageRows: (Outage & {
+  type OutageQueueRow = Outage & {
     site_name?: string;
     detected_at?: string;
     resolved_at?: string;
     description?: string;
-  })[] = useMemo(() => {
+  };
+  const rawRows = (data ?? outageResponse ?? []) as OutageQueueRow[];
+  const outageRows: OutageQueueRow[] = useMemo(() => {
     return rawRows.map((outage) => ({
       ...outage,
       id: String(outage.id),
@@ -141,7 +142,8 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
       createdAt: (outage.createdAt ||
         outage.detected_at ||
         new Date().toISOString()) as string,
-      detected_at: (outage.detected_at || outage.createdAt) as string | undefined,
+      detected_at: (outage.detected_at || outage.createdAt) as
+        string | undefined,
       site_name: (outage.site_name || outage.title) as string | undefined,
       assigned_to: outage.assigned_to as string | undefined,
       sla_status: outage.sla_status as SLAResult | undefined,
@@ -414,50 +416,50 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
   return (
     <TooltipProvider>
       <div className="space-y-6">
-      {/* Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <OutageSearchBar
-          value={search}
-          onChange={(value) => setFilters({ search: value })}
-          resultCount={filteredData.length}
-          totalCount={rows.length}
-        />
-
-        <button
-          type="button"
-          data-testid="outage-filter-toggle"
-          aria-expanded={filtersOpen}
-          aria-controls="outage-filter-controls"
-          onClick={() => setFiltersOpen((open) => !open)}
-          className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 md:hidden"
-        >
-          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-          {filtersOpen ? 'Hide filters' : 'Filters'}
-        </button>
-
-        <div
-          id="outage-filter-controls"
-          data-testid="outage-filter-controls"
-          className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-2 md:flex`}
-        >
-          <TableStatusPill
-            updatedAt={lastUpdatedAt}
-            isRefreshing={isRefreshing}
-            onRefresh={onRefresh ? () => void handleRefresh() : undefined}
+        {/* Controls */}
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <OutageSearchBar
+            value={search}
+            onChange={(value) => setFilters({ search: value })}
+            resultCount={filteredData.length}
+            totalCount={rows.length}
           />
 
-          <select
-            aria-label="Filter by severity"
-            value={severity}
-            onChange={(e) => setFilters({ severity: e.target.value })}
-            className="border rounded-md px-3 py-2"
+          <button
+            type="button"
+            data-testid="outage-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls="outage-filter-controls"
+            onClick={() => setFiltersOpen((open) => !open)}
+            className="inline-flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 md:hidden"
           >
-            <option value="">All severities</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
-          </select>
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            {filtersOpen ? 'Hide filters' : 'Filters'}
+          </button>
+
+          <div
+            id="outage-filter-controls"
+            data-testid="outage-filter-controls"
+            className={`${filtersOpen ? 'flex' : 'hidden'} flex-wrap items-center gap-2 md:flex`}
+          >
+            <TableStatusPill
+              updatedAt={lastUpdatedAt}
+              isRefreshing={isRefreshing}
+              onRefresh={onRefresh ? () => void handleRefresh() : undefined}
+            />
+
+            <select
+              aria-label="Filter by severity"
+              value={severity}
+              onChange={(e) => setFilters({ severity: e.target.value })}
+              className="border rounded-md px-3 py-2"
+            >
+              <option value="">All severities</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="critical">Critical</option>
+            </select>
             <button
               type="button"
               aria-pressed={assignedToMe === 'true'}
@@ -480,78 +482,78 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
             >
               Assigned to Me
             </button>
-          {/* #1001: keyboard-accessible severity legend. */}
-          <SeverityLegend />
-          <label className="sr-only" htmlFor="outage-date-from">
-            From date
-          </label>
-          <input
-            id="outage-date-from"
-            aria-label="From date"
-            type="date"
-            value={dateFrom}
-            onChange={(e) => setFilters({ date_from: e.target.value })}
-            aria-invalid={!!dateRangeError}
+            {/* #1001: keyboard-accessible severity legend. */}
+            <SeverityLegend />
+            <label className="sr-only" htmlFor="outage-date-from">
+              From date
+            </label>
+            <input
+              id="outage-date-from"
+              aria-label="From date"
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setFilters({ date_from: e.target.value })}
+              aria-invalid={!!dateRangeError}
               aria-describedby={
                 dateRangeError ? 'outage-date-range-error' : undefined
               }
-            className={`border rounded-md px-3 py-2 ${dateRangeError ? 'border-red-500' : ''}`}
-          />
-          <label className="sr-only" htmlFor="outage-date-to">
-            To date
-          </label>
-          <input
-            id="outage-date-to"
-            aria-label="To date"
-            type="date"
-            value={dateTo}
-            onChange={(e) => setFilters({ date_to: e.target.value })}
-            aria-invalid={!!dateRangeError}
+              className={`border rounded-md px-3 py-2 ${dateRangeError ? 'border-red-500' : ''}`}
+            />
+            <label className="sr-only" htmlFor="outage-date-to">
+              To date
+            </label>
+            <input
+              id="outage-date-to"
+              aria-label="To date"
+              type="date"
+              value={dateTo}
+              onChange={(e) => setFilters({ date_to: e.target.value })}
+              aria-invalid={!!dateRangeError}
               aria-describedby={
                 dateRangeError ? 'outage-date-range-error' : undefined
               }
-            className={`border rounded-md px-3 py-2 ${dateRangeError ? 'border-red-500' : ''}`}
-          />
+              className={`border rounded-md px-3 py-2 ${dateRangeError ? 'border-red-500' : ''}`}
+            />
 
-          <select
-            value={sortBy}
-            onChange={(e) => setFilters({ sort: e.target.value })}
-            className="border rounded-md px-3 py-2"
-          >
-            <option value="date">Newest</option>
-            <option value="title">Title</option>
-          </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setFilters({ sort: e.target.value })}
+              className="border rounded-md px-3 py-2"
+            >
+              <option value="date">Newest</option>
+              <option value="title">Title</option>
+            </select>
 
-          <ExportButton
-            rows={filteredData}
-            onExported={({ rowCount, filename }) =>
-              toast(`Exported ${rowCount} to ${filename}.`, 'success')
-            }
-          />
+            <ExportButton
+              rows={filteredData}
+              onExported={({ rowCount, filename }) =>
+                toast(`Exported ${rowCount} to ${filename}.`, 'success')
+              }
+            />
 
-          <button
-            type="button"
-            onClick={() => downloadOutagesCsv(filteredData)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            aria-label="Export CSV"
-            data-testid="export-csv-btn"
-          >
-            <Download className="h-4 w-4" />
-            Export CSV
-          </button>
+            <button
+              type="button"
+              onClick={() => downloadOutagesCsv(filteredData)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              aria-label="Export CSV"
+              data-testid="export-csv-btn"
+            >
+              <Download className="h-4 w-4" />
+              Export CSV
+            </button>
 
-          <button
-            onClick={() => {
-              setDeleteError(null);
-              setShowDeleteConfirm(true);
-            }}
-            disabled={!selectedIds.length || deleting}
-            className="px-4 py-2 bg-red-500 text-white rounded-md disabled:opacity-50"
-          >
-            Delete{selectedIds.length ? ` (${selectedIds.length})` : ''}
-          </button>
+            <button
+              onClick={() => {
+                setDeleteError(null);
+                setShowDeleteConfirm(true);
+              }}
+              disabled={!selectedIds.length || deleting}
+              className="px-4 py-2 bg-red-500 text-white rounded-md disabled:opacity-50"
+            >
+              Delete{selectedIds.length ? ` (${selectedIds.length})` : ''}
+            </button>
+          </div>
         </div>
-      </div>
 
         {outagesError ? (
           <p
@@ -569,206 +571,214 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
           </p>
         ) : null}
 
-      {dateRangeError ? (
-        <p
-          id="outage-date-range-error"
-          role="alert"
-          aria-live="polite"
-          data-testid="outage-date-range-error"
-          className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-        >
-          {dateRangeError}
-        </p>
-      ) : null}
+        {dateRangeError ? (
+          <p
+            id="outage-date-range-error"
+            role="alert"
+            aria-live="polite"
+            data-testid="outage-date-range-error"
+            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+          >
+            {dateRangeError}
+          </p>
+        ) : null}
 
-      {/* List */}
-      <div className="overflow-x-auto">
-        {/* Header row */}
-        {filteredData.length > 0 && (
-          <div className="flex items-center justify-between border-b px-4 pb-2 mb-4">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input
-                ref={selectAllRef}
-                type="checkbox"
-                className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                checked={allVisibleSelected}
-                onChange={toggleSelectAll}
-                aria-checked={
-                  someVisibleSelected ? 'mixed' : allVisibleSelected
-                }
-                aria-label={`Select all outages, ${selectedVisibleCount} of ${filteredData.length} selected`}
-              />
-              <span aria-hidden="true">Select all</span>
-            </label>
+        {/* List */}
+        <div className="overflow-x-auto">
+          {/* Header row */}
+          {filteredData.length > 0 && (
+            <div className="flex items-center justify-between border-b px-4 pb-2 mb-4">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input
+                  ref={selectAllRef}
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                  checked={allVisibleSelected}
+                  onChange={toggleSelectAll}
+                  aria-checked={
+                    someVisibleSelected ? 'mixed' : allVisibleSelected
+                  }
+                  aria-label={`Select all outages, ${selectedVisibleCount} of ${filteredData.length} selected`}
+                />
+                <span aria-hidden="true">Select all</span>
+              </label>
 
-            <span className="text-sm text-muted-foreground" role="status">
-              {selectedVisibleCount > 0
-                ? `${selectedVisibleCount} of ${filteredData.length} selected`
-                : `${filteredData.length} outages`}
-            </span>
-          </div>
-        )}
+              <span className="text-sm text-muted-foreground" role="status">
+                {selectedVisibleCount > 0
+                  ? `${selectedVisibleCount} of ${filteredData.length} selected`
+                  : `${filteredData.length} outages`}
+              </span>
+            </div>
+          )}
 
-        <div className="grid gap-4">
-          {filteredData.length > 0 ? (
-            filteredData.map((item) => (
-              <div
-                key={getOutageRowKey(item)}
-                data-outage-id={getOutageRowKey(item)}
-                data-testid={`incident-card-${item.id}`}
-                className="border rounded-lg p-4 flex items-center justify-between"
-              >
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-medium">
-                      <HighlightedText text={item.title} term={search} />
-                    </h3>
-                    <SeverityBadge severity={item.severity} />
-                    <span
-                      className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium uppercase ${STATUS_STYLE[item.status as OutageStatus] ?? 'bg-slate-100 text-slate-700'}`}
-                    >
-                      {item.status}
-                    </span>
-                    {item.status !== 'resolved' && (
-                      <OutageDurationCounter
-                        detectedAt={item.createdAt}
-                        status={item.status}
-                      />
-                    )}
-                    {item.sla_status ? (
-                      <SlaStatusBadge
-                        status={item.sla_status.status}
-                        result={item.sla_status}
-                        reasonCode={item.sla_status.reason_code}
-                      />
-                    ) : null}
-                  </div>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <p
-                        tabIndex={0}
-                        className="text-sm text-muted-foreground outline-none focus-visible:underline"
-                        aria-label={`Detected ${formatTimestamp(item.createdAt)}`}
+          <div className="grid gap-4">
+            {filteredData.length > 0 ? (
+              filteredData.map((item) => (
+                <div
+                  key={getOutageRowKey(item)}
+                  data-outage-id={getOutageRowKey(item)}
+                  data-testid={`incident-card-${item.id}`}
+                  className="border rounded-lg p-4 flex items-center justify-between"
+                >
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-medium">
+                        <HighlightedText text={item.title} term={search} />
+                      </h3>
+                      <SeverityBadge severity={item.severity} />
+                      <span
+                        className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium uppercase ${STATUS_STYLE[item.status as OutageStatus] ?? 'bg-slate-100 text-slate-700'}`}
                       >
-                        {formatRelativeTime(item.createdAt)}
-                      </p>
-                    </TooltipTrigger>
-                    <TooltipContent side="top">
-                      {formatTimestamp(item.createdAt)}
-                    </TooltipContent>
-                  </Tooltip>
-                </div>
+                        {item.status}
+                      </span>
+                      {item.status !== 'resolved' && (
+                        <OutageDurationCounter
+                          detectedAt={item.createdAt}
+                          status={item.status}
+                        />
+                      )}
+                      {item.sla_status ? (
+                        <SlaStatusBadge
+                          status={item.sla_status.status}
+                          result={item.sla_status}
+                          reasonCode={item.sla_status.reason_code}
+                        />
+                      ) : null}
+                    </div>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <p
+                          tabIndex={0}
+                          className="text-sm text-muted-foreground outline-none focus-visible:underline"
+                          aria-label={`Detected ${formatTimestamp(item.createdAt)}`}
+                        >
+                          {formatRelativeTime(item.createdAt)}
+                        </p>
+                      </TooltipTrigger>
+                      <TooltipContent side="top">
+                        {formatTimestamp(item.createdAt)}
+                      </TooltipContent>
+                    </Tooltip>
+                  </div>
 
-                <div className="flex items-center gap-2">
-                  <RowActions
-                    outage={toOutageRecord(item)}
-                    onViewDetails={handleRowViewDetails}
-                    onResolve={handleRowResolve}
-                    onSoftDelete={handleRowSoftDelete}
-                    busy={deleting}
-                  />
+                  <div className="flex items-center gap-2">
+                    <RowActions
+                      outage={toOutageRecord(item)}
+                      onViewDetails={handleRowViewDetails}
+                      onResolve={handleRowResolve}
+                      onSoftDelete={handleRowSoftDelete}
+                      busy={deleting}
+                    />
 
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                    checked={selectedIds.includes(item.id)}
-                    onChange={() => toggleSelect(item.id)}
-                    aria-label={`Select outage: ${item.title}`}
-                  />
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                      checked={selectedIds.includes(item.id)}
+                      onChange={() => toggleSelect(item.id)}
+                      aria-label={`Select outage: ${item.title}`}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))
-          ) : (
-            <EmptyState
-              icon={WifiOff}
-              title={
-                search || severity || dateFrom || dateTo || assignedToMe === 'true'
-                  ? 'No outages match your search'
-                  : 'No outages to display'
-              }
-              description={
-                search
-                  ? "Try adjusting your search query to find what you're looking for."
+              ))
+            ) : (
+              <EmptyState
+                icon={WifiOff}
+                title={
+                  search ||
+                  severity ||
+                  dateFrom ||
+                  dateTo ||
+                  assignedToMe === 'true'
+                    ? 'No outages match your search'
+                    : 'No outages to display'
+                }
+                description={
+                  search
+                    ? "Try adjusting your search query to find what you're looking for."
                     : assignedToMe === 'true'
                       ? 'There are no outages assigned to you.'
-                  : severity || dateFrom || dateTo
-                    ? 'No outages match the active filters. Try clearing them to see all results.'
-                  : 'All systems are currently operational.'
-              }
-              action={
-                search || severity || dateFrom || dateTo || assignedToMe === 'true'
-                  ? {
-                      label: 'Clear all filters',
-                      onClick: () =>
-                        setFilters({
-                          search: '',
-                          severity: '',
-                          date_from: '',
-                          date_to: '',
-                          assigned_to_me: '',
-                        }),
-                    }
-                  : isEmptyDataset
+                      : severity || dateFrom || dateTo
+                        ? 'No outages match the active filters. Try clearing them to see all results.'
+                        : 'All systems are currently operational.'
+                }
+                action={
+                  search ||
+                  severity ||
+                  dateFrom ||
+                  dateTo ||
+                  assignedToMe === 'true'
                     ? {
-                        label: 'Log an outage',
-                        onClick: () => router.push('/outages/new'),
+                        label: 'Clear all filters',
+                        onClick: () =>
+                          setFilters({
+                            search: '',
+                            severity: '',
+                            date_from: '',
+                            date_to: '',
+                            assigned_to_me: '',
+                          }),
                       }
-                    : undefined
-              }
-            />
-          )}
-        </div>
-      </div>
-
-      {showDeleteConfirm && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="bulk-delete-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-        >
-          <div className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-xl">
-            <h2
-              id="bulk-delete-title"
-              className="text-lg font-semibold text-slate-900"
-            >
-              Delete {selectedIds.length} outage
-              {selectedIds.length === 1 ? '' : 's'}?
-            </h2>
-            <p className="text-sm text-slate-600">
-              This will permanently delete the selected outage
-              {selectedIds.length === 1 ? '' : 's'}. This action cannot be
-              undone.
-            </p>
-
-            {deleteError && (
-              <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
-                {deleteError}
-              </div>
+                    : isEmptyDataset
+                      ? {
+                          label: 'Log an outage',
+                          onClick: () => router.push('/outages/new'),
+                        }
+                      : undefined
+                }
+              />
             )}
-
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => {
-                  setShowDeleteConfirm(false);
-                  setDeleteError(null);
-                }}
-                disabled={deleting}
-                className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => void handleConfirmDelete()}
-                disabled={deleting || !selectedIds.length}
-                className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-              >
-                {deleting ? 'Deleting…' : deleteError ? 'Retry' : 'Delete'}
-              </button>
-            </div>
           </div>
         </div>
-      )}
+
+        {showDeleteConfirm && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bulk-delete-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+          >
+            <div className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 shadow-xl">
+              <h2
+                id="bulk-delete-title"
+                className="text-lg font-semibold text-slate-900"
+              >
+                Delete {selectedIds.length} outage
+                {selectedIds.length === 1 ? '' : 's'}?
+              </h2>
+              <p className="text-sm text-slate-600">
+                This will permanently delete the selected outage
+                {selectedIds.length === 1 ? '' : 's'}. This action cannot be
+                undone.
+              </p>
+
+              {deleteError && (
+                <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                  {deleteError}
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2">
+                <button
+                  onClick={() => {
+                    setShowDeleteConfirm(false);
+                    setDeleteError(null);
+                  }}
+                  disabled={deleting}
+                  className="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={() => void handleConfirmDelete()}
+                  disabled={deleting || !selectedIds.length}
+                  className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                >
+                  {deleting ? 'Deleting…' : deleteError ? 'Retry' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </TooltipProvider>
   );

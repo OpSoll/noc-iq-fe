@@ -1,4 +1,3 @@
-
 type AudioAlertOptions = {
   volume?: number;
 };
@@ -18,7 +17,7 @@ export async function playSlaAlert({
 }: AudioAlertOptions = {}): Promise<void> {
   const ctx = getAudioContext();
 
-  if (ctx.state === "suspended") {
+  if (ctx.state === 'suspended') {
     await ctx.resume();
   }
 
@@ -34,7 +33,7 @@ export async function playSlaAlert({
     const oscillator = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    oscillator.type = "sine";
+    oscillator.type = 'sine';
     oscillator.frequency.value = frequency;
 
     const onset = start + index * 0.12;

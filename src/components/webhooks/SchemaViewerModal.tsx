@@ -45,10 +45,7 @@ export default function SchemaViewerModal({
   const active: WebhookEventDefinition =
     getEventDefinition(activeTopic) ?? WEBHOOK_EVENTS[0];
 
-  const copy = async (
-    kind: 'schema' | 'example',
-    text: string
-  ) => {
+  const copy = async (kind: 'schema' | 'example', text: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);

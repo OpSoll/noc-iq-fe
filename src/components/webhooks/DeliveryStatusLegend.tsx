@@ -19,7 +19,11 @@ export function DeliveryStatusLegend() {
       className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-600"
     >
       {DELIVERY_STATUSES.map(({ status, label, swatchClassName }) => (
-        <div key={status} role="listitem" className="inline-flex items-center gap-1.5">
+        <div
+          key={status}
+          role="listitem"
+          className="inline-flex items-center gap-1.5"
+        >
           <span
             aria-hidden="true"
             className={`inline-block h-2.5 w-2.5 rounded-full ${swatchClassName}`}

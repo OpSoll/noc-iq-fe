@@ -119,7 +119,10 @@ function utf8Bytes(text: string): number[] {
 }
 
 /** Total data codewords (payload + pad, before ECC) for a version/level. */
-function getNumDataCodewords(version: number, errorCorrection: QrErrorCorrection) {
+function getNumDataCodewords(
+  version: number,
+  errorCorrection: QrErrorCorrection
+) {
   return (
     Math.floor(getNumRawDataModules(version) / 8) -
     ECC_CODEWORDS_PER_BLOCK[errorCorrection][version] *
@@ -232,7 +235,11 @@ function buildDataCodewords(
     codewords.push(byte);
   }
   // Alternating pad codewords until the data capacity is filled exactly.
-  for (let pad = 0xec; codewords.length * 8 + 8 <= capacityBits; pad ^= 0xec ^ 0x11) {
+  for (
+    let pad = 0xec;
+    codewords.length * 8 + 8 <= capacityBits;
+    pad ^= 0xec ^ 0x11
+  ) {
     codewords.push(pad);
   }
   return codewords;
@@ -285,8 +292,12 @@ type Grid = {
 
 function createGrid(size: number): Grid {
   return {
-    modules: Array.from({ length: size }, () => new Array<boolean>(size).fill(false)),
-    isFunction: Array.from({ length: size }, () => new Array<boolean>(size).fill(false)),
+    modules: Array.from({ length: size }, () =>
+      new Array<boolean>(size).fill(false)
+    ),
+    isFunction: Array.from({ length: size }, () =>
+      new Array<boolean>(size).fill(false)
+    ),
     size,
   };
 }
@@ -347,12 +358,21 @@ function drawFinderPattern(grid: Grid, cx: number, cy: number) {
 function drawAlignmentPattern(grid: Grid, cx: number, cy: number) {
   for (let dy = -2; dy <= 2; dy++) {
     for (let dx = -2; dx <= 2; dx++) {
-      setFunctionModule(grid, cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      setFunctionModule(
+        grid,
+        cx + dx,
+        cy + dy,
+        Math.max(Math.abs(dx), Math.abs(dy)) !== 1
+      );
     }
   }
 }
 
-function drawFormatBits(grid: Grid, mask: number, errorCorrection: QrErrorCorrection) {
+function drawFormatBits(
+  grid: Grid,
+  mask: number,
+  errorCorrection: QrErrorCorrection
+) {
   const data = (ECC_FORMAT_BITS[errorCorrection] << 3) | mask;
   let rem = data;
   for (let i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
@@ -363,11 +383,14 @@ function drawFormatBits(grid: Grid, mask: number, errorCorrection: QrErrorCorrec
   setFunctionModule(grid, 8, 7, getBit(bits, 6));
   setFunctionModule(grid, 8, 8, getBit(bits, 7));
   setFunctionModule(grid, 7, 8, getBit(bits, 8));
-  for (let i = 9; i < 15; i++) setFunctionModule(grid, 14 - i, 8, getBit(bits, i));
+  for (let i = 9; i < 15; i++)
+    setFunctionModule(grid, 14 - i, 8, getBit(bits, i));
 
   // Copy 2 — split between the other two finder patterns.
-  for (let i = 0; i < 8; i++) setFunctionModule(grid, grid.size - 1 - i, 8, getBit(bits, i));
-  for (let i = 8; i < 15; i++) setFunctionModule(grid, 8, grid.size - 15 + i, getBit(bits, i));
+  for (let i = 0; i < 8; i++)
+    setFunctionModule(grid, grid.size - 1 - i, 8, getBit(bits, i));
+  for (let i = 8; i < 15; i++)
+    setFunctionModule(grid, 8, grid.size - 15 + i, getBit(bits, i));
   setFunctionModule(grid, 8, grid.size - 8, true);
 }
 
@@ -578,7 +601,11 @@ export function encodeQr(text: string, options: EncodeQrOptions = {}): QrCode {
   }
 
   const dataCodewords = buildDataCodewords(bytes, version, errorCorrection);
-  const allCodewords = interleaveWithEcc(dataCodewords, version, errorCorrection);
+  const allCodewords = interleaveWithEcc(
+    dataCodewords,
+    version,
+    errorCorrection
+  );
   const size = version * 4 + 17;
   const grid = createGrid(size);
 
@@ -646,9 +673,7 @@ export function qrToPath(qr: QrCode, options: QrSvgOptions = {}): string {
       }
       let run = 1;
       while (x + run < qr.size && qr.modules[y][x + run]) run++;
-      parts.push(
-        `M${x + quietZone},${y + quietZone}h${run}v1h-${run}z`
-      );
+      parts.push(`M${x + quietZone},${y + quietZone}h${run}v1h-${run}z`);
       x += run;
     }
   }
@@ -662,9 +687,7 @@ export function qrToSvg(qr: QrCode, options: QrSvgOptions = {}): string {
   const darkColor = options.darkColor ?? '#0f172a';
   const lightColor = options.lightColor ?? '#ffffff';
   const dimension = (qr.size + quietZone * 2) * moduleSize;
-  const title = options.title
-    ? `<title>${options.title}</title>`
-    : '';
+  const title = options.title ? `<title>${options.title}</title>` : '';
 
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${dimension}" height="${dimension}"`,

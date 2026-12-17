@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState } from 'react';
 
-export type OutageSeverity = "critical" | "major" | "minor" | "healthy";
+export type OutageSeverity = 'critical' | 'major' | 'minor' | 'healthy';
 
 export interface SiteOutageMetric {
   id: string;
@@ -41,28 +41,28 @@ const SEVERITY_META: Record<
   }
 > = {
   critical: {
-    label: "Critical",
-    color: "#ef4444",
-    haloColor: "rgba(239, 68, 68, 0.35)",
-    badgeClasses: "bg-red-500/15 text-red-400 border-red-500/30",
+    label: 'Critical',
+    color: '#ef4444',
+    haloColor: 'rgba(239, 68, 68, 0.35)',
+    badgeClasses: 'bg-red-500/15 text-red-400 border-red-500/30',
   },
   major: {
-    label: "Major",
-    color: "#f97316",
-    haloColor: "rgba(249, 115, 22, 0.32)",
-    badgeClasses: "bg-orange-500/15 text-orange-400 border-orange-500/30",
+    label: 'Major',
+    color: '#f97316',
+    haloColor: 'rgba(249, 115, 22, 0.32)',
+    badgeClasses: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
   },
   minor: {
-    label: "Minor",
-    color: "#eab308",
-    haloColor: "rgba(234, 179, 8, 0.28)",
-    badgeClasses: "bg-yellow-500/15 text-yellow-400 border-yellow-500/30",
+    label: 'Minor',
+    color: '#eab308',
+    haloColor: 'rgba(234, 179, 8, 0.28)',
+    badgeClasses: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
   },
   healthy: {
-    label: "Healthy",
-    color: "#22c55e",
-    haloColor: "rgba(34, 197, 94, 0.22)",
-    badgeClasses: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    label: 'Healthy',
+    color: '#22c55e',
+    haloColor: 'rgba(34, 197, 94, 0.22)',
+    badgeClasses: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
   },
 };
 
@@ -76,7 +76,7 @@ export function OutageHeatmapMap({
   sites,
   mapPaths = [],
   onSelectSite,
-  className = "",
+  className = '',
 }: OutageHeatmapMapProps) {
   const [hoveredSite, setHoveredSite] = useState<SiteOutageMetric | null>(null);
   const [pointerPos, setPointerPos] = useState<{ x: number; y: number }>({
@@ -99,7 +99,7 @@ export function OutageHeatmapMap({
   ) => {
     const containerRect =
       e.currentTarget.ownerSVGElement?.parentElement?.getBoundingClientRect();
-    if ("clientX" in e && containerRect) {
+    if ('clientX' in e && containerRect) {
       const mouseEvent = e as React.MouseEvent<SVGGElement>;
       setPointerPos({
         x: mouseEvent.clientX - containerRect.left,
@@ -157,7 +157,13 @@ export function OutageHeatmapMap({
           aria-label="Regional site outage heatmap map"
         >
           <defs>
-            <filter id="outage-heatmap-blur" x="-30%" y="-30%" width="160%" height="160%">
+            <filter
+              id="outage-heatmap-blur"
+              x="-30%"
+              y="-30%"
+              width="160%"
+              height="160%"
+            >
               <feGaussianBlur stdDeviation="16" />
             </filter>
           </defs>
@@ -173,7 +179,11 @@ export function OutageHeatmapMap({
           </g>
 
           {/* Base Map Land/Region Shapes */}
-          <g fill="rgba(30, 41, 59, 0.75)" stroke="rgba(71, 85, 105, 0.6)" strokeWidth="1">
+          <g
+            fill="rgba(30, 41, 59, 0.75)"
+            stroke="rgba(71, 85, 105, 0.6)"
+            strokeWidth="1"
+          >
             {mapPaths.map((d, idx) => (
               <path key={idx} d={d} />
             ))}
@@ -184,11 +194,11 @@ export function OutageHeatmapMap({
             {projectedSites.map(({ site, x, y }) => {
               const meta = SEVERITY_META[site.severity];
               const radius =
-                site.severity === "critical"
+                site.severity === 'critical'
                   ? 44
-                  : site.severity === "major"
+                  : site.severity === 'major'
                     ? 36
-                    : site.severity === "minor"
+                    : site.severity === 'minor'
                       ? 28
                       : 20;
               return (
@@ -222,23 +232,23 @@ export function OutageHeatmapMap({
                   onMouseMove={(e) => handleMarkerMove(e, site)}
                   onMouseLeave={() => setHoveredSite(null)}
                   onFocus={() => {
-                    setPointerPos({ x: (x / VIEWBOX_WIDTH) * 600, y: (y / VIEWBOX_HEIGHT) * 300 });
+                    setPointerPos({
+                      x: (x / VIEWBOX_WIDTH) * 600,
+                      y: (y / VIEWBOX_HEIGHT) * 300,
+                    });
                     setHoveredSite(site);
                   }}
                   onBlur={() => setHoveredSite(null)}
                   onClick={() => onSelectSite?.(site)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
+                    if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
                       onSelectSite?.(site);
                     }
                   }}
                 >
                   {/* Outer Pulse Ring */}
-                  <circle
-                    r={isHovered ? 14 : 10}
-                    fill={meta.haloColor}
-                  />
+                  <circle r={isHovered ? 14 : 10} fill={meta.haloColor} />
                   {/* Core Marker Dot */}
                   <circle
                     r={isHovered ? 7 : 5.5}

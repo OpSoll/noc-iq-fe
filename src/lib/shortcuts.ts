@@ -10,10 +10,7 @@
  */
 
 export type ShortcutCategory =
-  | 'Navigation'
-  | 'Outage Table'
-  | 'Command Palette'
-  | 'Actions';
+  'Navigation' | 'Outage Table' | 'Command Palette' | 'Actions';
 
 export interface Shortcut {
   /** Key combination as it should be displayed, e.g. `Shift + ?`. */
@@ -119,9 +116,7 @@ export const SHORTCUT_CATEGORIES: readonly ShortcutCategory[] = [
   'Actions',
 ];
 
-export function getShortcutsByCategory(
-  category: ShortcutCategory
-): Shortcut[] {
+export function getShortcutsByCategory(category: ShortcutCategory): Shortcut[] {
   return SHORTCUTS.filter((shortcut) => shortcut.category === category);
 }
 
@@ -140,7 +135,11 @@ export function isShortcutsHelpEvent(event: {
   altKey?: boolean;
 }): boolean {
   return (
-    event.key === '?' && event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey
+    event.key === '?' &&
+    event.shiftKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey
   );
 }
 

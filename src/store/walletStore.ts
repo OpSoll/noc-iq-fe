@@ -92,9 +92,7 @@ export const useWalletStore = create<WalletState>((set, get) => ({
   addTrackedToken: (token) =>
     set((state) => ({
       trackedTokens: [
-        ...state.trackedTokens.filter(
-          (t) => t.contractId !== token.contractId
-        ),
+        ...state.trackedTokens.filter((t) => t.contractId !== token.contractId),
         token,
       ],
     })),

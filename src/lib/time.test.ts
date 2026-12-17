@@ -63,12 +63,12 @@ describe('time formatting (#973)', () => {
     });
 
     it('falls back to absolute text for invalid input', () => {
-      expect(formatRelativeTime(null, { locale: 'en-US', timeZone: 'UTC' })).toBe(
-        INVALID_TIME_PLACEHOLDER
-      );
-      expect(formatRelativeTime('nope', { locale: 'en-US', timeZone: 'UTC' })).toBe(
-        INVALID_TIME_PLACEHOLDER
-      );
+      expect(
+        formatRelativeTime(null, { locale: 'en-US', timeZone: 'UTC' })
+      ).toBe(INVALID_TIME_PLACEHOLDER);
+      expect(
+        formatRelativeTime('nope', { locale: 'en-US', timeZone: 'UTC' })
+      ).toBe(INVALID_TIME_PLACEHOLDER);
     });
 
     it('honours a custom fallback for invalid input', () => {
@@ -84,10 +84,12 @@ describe('time formatting (#973)', () => {
 
   describe('absolute formatting', () => {
     it('formats date only', () => {
-      expect(formatAbsoluteDate('2026-10-19T12:00:00.000Z', {
-        locale: 'en-US',
-        timeZone: 'UTC',
-      })).toBe('10/19/2026');
+      expect(
+        formatAbsoluteDate('2026-10-19T12:00:00.000Z', {
+          locale: 'en-US',
+          timeZone: 'UTC',
+        })
+      ).toBe('10/19/2026');
     });
 
     it('formats date + time deterministically in UTC', () => {
@@ -147,9 +149,8 @@ describe('formatTimestampWithTimeZone (#897)', () => {
   });
 
   it('falls back for invalid timestamps', async () => {
-    const { formatTimestampWithTimeZone, INVALID_TIME_PLACEHOLDER } = await import(
-      './time'
-    );
+    const { formatTimestampWithTimeZone, INVALID_TIME_PLACEHOLDER } =
+      await import('./time');
     expect(formatTimestampWithTimeZone('nope')).toBe(INVALID_TIME_PLACEHOLDER);
   });
 });

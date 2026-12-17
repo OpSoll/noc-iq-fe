@@ -16,7 +16,10 @@ export default function BatchSettlementSummaryCard({
   payments,
   className,
 }: BatchSettlementSummaryCardProps) {
-  const summary = useMemo(() => summarizeBatchSettlements(payments), [payments]);
+  const summary = useMemo(
+    () => summarizeBatchSettlements(payments),
+    [payments]
+  );
 
   return (
     <section
@@ -32,7 +35,8 @@ export default function BatchSettlementSummaryCard({
           Batch Settlement Payouts
         </h2>
         <span className="text-xs text-gray-500">
-          {summary.completedBatches} completed · {summary.ongoingBatches} ongoing
+          {summary.completedBatches} completed · {summary.ongoingBatches}{' '}
+          ongoing
         </span>
       </div>
 

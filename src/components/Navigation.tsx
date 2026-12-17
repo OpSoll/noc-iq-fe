@@ -52,7 +52,9 @@ const Navigation = () => {
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    setCollapsed(getInitialCollapsedState(window.innerWidth, readCollapsedPreference()));
+    setCollapsed(
+      getInitialCollapsedState(window.innerWidth, readCollapsedPreference())
+    );
   }, []);
 
   useEffect(() => {

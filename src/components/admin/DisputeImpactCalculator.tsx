@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { ArrowRight, MinusCircle, TrendingUp } from "lucide-react";
+import { ArrowRight, MinusCircle, TrendingUp } from 'lucide-react';
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 /** Decimal places availability is reported to. Matches the issue's 99.85% form. */
 export const AVAILABILITY_PRECISION = 2;
@@ -74,25 +74,25 @@ export function calculateDisputeImpact(input: SLAImpactInput): SLAImpactResult {
 
   if (!Number.isFinite(periodMinutes) || periodMinutes <= 0) {
     // Dividing by this would yield Infinity or NaN and render as "NaN%".
-    throw new Error("periodMinutes must be a positive number.");
+    throw new Error('periodMinutes must be a positive number.');
   }
 
   const countedDowntime = Math.min(
     Math.max(input.currentDowntimeMinutes, 0),
-    periodMinutes,
+    periodMinutes
   );
   const appliedDisputedMinutes = Math.min(
     Math.max(input.disputedDowntimeMinutes, 0),
-    countedDowntime,
+    countedDowntime
   );
 
   const currentAvailability = round(
-    ((periodMinutes - countedDowntime) / periodMinutes) * 100,
+    ((periodMinutes - countedDowntime) / periodMinutes) * 100
   );
   const proposedAvailability = round(
     ((periodMinutes - (countedDowntime - appliedDisputedMinutes)) /
       periodMinutes) *
-      100,
+      100
   );
 
   const currentlyPenaltyEligible = currentAvailability < targetAvailability;
@@ -138,19 +138,19 @@ function Figure({
       <p className="text-xs text-muted-foreground">{label}</p>
       <p
         className={cn(
-          "mt-1 text-2xl font-semibold tabular-nums",
-          emphasis && "text-primary",
+          'mt-1 text-2xl font-semibold tabular-nums',
+          emphasis && 'text-primary'
         )}
       >
         {formatAvailability(value)}
       </p>
       <p
         className={cn(
-          "mt-1 text-xs",
-          eligible ? "text-destructive" : "text-muted-foreground",
+          'mt-1 text-xs',
+          eligible ? 'text-destructive' : 'text-muted-foreground'
         )}
       >
-        {eligible ? "Penalty eligible" : "Within SLA"}
+        {eligible ? 'Penalty eligible' : 'Within SLA'}
       </p>
     </div>
   );
@@ -233,11 +233,13 @@ export function DisputeImpactCalculator({
             />
           )}
           <span>
-            {formatAvailability(impact.currentAvailability)} →{" "}
-            {formatAvailability(impact.proposedAvailability)}{" "}
+            {formatAvailability(impact.currentAvailability)} →{' '}
+            {formatAvailability(impact.proposedAvailability)}{' '}
             <span className="text-muted-foreground">
-              ({improves ? "+" : ""}
-              {impact.deltaPercentagePoints.toFixed(AVAILABILITY_PRECISION)}{" "}
+              ({improves ? '+' : ''}
+              {impact.deltaPercentagePoints.toFixed(
+                AVAILABILITY_PRECISION
+              )}{' '}
               percentage points)
             </span>
           </span>
@@ -247,15 +249,15 @@ export function DisputeImpactCalculator({
           <p
             role="status"
             className={cn(
-              "rounded-md border p-3 text-sm font-medium",
+              'rounded-md border p-3 text-sm font-medium',
               impact.proposedPenaltyEligible
-                ? "border-destructive/40 bg-destructive/10 text-destructive"
-                : "border-green-600/40 bg-green-600/10 text-green-700 dark:text-green-400",
+                ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                : 'border-green-600/40 bg-green-600/10 text-green-700 dark:text-green-400'
             )}
           >
             {impact.proposedPenaltyEligible
-              ? "Upholding this dispute would make the outage penalty eligible."
-              : "Upholding this dispute would remove penalty eligibility."}
+              ? 'Upholding this dispute would make the outage penalty eligible.'
+              : 'Upholding this dispute would remove penalty eligibility.'}
           </p>
         )}
 
@@ -263,22 +265,22 @@ export function DisputeImpactCalculator({
           <p className="text-sm text-muted-foreground">
             Penalty eligibility is unchanged
             {impact.currentlyPenaltyEligible
-              ? " — the outage remains penalty eligible either way."
-              : " — the outage stays within SLA either way."}
+              ? ' — the outage remains penalty eligible either way.'
+              : ' — the outage stays within SLA either way.'}
           </p>
         )}
 
         {clamped && (
           <p className="text-xs text-muted-foreground">
-            The disputed duration exceeds the downtime recorded against this SLA,
-            so {impact.appliedDisputedMinutes} minute
-            {impact.appliedDisputedMinutes === 1 ? "" : "s"} were applied.
+            The disputed duration exceeds the downtime recorded against this
+            SLA, so {impact.appliedDisputedMinutes} minute
+            {impact.appliedDisputedMinutes === 1 ? '' : 's'} were applied.
           </p>
         )}
 
         <p className="text-xs text-muted-foreground">
-          Target availability {formatAvailability(input.targetAvailability)} over{" "}
-          {input.periodMinutes.toLocaleString()} minutes.
+          Target availability {formatAvailability(input.targetAvailability)}{' '}
+          over {input.periodMinutes.toLocaleString()} minutes.
         </p>
       </CardContent>
     </Card>

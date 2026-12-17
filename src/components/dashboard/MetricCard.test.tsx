@@ -7,7 +7,11 @@
  * direction as the arrow.
  */
 import { render, screen } from '@testing-library/react';
-import { fireEvent, render as renderRtl, screen as screenRtl } from '@testing-library/react';
+import {
+  fireEvent,
+  render as renderRtl,
+  screen as screenRtl,
+} from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import MetricCard from '@/components/dashboard/MetricCard';

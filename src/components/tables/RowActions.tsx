@@ -47,10 +47,7 @@ import type { Outage } from '@/types/outages';
 // ─── Domain types ─────────────────────────────────────────────────────────────
 
 export type OutageActionId =
-  | 'view-details'
-  | 'resolve'
-  | 'export-json'
-  | 'soft-delete';
+  'view-details' | 'resolve' | 'export-json' | 'soft-delete';
 
 /** Every row action, in menu order. */
 export const OUTAGE_ACTION_IDS: OutageActionId[] = [

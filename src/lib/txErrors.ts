@@ -40,7 +40,8 @@ export type TxErrorCode =
   | 'not_found'
   | 'unknown';
 
-const DOCS_BASE = 'https://developers.stellar.org/docs/learn/encyclopedia/error-codes';
+const DOCS_BASE =
+  'https://developers.stellar.org/docs/learn/encyclopedia/error-codes';
 
 interface ErrorRule {
   title: string;
@@ -149,7 +150,7 @@ const RULES: Record<TxErrorCode, ErrorRule> = {
     description:
       'Invocation reached the contract and the contract used `contracterror!` to return a domain-specific code. The number is defined by the contract, not by the protocol.',
     remedy:
-      'Look up the number in the contract\'s error enum to get its meaning.',
+      "Look up the number in the contract's error enum to get its meaning.",
     docsUrl: SOROBAN_DOCS,
     docsLabel: 'Contract-defined errors',
   },
@@ -209,7 +210,9 @@ const MATCHERS: Array<{ code: TxErrorCode; pattern: RegExp }> = [
 ];
 
 /** Resolves a raw error string to a coded rule. */
-export function classifyTxError(rawError: string | null | undefined): TxErrorCode {
+export function classifyTxError(
+  rawError: string | null | undefined
+): TxErrorCode {
   const text = (rawError ?? '').toLowerCase();
   if (!text.trim()) return 'unknown';
 
@@ -220,7 +223,9 @@ export function classifyTxError(rawError: string | null | undefined): TxErrorCod
 }
 
 /** Builds the full explanation panel model for a raw error string. */
-export function explainTxError(rawError: string | null | undefined): TxErrorExplanation {
+export function explainTxError(
+  rawError: string | null | undefined
+): TxErrorExplanation {
   const code = classifyTxError(rawError);
   const rule = RULES[code];
   return { code, ...rule };

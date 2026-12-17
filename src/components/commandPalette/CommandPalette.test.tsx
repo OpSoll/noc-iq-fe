@@ -163,7 +163,10 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(await screen.findByTestId('command-palette-input'), 'Payments');
+    await user.type(
+      await screen.findByTestId('command-palette-input'),
+      'Payments'
+    );
     await user.click(screen.getByText('Payments'));
 
     expect(push).toHaveBeenCalledWith('/payments');
@@ -174,7 +177,10 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(await screen.findByTestId('command-palette-input'), 'import');
+    await user.type(
+      await screen.findByTestId('command-palette-input'),
+      'import'
+    );
     const options = screen.getAllByTestId('command-palette-option');
 
     expect(options[0]).toHaveAttribute('aria-selected', 'true');
@@ -196,7 +202,10 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(await screen.findByTestId('command-palette-input'), 'import');
+    await user.type(
+      await screen.findByTestId('command-palette-input'),
+      'import'
+    );
     await user.keyboard('{ArrowDown}{Enter}');
 
     // The second "import" match is Start bulk import.
@@ -208,11 +217,17 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(await screen.findByTestId('command-palette-input'), 'import');
+    await user.type(
+      await screen.findByTestId('command-palette-input'),
+      'import'
+    );
     await user.keyboard('{ArrowUp}');
 
     const options = screen.getAllByTestId('command-palette-option');
-    expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
+    expect(options[options.length - 1]).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
   });
 
   it('jumps to the first and last result with Home and End', async () => {
@@ -220,10 +235,16 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(await screen.findByTestId('command-palette-input'), 'import');
+    await user.type(
+      await screen.findByTestId('command-palette-input'),
+      'import'
+    );
     await user.keyboard('{End}');
     let options = screen.getAllByTestId('command-palette-option');
-    expect(options[options.length - 1]).toHaveAttribute('aria-selected', 'true');
+    expect(options[options.length - 1]).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
 
     await user.keyboard('{Home}');
     options = screen.getAllByTestId('command-palette-option');
@@ -294,10 +315,7 @@ describe('CommandPalette', () => {
     open();
     await user.keyboard('{Control>}k{/Control}');
 
-    await user.type(
-      await screen.findByTestId('command-palette-input'),
-      '123'
-    );
+    await user.type(await screen.findByTestId('command-palette-input'), '123');
 
     const listbox = screen.getByRole('listbox', { name: 'Commands' });
     expect(within(listbox).getByText('Outages')).toBeInTheDocument();

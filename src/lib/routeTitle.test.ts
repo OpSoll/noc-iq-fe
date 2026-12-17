@@ -52,7 +52,9 @@ describe('getRouteTitle (#981)', () => {
   });
 
   it('includes the entity id on detail routes', () => {
-    expect(getRouteTitle('/outages/abc-123')).toBe(`Incident #abc-123 · ${APP_NAME}`);
+    expect(getRouteTitle('/outages/abc-123')).toBe(
+      `Incident #abc-123 · ${APP_NAME}`
+    );
     expect(getRouteTitle('/payments/p-42')).toBe(`Payment #p-42 · ${APP_NAME}`);
   });
 
@@ -68,6 +70,8 @@ describe('getRouteTitle (#981)', () => {
   });
 
   it('humanises unknown routes as a graceful fallback', () => {
-    expect(getRouteTitle('/some/new-page')).toBe(`Some / New Page · ${APP_NAME}`);
+    expect(getRouteTitle('/some/new-page')).toBe(
+      `Some / New Page · ${APP_NAME}`
+    );
   });
 });

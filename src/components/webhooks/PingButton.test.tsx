@@ -39,8 +39,10 @@ describe('PingButton', () => {
 
   it('shows an inline spinner while the ping is in flight', async () => {
     const user = userEvent.setup();
-    let resolve: (value: { statusCode: number; latencyMs: number }) => void =
-      () => {};
+    let resolve: (value: {
+      statusCode: number;
+      latencyMs: number;
+    }) => void = () => {};
     const onPing = vi.fn(
       () =>
         new Promise<{ statusCode: number; latencyMs: number }>((r) => {
@@ -68,7 +70,9 @@ describe('PingButton', () => {
 
   it('confirms a successful ping with the status code', async () => {
     const user = userEvent.setup();
-    renderButton(vi.fn().mockResolvedValue({ statusCode: 200, latencyMs: 120 }));
+    renderButton(
+      vi.fn().mockResolvedValue({ statusCode: 200, latencyMs: 120 })
+    );
 
     await user.click(screen.getByTestId('webhook-ping-button'));
 
@@ -83,7 +87,9 @@ describe('PingButton', () => {
 
   it('shows the round-trip latency in the detail line', async () => {
     const user = userEvent.setup();
-    renderButton(vi.fn().mockResolvedValue({ statusCode: 200, latencyMs: 120 }));
+    renderButton(
+      vi.fn().mockResolvedValue({ statusCode: 200, latencyMs: 120 })
+    );
 
     await user.click(screen.getByTestId('webhook-ping-button'));
 
@@ -92,7 +98,9 @@ describe('PingButton', () => {
 
   it('reports a failing status as an error', async () => {
     const user = userEvent.setup();
-    renderButton(vi.fn().mockResolvedValue({ statusCode: 500, latencyMs: 300 }));
+    renderButton(
+      vi.fn().mockResolvedValue({ statusCode: 500, latencyMs: 300 })
+    );
 
     await user.click(screen.getByTestId('webhook-ping-button'));
 
@@ -161,8 +169,10 @@ describe('PingButton', () => {
 
   it('ignores a second click while a ping is in flight', async () => {
     const user = userEvent.setup();
-    let resolve: (value: { statusCode: number; latencyMs: number }) => void =
-      () => {};
+    let resolve: (value: {
+      statusCode: number;
+      latencyMs: number;
+    }) => void = () => {};
     const onPing = vi.fn(
       () =>
         new Promise<{ statusCode: number; latencyMs: number }>((r) => {

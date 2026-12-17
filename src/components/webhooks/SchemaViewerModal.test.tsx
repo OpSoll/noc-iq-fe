@@ -42,7 +42,9 @@ describe('SchemaViewerModal', () => {
     renderModal();
 
     for (const event of WEBHOOK_EVENTS) {
-      expect(screen.getByTestId(`schema-tab-${event.topic}`)).toBeInTheDocument();
+      expect(
+        screen.getByTestId(`schema-tab-${event.topic}`)
+      ).toBeInTheDocument();
     }
     expect(screen.getAllByRole('tab')).toHaveLength(WEBHOOK_EVENTS.length);
   });
@@ -76,9 +78,7 @@ describe('SchemaViewerModal', () => {
 
     await user.click(screen.getByTestId('schema-tab-payment.processed'));
 
-    expect(screen.getByTestId('schema-json')).toHaveTextContent(
-      'payment_id'
-    );
+    expect(screen.getByTestId('schema-json')).toHaveTextContent('payment_id');
     expect(screen.getByTestId('schema-active-description')).toHaveTextContent(
       getEvent('payment.processed').description
     );
@@ -110,9 +110,7 @@ describe('SchemaViewerModal', () => {
 
     const copied = vi.mocked(navigator.clipboard.writeText).mock.calls[0][0];
     expect(JSON.parse(copied).title).toBe('outage.created event');
-    expect(
-      screen.getByTestId('schema-json-copy')
-    ).toHaveTextContent('Copied');
+    expect(screen.getByTestId('schema-json-copy')).toHaveTextContent('Copied');
   });
 
   it('copies the example payload for the active event', async () => {

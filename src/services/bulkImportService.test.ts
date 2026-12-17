@@ -18,14 +18,16 @@ describe('buildImportErrorsCSV (#1009)', () => {
   it('renders one quoted line per error', () => {
     const csv = buildImportErrorsCSV([
       { row: 3, field: 'start_time', message: 'Invalid date format' },
-      { row: 5, field: 'end_time', message: 'End time must be after start time' },
+      {
+        row: 5,
+        field: 'end_time',
+        message: 'End time must be after start time',
+      },
     ]);
     const lines = csv.split('\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe('"3","start_time","Invalid date format"');
-    expect(lines[2]).toBe(
-      '"5","end_time","End time must be after start time"'
-    );
+    expect(lines[2]).toBe('"5","end_time","End time must be after start time"');
   });
 
   it('leaves the row blank for file-level errors with no row number', () => {
@@ -45,9 +47,7 @@ describe('buildImportErrorsCSV (#1009)', () => {
   });
 
   it('preserves commas and newlines inside a cell', () => {
-    const csv = buildImportErrorsCSV([
-      { row: 7, message: 'a,b\nc' },
-    ]);
+    const csv = buildImportErrorsCSV([{ row: 7, message: 'a,b\nc' }]);
     expect(csv).toContain('"a,b\nc"');
   });
 });

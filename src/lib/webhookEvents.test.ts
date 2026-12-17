@@ -10,6 +10,18 @@ import {
   WEBHOOK_TOPICS,
 } from '@/lib/webhookEvents';
 
+type JsonRecord = Record<string, unknown>;
+
+function asRecord(value: unknown): JsonRecord {
+  return typeof value === 'object' && value !== null
+    ? (value as JsonRecord)
+    : {};
+}
+
+function schemaProperties(schema: unknown): JsonRecord {
+  return asRecord(asRecord(schema).properties);
+}
+
 describe('WEBHOOK_EVENTS catalog', () => {
   it('lists the event topics the issue names', () => {
     expect(WEBHOOK_TOPICS).toContain('outage.created');
@@ -39,7 +51,7 @@ describe('WEBHOOK_EVENTS catalog', () => {
 describe('event schemas', () => {
   it('declares a JSON Schema 2020-12 envelope for every event', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
+      const schema = asRecord(event.schema);
       expect(schema.$schema).toBe(
         'https://json-schema.org/draft/2020-12/schema'
       );
@@ -50,21 +62,22 @@ describe('event schemas', () => {
 
   it('requires the shared envelope fields on every event', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
+      const schema = asRecord(event.schema);
+      const properties = schemaProperties(schema);
       expect(schema.required).toEqual(
         expect.arrayContaining(['event', 'delivery_id', 'occurred_at'])
       );
-      expect(schema.properties.event).toBeDefined();
-      expect(schema.properties.occurred_at.description).toMatch(/RFC 3339/);
+      expect(properties.event).toBeDefined();
+      expect(asRecord(properties.occurred_at).description).toMatch(/RFC 3339/);
     }
   });
 
   it('documents every property', () => {
     for (const event of WEBHOOK_EVENTS) {
-      const schema = event.schema as Record<string, any>;
-      for (const [name, prop] of Object.entries(schema.properties)) {
+      const properties = schemaProperties(event.schema);
+      for (const [name, prop] of Object.entries(properties)) {
         expect(
-          (prop as any).description,
+          asRecord(prop).description,
           `${event.topic}.${name} needs a description`
         ).toBeTruthy();
       }
@@ -72,15 +85,19 @@ describe('event schemas', () => {
   });
 
   it('constrains severity and payment status to known values', () => {
-    const outage = getEventDefinition('outage.created')!.schema as any;
-    expect(outage.properties.severity.enum).toEqual([
+    const outageProps = schemaProperties(
+      getEventDefinition('outage.created')!.schema
+    );
+    expect(asRecord(outageProps.severity).enum).toEqual([
       'minor',
       'major',
       'critical',
     ]);
 
-    const payment = getEventDefinition('payment.processed')!.schema as any;
-    expect(payment.properties.status.enum).toEqual([
+    const paymentProps = schemaProperties(
+      getEventDefinition('payment.processed')!.schema
+    );
+    expect(asRecord(paymentProps.status).enum).toEqual([
       'pending',
       'completed',
       'failed',
@@ -88,14 +105,17 @@ describe('event schemas', () => {
   });
 
   it('allows a null transaction hash while a payment is pending', () => {
-    const schema = getEventDefinition('payment.processed')!.schema as any;
-    expect(schema.properties.transaction_hash.type).toEqual(['string', 'null']);
-    expect(schema.properties.transaction_hash.pattern).toBe('^[0-9a-fA-F]{64}$');
+    const txHash = asRecord(
+      schemaProperties(getEventDefinition('payment.processed')!.schema)
+        .transaction_hash
+    );
+    expect(txHash.type).toEqual(['string', 'null']);
+    expect(txHash.pattern).toBe('^[0-9a-fA-F]{64}$');
   });
 
   it('includes the extra fields required by the outage.resolved issue', () => {
-    const schema = getEventDefinition('outage.resolved')!.schema as any;
-    expect(schema.properties.duration_minutes).toBeDefined();
+    const schema = asRecord(getEventDefinition('outage.resolved')!.schema);
+    expect(schemaProperties(schema).duration_minutes).toBeDefined();
     expect(schema.required).toEqual(
       expect.arrayContaining(['outage_id', 'site_id', 'duration_minutes'])
     );
@@ -131,10 +151,9 @@ describe('normalizeTopics', () => {
 
 describe('findUnknownTopics', () => {
   it('reports topics the platform does not recognise', () => {
-    expect(findUnknownTopics(['outage.created', 'made.up', 'also.fake'])).toEqual([
-      'made.up',
-      'also.fake',
-    ]);
+    expect(
+      findUnknownTopics(['outage.created', 'made.up', 'also.fake'])
+    ).toEqual(['made.up', 'also.fake']);
   });
 
   it('reports nothing for a clean list', () => {

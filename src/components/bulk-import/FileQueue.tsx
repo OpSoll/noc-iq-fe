@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,15 +9,15 @@ import {
   Trash2,
   UploadCloud,
   X,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { bulkImportOutages } from "@/services/bulkImportService";
-import type { BulkImportResult } from "@/types/bulkImport";
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { bulkImportOutages } from '@/services/bulkImportService';
+import type { BulkImportResult } from '@/types/bulkImport';
 
 /** Lifecycle of one queued file. */
-export type QueuedFileStatus = "queued" | "processing" | "succeeded" | "failed";
+export type QueuedFileStatus = 'queued' | 'processing' | 'succeeded' | 'failed';
 
 export interface QueuedFile {
   /** Stable id; a queue can legitimately hold two files with the same name. */
@@ -39,12 +39,16 @@ let queueIdCounter = 0;
 
 function toQueued(file: File): QueuedFile {
   queueIdCounter += 1;
-  return { id: `queued-${queueIdCounter}-${file.name}`, status: "queued", file };
+  return {
+    id: `queued-${queueIdCounter}-${file.name}`,
+    status: 'queued',
+    file,
+  };
 }
 
 function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
-  return "Import failed.";
+  return 'Import failed.';
 }
 
 /**
@@ -86,16 +90,16 @@ export function useFileQueue({
       itemsRef.current = updater(itemsRef.current);
       setItems(itemsRef.current);
     },
-    [],
+    []
   );
 
   const patch = useCallback(
     (id: string, changes: Partial<QueuedFile>) => {
       mutate((current) =>
-        current.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+        current.map((item) => (item.id === id ? { ...item, ...changes } : item))
       );
     },
-    [mutate],
+    [mutate]
   );
 
   const enqueue = useCallback(
@@ -104,7 +108,7 @@ export function useFileQueue({
       if (incoming.length === 0) return;
       mutate((current) => [...current, ...incoming.map(toQueued)]);
     },
-    [mutate],
+    [mutate]
   );
 
   const remove = useCallback(
@@ -112,17 +116,17 @@ export function useFileQueue({
       // Only a file that has not started can be removed; dropping one mid-upload
       // would leave the backend holding a partial import with nothing tracking it.
       mutate((current) =>
-        current.filter((item) => !(item.id === id && item.status === "queued")),
+        current.filter((item) => !(item.id === id && item.status === 'queued'))
       );
     },
-    [mutate],
+    [mutate]
   );
 
   const clearFinished = useCallback(() => {
     mutate((current) =>
       current.filter(
-        (item) => item.status === "queued" || item.status === "processing",
-      ),
+        (item) => item.status === 'queued' || item.status === 'processing'
+      )
     );
   }, [mutate]);
 
@@ -133,18 +137,18 @@ export function useFileQueue({
 
     try {
       for (;;) {
-        const next = itemsRef.current.find((item) => item.status === "queued");
+        const next = itemsRef.current.find((item) => item.status === 'queued');
         if (!next) break;
 
-        patch(next.id, { status: "processing", error: undefined });
+        patch(next.id, { status: 'processing', error: undefined });
 
         try {
           const result = await processFile(next.file);
-          patch(next.id, { status: "succeeded", result });
+          patch(next.id, { status: 'succeeded', result });
         } catch (error) {
           // One bad file must not abandon the rest of the queue — that is the
           // behaviour the sequential wizard had, and the reason this exists.
-          patch(next.id, { status: "failed", error: errorMessage(error) });
+          patch(next.id, { status: 'failed', error: errorMessage(error) });
         }
       }
     } finally {
@@ -156,10 +160,10 @@ export function useFileQueue({
 
   const counts = {
     total: items.length,
-    queued: items.filter((item) => item.status === "queued").length,
-    processing: items.filter((item) => item.status === "processing").length,
-    succeeded: items.filter((item) => item.status === "succeeded").length,
-    failed: items.filter((item) => item.status === "failed").length,
+    queued: items.filter((item) => item.status === 'queued').length,
+    processing: items.filter((item) => item.status === 'processing').length,
+    succeeded: items.filter((item) => item.status === 'succeeded').length,
+    failed: items.filter((item) => item.status === 'failed').length,
   };
 
   return {
@@ -174,18 +178,16 @@ export function useFileQueue({
 }
 
 const STATUS_LABEL: Record<QueuedFileStatus, string> = {
-  queued: "Queued",
-  processing: "Importing",
-  succeeded: "Imported",
-  failed: "Failed",
+  queued: 'Queued',
+  processing: 'Importing',
+  succeeded: 'Imported',
+  failed: 'Failed',
 };
 
 function StatusIndicator({ status }: { status: QueuedFileStatus }) {
   const icon = {
     queued: <Clock className="h-4 w-4" aria-hidden="true" />,
-    processing: (
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-    ),
+    processing: <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />,
     succeeded: <CheckCircle2 className="h-4 w-4" aria-hidden="true" />,
     failed: <AlertCircle className="h-4 w-4" aria-hidden="true" />,
   }[status];
@@ -194,11 +196,11 @@ function StatusIndicator({ status }: { status: QueuedFileStatus }) {
     <span
       // Colour alone must not carry the status, so the label is always rendered.
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium",
-        status === "queued" && "text-muted-foreground",
-        status === "processing" && "text-blue-600 dark:text-blue-400",
-        status === "succeeded" && "text-green-600 dark:text-green-400",
-        status === "failed" && "text-destructive",
+        'inline-flex items-center gap-1.5 text-xs font-medium',
+        status === 'queued' && 'text-muted-foreground',
+        status === 'processing' && 'text-blue-600 dark:text-blue-400',
+        status === 'succeeded' && 'text-green-600 dark:text-green-400',
+        status === 'failed' && 'text-destructive'
       )}
     >
       {icon}
@@ -230,20 +232,13 @@ export interface FileQueueProps extends UseFileQueueOptions {
  * @returns The drop zone and the queue list.
  */
 export function FileQueue({
-  accept = ".csv,text/csv",
+  accept = '.csv,text/csv',
   className,
   processFile,
   onQueueComplete,
 }: FileQueueProps) {
-  const {
-    items,
-    counts,
-    isProcessing,
-    enqueue,
-    remove,
-    clearFinished,
-    start,
-  } = useFileQueue({ processFile, onQueueComplete });
+  const { items, counts, isProcessing, enqueue, remove, clearFinished, start } =
+    useFileQueue({ processFile, onQueueComplete });
 
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -259,7 +254,7 @@ export function FileQueue({
   const hasFinished = counts.succeeded + counts.failed > 0;
 
   return (
-    <section className={cn("space-y-4", className)} aria-label="Import queue">
+    <section className={cn('space-y-4', className)} aria-label="Import queue">
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -268,8 +263,8 @@ export function FileQueue({
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={cn(
-          "rounded-lg border-2 border-dashed p-6 text-center transition-colors",
-          dragging ? "border-primary bg-primary/5" : "border-border",
+          'rounded-lg border-2 border-dashed p-6 text-center transition-colors',
+          dragging ? 'border-primary bg-primary/5' : 'border-border'
         )}
       >
         <UploadCloud
@@ -296,7 +291,7 @@ export function FileQueue({
           onChange={(event) => {
             if (event.target.files) enqueue(event.target.files);
             // Reset so choosing the same file twice still fires a change event.
-            event.target.value = "";
+            event.target.value = '';
           }}
         />
         <Button
@@ -313,7 +308,7 @@ export function FileQueue({
         <>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground" aria-live="polite">
-              {counts.total} file{counts.total === 1 ? "" : "s"} queued ·{" "}
+              {counts.total} file{counts.total === 1 ? '' : 's'} queued ·{' '}
               {counts.succeeded} imported · {counts.failed} failed
             </p>
             <div className="flex gap-2">
@@ -334,7 +329,7 @@ export function FileQueue({
                 onClick={start}
                 disabled={isProcessing || !hasQueued}
               >
-                {isProcessing ? "Importing…" : "Start import"}
+                {isProcessing ? 'Importing…' : 'Start import'}
               </Button>
             </div>
           </div>
@@ -353,16 +348,18 @@ export function FileQueue({
                     {formatSize(item.file.size)}
                     {item.result
                       ? ` · ${item.result.imported} imported, ${item.result.skipped} skipped`
-                      : ""}
+                      : ''}
                   </p>
                   {item.error && (
-                    <p className="mt-1 text-xs text-destructive">{item.error}</p>
+                    <p className="mt-1 text-xs text-destructive">
+                      {item.error}
+                    </p>
                   )}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-3">
                   <StatusIndicator status={item.status} />
-                  {item.status === "queued" && (
+                  {item.status === 'queued' && (
                     <button
                       type="button"
                       onClick={() => remove(item.id)}

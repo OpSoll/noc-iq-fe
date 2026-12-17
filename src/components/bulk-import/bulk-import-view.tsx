@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, useCallback, useId } from 'react';
 
-import { bulkImportOutages, downloadImportErrorsCSV } from '@/services/bulkImportService';
+import {
+  bulkImportOutages,
+  downloadImportErrorsCSV,
+} from '@/services/bulkImportService';
 import type {
   BulkImportResult,
   ImportValidationError,
@@ -585,7 +588,9 @@ export default function BulkImportView() {
     const kept = mapped.rows
       .filter((_, index) => !detection?.excludedRowIndexes.has(index))
       .map((row) =>
-        Object.fromEntries(mapped.headers.map((header, index) => [header, row[index] ?? '']))
+        Object.fromEntries(
+          mapped.headers.map((header, index) => [header, row[index] ?? ''])
+        )
       );
     const converted = convertRowTimestampsToUtc(
       kept,

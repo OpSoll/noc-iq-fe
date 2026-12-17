@@ -62,8 +62,9 @@ describe('matchesSearchTerm', () => {
   });
 
   it('falls back to the compact title used by list views', () => {
-    expect(matchesSearchTerm({ id: '1', title: 'Bravo Outage' }, 'bravo'))
-      .toBe(true);
+    expect(matchesSearchTerm({ id: '1', title: 'Bravo Outage' }, 'bravo')).toBe(
+      true
+    );
   });
 
   it('ANDs tokens across the whole row', () => {

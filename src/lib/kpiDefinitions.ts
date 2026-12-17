@@ -15,8 +15,7 @@ export const KPI_DEFINITIONS = {
     'Sum of penalty payments charged for SLA violations in the period.',
   totalRewards:
     'Sum of reward payments granted for beating the SLA target in the period.',
-  netBalance:
-    'Total rewards minus total penalties for the period.',
+  netBalance: 'Total rewards minus total penalties for the period.',
   violationRate:
     'Percentage of outages in the period whose mean time to repair exceeded the SLA threshold.',
 } as const;
@@ -24,8 +23,6 @@ export const KPI_DEFINITIONS = {
 export type KpiDefinitionKey = keyof typeof KPI_DEFINITIONS;
 
 /** Returns the definition for a metric key, or undefined when unknown. */
-export function getKpiDefinition(
-  key: string
-): string | undefined {
+export function getKpiDefinition(key: string): string | undefined {
   return (KPI_DEFINITIONS as Record<string, string>)[key];
 }

@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { parseCsvSync, parseCsvInWorker, type CsvParseResult } from '../csvParseClient';
+import {
+  parseCsvSync,
+  parseCsvInWorker,
+  type CsvParseResult,
+} from '../csvParseClient';
 
 describe('csvParseClient (#633)', () => {
   it('parseCsvSync parses headers and rows', () => {
@@ -36,9 +40,9 @@ describe('csvParseClient (#633)', () => {
         if (data.type !== 'parse') return;
         const id = data.id;
         const emit = (msg: unknown) => {
-          this.listeners.get('message')?.forEach((fn) =>
-            fn({ data: msg } as MessageEvent),
-          );
+          this.listeners
+            .get('message')
+            ?.forEach((fn) => fn({ data: msg } as MessageEvent));
         };
         emit({
           type: 'batch',
@@ -79,7 +83,7 @@ describe('csvParseClient (#633)', () => {
         this.listeners.get('message')?.forEach((fn) =>
           fn({
             data: { type: 'error', id: data.id, message: 'boom' },
-          } as MessageEvent),
+          } as MessageEvent)
         );
       }
       terminate() {}

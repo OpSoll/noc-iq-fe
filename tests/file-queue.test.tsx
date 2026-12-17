@@ -1,13 +1,20 @@
-import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
-import React from "react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import React from 'react';
+import { describe, expect, it, vi } from 'vitest';
 
-import { FileQueue, useFileQueue } from "@/components/bulk-import/FileQueue";
-import type { BulkImportResult } from "@/types/bulkImport";
+import { FileQueue, useFileQueue } from '@/components/bulk-import/FileQueue';
+import type { BulkImportResult } from '@/types/bulkImport';
 
 const csv = (name: string) =>
-  new File(["service_id,start_time,end_time\ns1,2026-01-01,2026-01-02"], name, {
-    type: "text/csv",
+  new File(['service_id,start_time,end_time\ns1,2026-01-01,2026-01-02'], name, {
+    type: 'text/csv',
   });
 
 const ok = (imported = 1): BulkImportResult => ({
@@ -47,7 +54,7 @@ function deferredProcessor() {
     },
     async settleNext(result: BulkImportResult = ok()) {
       const next = resolvers.shift();
-      if (!next) throw new Error("nothing in flight");
+      if (!next) throw new Error('nothing in flight');
       await act(async () => {
         next(result);
       });
@@ -63,8 +70,8 @@ function deferredProcessor() {
  * invisible and is the reason the queue exists, so it is asserted by watching
  * how many processor calls are ever in flight at once.
  */
-describe("useFileQueue", () => {
-  it("starts empty", () => {
+describe('useFileQueue', () => {
+  it('starts empty', () => {
     const { result } = renderHook(() => useFileQueue({ processFile: vi.fn() }));
 
     expect(result.current.items).toEqual([]);
@@ -72,29 +79,29 @@ describe("useFileQueue", () => {
     expect(result.current.isProcessing).toBe(false);
   });
 
-  it("queues several files at once, preserving order", () => {
+  it('queues several files at once, preserving order', () => {
     const { result } = renderHook(() => useFileQueue({ processFile: vi.fn() }));
 
-    act(() => result.current.enqueue([csv("north.csv"), csv("south.csv")]));
+    act(() => result.current.enqueue([csv('north.csv'), csv('south.csv')]));
 
     expect(result.current.items.map((i) => i.file.name)).toEqual([
-      "north.csv",
-      "south.csv",
+      'north.csv',
+      'south.csv',
     ]);
-    expect(result.current.items.every((i) => i.status === "queued")).toBe(true);
+    expect(result.current.items.every((i) => i.status === 'queued')).toBe(true);
   });
 
-  it("keeps two files with the same name apart", () => {
+  it('keeps two files with the same name apart', () => {
     const { result } = renderHook(() => useFileQueue({ processFile: vi.fn() }));
 
-    act(() => result.current.enqueue([csv("region.csv"), csv("region.csv")]));
+    act(() => result.current.enqueue([csv('region.csv'), csv('region.csv')]));
 
     const [first, second] = result.current.items;
     // Ids, not filenames, identify a queue entry.
     expect(first.id).not.toBe(second.id);
   });
 
-  it("ignores an empty selection", () => {
+  it('ignores an empty selection', () => {
     const { result } = renderHook(() => useFileQueue({ processFile: vi.fn() }));
 
     act(() => result.current.enqueue([]));
@@ -102,30 +109,30 @@ describe("useFileQueue", () => {
     expect(result.current.items).toEqual([]);
   });
 
-  it("processes files one at a time, never concurrently", async () => {
+  it('processes files one at a time, never concurrently', async () => {
     const processor = deferredProcessor();
     const { result } = renderHook(() =>
-      useFileQueue({ processFile: processor.processFile }),
+      useFileQueue({ processFile: processor.processFile })
     );
 
     act(() =>
-      result.current.enqueue([csv("a.csv"), csv("b.csv"), csv("c.csv")]),
+      result.current.enqueue([csv('a.csv'), csv('b.csv'), csv('c.csv')])
     );
     act(() => {
       void result.current.start();
     });
 
     // Only the first file has been handed to the processor.
-    await waitFor(() => expect(processor.calls).toEqual(["a.csv"]));
-    expect(result.current.items[0].status).toBe("processing");
-    expect(result.current.items[1].status).toBe("queued");
+    await waitFor(() => expect(processor.calls).toEqual(['a.csv']));
+    expect(result.current.items[0].status).toBe('processing');
+    expect(result.current.items[1].status).toBe('queued');
 
     await processor.settleNext();
-    await waitFor(() => expect(processor.calls).toEqual(["a.csv", "b.csv"]));
+    await waitFor(() => expect(processor.calls).toEqual(['a.csv', 'b.csv']));
 
     await processor.settleNext();
     await waitFor(() =>
-      expect(processor.calls).toEqual(["a.csv", "b.csv", "c.csv"]),
+      expect(processor.calls).toEqual(['a.csv', 'b.csv', 'c.csv'])
     );
 
     await processor.settleNext();
@@ -135,13 +142,13 @@ describe("useFileQueue", () => {
     expect(processor.maxInFlight).toBe(1);
   });
 
-  it("records a result per file", async () => {
+  it('records a result per file', async () => {
     const processor = deferredProcessor();
     const { result } = renderHook(() =>
-      useFileQueue({ processFile: processor.processFile }),
+      useFileQueue({ processFile: processor.processFile })
     );
 
-    act(() => result.current.enqueue([csv("a.csv"), csv("b.csv")]));
+    act(() => result.current.enqueue([csv('a.csv'), csv('b.csv')]));
     act(() => {
       void result.current.start();
     });
@@ -156,75 +163,77 @@ describe("useFileQueue", () => {
     expect(result.current.items[1].result?.imported).toBe(5);
   });
 
-  it("carries on after a file fails", async () => {
+  it('carries on after a file fails', async () => {
     const processFile = vi
       .fn()
-      .mockRejectedValueOnce(new Error("Row 4: bad timestamp"))
+      .mockRejectedValueOnce(new Error('Row 4: bad timestamp'))
       .mockResolvedValueOnce(ok());
 
     const { result } = renderHook(() => useFileQueue({ processFile }));
 
-    act(() => result.current.enqueue([csv("bad.csv"), csv("good.csv")]));
+    act(() => result.current.enqueue([csv('bad.csv'), csv('good.csv')]));
     await act(async () => {
       await result.current.start();
     });
 
     // A single bad regional file must not abandon the rest of the import.
-    expect(result.current.items[0].status).toBe("failed");
-    expect(result.current.items[0].error).toBe("Row 4: bad timestamp");
-    expect(result.current.items[1].status).toBe("succeeded");
+    expect(result.current.items[0].status).toBe('failed');
+    expect(result.current.items[0].error).toBe('Row 4: bad timestamp');
+    expect(result.current.items[1].status).toBe('succeeded');
     expect(result.current.counts).toMatchObject({ succeeded: 1, failed: 1 });
   });
 
-  it("picks up a file added while the queue is draining", async () => {
+  it('picks up a file added while the queue is draining', async () => {
     const processor = deferredProcessor();
     const { result } = renderHook(() =>
-      useFileQueue({ processFile: processor.processFile }),
+      useFileQueue({ processFile: processor.processFile })
     );
 
-    act(() => result.current.enqueue([csv("a.csv")]));
+    act(() => result.current.enqueue([csv('a.csv')]));
     act(() => {
       void result.current.start();
     });
-    await waitFor(() => expect(processor.calls).toEqual(["a.csv"]));
+    await waitFor(() => expect(processor.calls).toEqual(['a.csv']));
 
     // Dropped in mid-run; the run in progress should take it.
-    act(() => result.current.enqueue([csv("late.csv")]));
+    act(() => result.current.enqueue([csv('late.csv')]));
     await processor.settleNext();
 
-    await waitFor(() => expect(processor.calls).toEqual(["a.csv", "late.csv"]));
+    await waitFor(() => expect(processor.calls).toEqual(['a.csv', 'late.csv']));
     await processor.settleNext();
     await waitFor(() => expect(result.current.isProcessing).toBe(false));
   });
 
-  it("does not start a second worker", async () => {
+  it('does not start a second worker', async () => {
     const processor = deferredProcessor();
     const { result } = renderHook(() =>
-      useFileQueue({ processFile: processor.processFile }),
+      useFileQueue({ processFile: processor.processFile })
     );
 
-    act(() => result.current.enqueue([csv("a.csv"), csv("b.csv")]));
+    act(() => result.current.enqueue([csv('a.csv'), csv('b.csv')]));
     act(() => {
       void result.current.start();
       void result.current.start();
       void result.current.start();
     });
 
-    await waitFor(() => expect(processor.calls).toEqual(["a.csv"]));
+    await waitFor(() => expect(processor.calls).toEqual(['a.csv']));
     expect(processor.maxInFlight).toBe(1);
   });
 
-  it("removes a queued file but not one being processed", async () => {
+  it('removes a queued file but not one being processed', async () => {
     const processor = deferredProcessor();
     const { result } = renderHook(() =>
-      useFileQueue({ processFile: processor.processFile }),
+      useFileQueue({ processFile: processor.processFile })
     );
 
-    act(() => result.current.enqueue([csv("a.csv"), csv("b.csv")]));
+    act(() => result.current.enqueue([csv('a.csv'), csv('b.csv')]));
     act(() => {
       void result.current.start();
     });
-    await waitFor(() => expect(result.current.items[0].status).toBe("processing"));
+    await waitFor(() =>
+      expect(result.current.items[0].status).toBe('processing')
+    );
 
     const [processing, queued] = result.current.items;
 
@@ -237,29 +246,29 @@ describe("useFileQueue", () => {
     expect(result.current.items).toHaveLength(1);
   });
 
-  it("clears finished files and keeps the rest", async () => {
+  it('clears finished files and keeps the rest', async () => {
     const processFile = vi.fn().mockResolvedValue(ok());
     const { result } = renderHook(() => useFileQueue({ processFile }));
 
-    act(() => result.current.enqueue([csv("a.csv")]));
+    act(() => result.current.enqueue([csv('a.csv')]));
     await act(async () => {
       await result.current.start();
     });
-    act(() => result.current.enqueue([csv("b.csv")]));
+    act(() => result.current.enqueue([csv('b.csv')]));
 
     act(() => result.current.clearFinished());
 
-    expect(result.current.items.map((i) => i.file.name)).toEqual(["b.csv"]);
+    expect(result.current.items.map((i) => i.file.name)).toEqual(['b.csv']);
   });
 
-  it("reports completion once the queue drains", async () => {
+  it('reports completion once the queue drains', async () => {
     const onQueueComplete = vi.fn();
     const processFile = vi.fn().mockResolvedValue(ok());
     const { result } = renderHook(() =>
-      useFileQueue({ processFile, onQueueComplete }),
+      useFileQueue({ processFile, onQueueComplete })
     );
 
-    act(() => result.current.enqueue([csv("a.csv"), csv("b.csv")]));
+    act(() => result.current.enqueue([csv('a.csv'), csv('b.csv')]));
     await act(async () => {
       await result.current.start();
     });
@@ -268,7 +277,7 @@ describe("useFileQueue", () => {
     expect(onQueueComplete.mock.calls[0][0]).toHaveLength(2);
   });
 
-  it("does nothing when started with an empty queue", async () => {
+  it('does nothing when started with an empty queue', async () => {
     const processFile = vi.fn();
     const { result } = renderHook(() => useFileQueue({ processFile }));
 
@@ -280,105 +289,111 @@ describe("useFileQueue", () => {
   });
 });
 
-describe("FileQueue", () => {
+describe('FileQueue', () => {
   function fileInput() {
     return document.querySelector("input[type='file']") as HTMLInputElement;
   }
 
-  it("accepts multiple files on the drop zone input", () => {
+  it('accepts multiple files on the drop zone input', () => {
     render(<FileQueue processFile={vi.fn()} />);
 
-    expect(fileInput()).toHaveAttribute("multiple");
-    expect(fileInput().getAttribute("accept")).toContain(".csv");
+    expect(fileInput()).toHaveAttribute('multiple');
+    expect(fileInput().getAttribute('accept')).toContain('.csv');
   });
 
-  it("lists every selected file as queued", () => {
+  it('lists every selected file as queued', () => {
     render(<FileQueue processFile={vi.fn()} />);
 
     fireEvent.change(fileInput(), {
-      target: { files: [csv("north.csv"), csv("south.csv")] },
+      target: { files: [csv('north.csv'), csv('south.csv')] },
     });
 
-    expect(screen.getByText("north.csv")).toBeInTheDocument();
-    expect(screen.getByText("south.csv")).toBeInTheDocument();
-    expect(screen.getAllByText("Queued")).toHaveLength(2);
+    expect(screen.getByText('north.csv')).toBeInTheDocument();
+    expect(screen.getByText('south.csv')).toBeInTheDocument();
+    expect(screen.getAllByText('Queued')).toHaveLength(2);
   });
 
-  it("queues files that are dropped", () => {
+  it('queues files that are dropped', () => {
     render(<FileQueue processFile={vi.fn()} />);
 
-    fireEvent.drop(screen.getByText(/Drop CSV files here/i).closest("div")!, {
-      dataTransfer: { files: [csv("dropped.csv")] },
+    fireEvent.drop(screen.getByText(/Drop CSV files here/i).closest('div')!, {
+      dataTransfer: { files: [csv('dropped.csv')] },
     });
 
-    expect(screen.getByText("dropped.csv")).toBeInTheDocument();
+    expect(screen.getByText('dropped.csv')).toBeInTheDocument();
   });
 
-  it("updates each file indicator as the queue runs", async () => {
+  it('updates each file indicator as the queue runs', async () => {
     const processor = deferredProcessor();
     render(<FileQueue processFile={processor.processFile} />);
 
     fireEvent.change(fileInput(), {
-      target: { files: [csv("a.csv"), csv("b.csv")] },
+      target: { files: [csv('a.csv'), csv('b.csv')] },
     });
-    fireEvent.click(screen.getByRole("button", { name: /start import/i }));
+    fireEvent.click(screen.getByRole('button', { name: /start import/i }));
 
-    await waitFor(() => expect(screen.getByText("Importing")).toBeInTheDocument());
-    expect(screen.getByText("Queued")).toBeInTheDocument();
-
-    await processor.settleNext();
-    await waitFor(() => expect(screen.getByText("Imported")).toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.getByText('Importing')).toBeInTheDocument()
+    );
+    expect(screen.getByText('Queued')).toBeInTheDocument();
 
     await processor.settleNext();
     await waitFor(() =>
-      expect(screen.getAllByText("Imported")).toHaveLength(2),
+      expect(screen.getByText('Imported')).toBeInTheDocument()
+    );
+
+    await processor.settleNext();
+    await waitFor(() =>
+      expect(screen.getAllByText('Imported')).toHaveLength(2)
     );
   });
 
-  it("shows the failure reason against the file that failed", async () => {
-    const processFile = vi.fn().mockRejectedValue(new Error("Malformed header"));
+  it('shows the failure reason against the file that failed', async () => {
+    const processFile = vi
+      .fn()
+      .mockRejectedValue(new Error('Malformed header'));
     render(<FileQueue processFile={processFile} />);
 
-    fireEvent.change(fileInput(), { target: { files: [csv("bad.csv")] } });
-    fireEvent.click(screen.getByRole("button", { name: /start import/i }));
+    fireEvent.change(fileInput(), { target: { files: [csv('bad.csv')] } });
+    fireEvent.click(screen.getByRole('button', { name: /start import/i }));
 
-    expect(await screen.findByText("Malformed header")).toBeInTheDocument();
-    expect(screen.getByText("Failed")).toBeInTheDocument();
+    expect(await screen.findByText('Malformed header')).toBeInTheDocument();
+    expect(screen.getByText('Failed')).toBeInTheDocument();
   });
 
-  it("keeps the start button disabled until something is queued", () => {
+  it('keeps the start button disabled until something is queued', () => {
     render(<FileQueue processFile={vi.fn()} />);
 
     // Nothing queued yet, so the control is not rendered at all.
-    expect(screen.queryByRole("button", { name: /start import/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /start import/i })).toBeNull();
 
-    fireEvent.change(fileInput(), { target: { files: [csv("a.csv")] } });
-    expect(screen.getByRole("button", { name: /start import/i })).toBeEnabled();
+    fireEvent.change(fileInput(), { target: { files: [csv('a.csv')] } });
+    expect(screen.getByRole('button', { name: /start import/i })).toBeEnabled();
   });
 
-  it("lets a queued file be removed", () => {
+  it('lets a queued file be removed', () => {
     render(<FileQueue processFile={vi.fn()} />);
 
-    fireEvent.change(fileInput(), { target: { files: [csv("a.csv")] } });
+    fireEvent.change(fileInput(), { target: { files: [csv('a.csv')] } });
     fireEvent.click(
-      screen.getByRole("button", { name: /remove a\.csv from the queue/i }),
+      screen.getByRole('button', { name: /remove a\.csv from the queue/i })
     );
 
-    expect(screen.queryByText("a.csv")).toBeNull();
+    expect(screen.queryByText('a.csv')).toBeNull();
   });
 
-  it("announces queue progress", async () => {
+  it('announces queue progress', async () => {
     const processFile = vi.fn().mockResolvedValue(ok());
     render(<FileQueue processFile={processFile} />);
 
-    fireEvent.change(fileInput(), { target: { files: [csv("a.csv")] } });
+    fireEvent.change(fileInput(), { target: { files: [csv('a.csv')] } });
 
     expect(screen.getByText(/1 file queued/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /start import/i }));
+    fireEvent.click(screen.getByRole('button', { name: /start import/i }));
     // Scoped to the summary line; the per-file row also says "1 imported".
     await waitFor(() =>
-      expect(screen.getByText(/1 imported · 0 failed/)).toBeInTheDocument(),
+      expect(screen.getByText(/1 imported · 0 failed/)).toBeInTheDocument()
     );
   });
 });

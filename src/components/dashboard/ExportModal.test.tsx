@@ -88,11 +88,7 @@ describe('buildSummaryRows', () => {
   it('emits only the SLA section when SLA alone is selected', () => {
     const rows = buildSummaryRows(['sla'], METRICS);
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toEqual([
-      'SLA compliance',
-      'Compliance rate (%)',
-      '92.50',
-    ]);
+    expect(rows[0]).toEqual(['SLA compliance', 'Compliance rate (%)', '92.50']);
     expect(rows.every((row) => row[0] === 'SLA compliance')).toBe(true);
   });
 
@@ -142,7 +138,12 @@ describe('buildSummaryRows', () => {
 
 describe('toCsv', () => {
   it('joins cells with commas and CRLF line endings', () => {
-    expect(toCsv([['a', 'b'], ['c', 'd']])).toBe('a,b\r\nc,d');
+    expect(
+      toCsv([
+        ['a', 'b'],
+        ['c', 'd'],
+      ])
+    ).toBe('a,b\r\nc,d');
   });
 
   it('quotes fields containing a comma', () => {

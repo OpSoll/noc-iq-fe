@@ -835,7 +835,7 @@ export default function SLADashboardView() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard
           title="SLA Compliance"
-        definition={KPI_DEFINITIONS.slaCompliance}
+          definition={KPI_DEFINITIONS.slaCompliance}
           value={`${metrics.sla_compliance_percentage.toFixed(1)}%`}
           subtitle={
             cmp
@@ -848,7 +848,7 @@ export default function SLADashboardView() {
         />
         <KPICard
           title="Total Penalties"
-        definition={KPI_DEFINITIONS.totalPenalties}
+          definition={KPI_DEFINITIONS.totalPenalties}
           value={`$${metrics.penalties.total.toLocaleString()}`}
           subtitle={
             cmp
@@ -861,7 +861,7 @@ export default function SLADashboardView() {
         />
         <KPICard
           title="Total Rewards"
-        definition={KPI_DEFINITIONS.totalRewards}
+          definition={KPI_DEFINITIONS.totalRewards}
           value={`$${metrics.rewards.total.toLocaleString()}`}
           subtitle={
             cmp
@@ -874,7 +874,7 @@ export default function SLADashboardView() {
         />
         <KPICard
           title="Net Balance"
-        definition={KPI_DEFINITIONS.netBalance}
+          definition={KPI_DEFINITIONS.netBalance}
           value={`${netBalance >= 0 ? '+' : ''}$${netBalance.toLocaleString()}`}
           subtitle={(() => {
             if (!cmp) return 'Rewards minus penalties';

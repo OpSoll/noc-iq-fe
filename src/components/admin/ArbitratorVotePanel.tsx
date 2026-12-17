@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
-import { useCallback, useId, useState } from "react";
-import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { useCallback, useId, useState } from 'react';
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 import type {
   ArbitrationTally,
   ArbitrationVote,
   ArbitrationVoteSubmission,
-} from "@/types/sla";
+} from '@/types/sla';
 
 /** Shortest rationale accepted with a vote. */
 export const MIN_RATIONALE_LENGTH = 20;
@@ -26,14 +26,14 @@ const VOTE_OPTIONS: Array<{
   detail: string;
 }> = [
   {
-    value: "upheld",
-    label: "Upheld",
+    value: 'upheld',
+    label: 'Upheld',
     detail: "SLA breached — the customer's dispute is correct",
   },
   {
-    value: "dismissed",
-    label: "Dismissed",
-    detail: "No breach — the original SLA outcome stands",
+    value: 'dismissed',
+    label: 'Dismissed',
+    detail: 'No breach — the original SLA outcome stands',
   },
 ];
 
@@ -54,17 +54,17 @@ const VOTE_OPTIONS: Array<{
  */
 export function validateVote(
   vote: ArbitrationVote | null,
-  rationale: string,
+  rationale: string
 ): VoteFormErrors {
   const errors: VoteFormErrors = {};
 
   if (!vote) {
-    errors.vote = "Select Upheld or Dismissed.";
+    errors.vote = 'Select Upheld or Dismissed.';
   }
 
   const trimmed = rationale.trim();
   if (trimmed.length === 0) {
-    errors.rationale = "Rationale notes are required.";
+    errors.rationale = 'Rationale notes are required.';
   } else if (trimmed.length < MIN_RATIONALE_LENGTH) {
     errors.rationale = `Explain the decision in at least ${MIN_RATIONALE_LENGTH} characters.`;
   }
@@ -119,7 +119,7 @@ export function ArbitratorVotePanel({
   const groupId = useId();
 
   const [vote, setVote] = useState<ArbitrationVote | null>(null);
-  const [rationale, setRationale] = useState("");
+  const [rationale, setRationale] = useState('');
   const [errors, setErrors] = useState<VoteFormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -141,13 +141,15 @@ export function ArbitratorVotePanel({
         await onSubmitVote({ vote, rationale: rationale.trim() });
       } catch (caught) {
         const message =
-          caught instanceof Error ? caught.message : "Could not submit the vote.";
+          caught instanceof Error
+            ? caught.message
+            : 'Could not submit the vote.';
         setSubmitError(message);
       } finally {
         setSubmitting(false);
       }
     },
-    [onSubmitVote, rationale, vote],
+    [onSubmitVote, rationale, vote]
   );
 
   const rationaleErrorId = `${groupId}-rationale-error`;
@@ -190,16 +192,20 @@ export function ArbitratorVotePanel({
         {existingVote ? (
           <div className="rounded-md border border-border p-3">
             <p className="flex items-center gap-2 text-sm font-medium">
-              {existingVote.vote === "upheld" ? (
+              {existingVote.vote === 'upheld' ? (
                 <CheckCircle2
                   className="h-4 w-4 text-green-600 dark:text-green-400"
                   aria-hidden="true"
                 />
               ) : (
-                <XCircle className="h-4 w-4 text-destructive" aria-hidden="true" />
+                <XCircle
+                  className="h-4 w-4 text-destructive"
+                  aria-hidden="true"
+                />
               )}
-              You voted to{" "}
-              {existingVote.vote === "upheld" ? "uphold" : "dismiss"} this dispute
+              You voted to{' '}
+              {existingVote.vote === 'upheld' ? 'uphold' : 'dismiss'} this
+              dispute
             </p>
             <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">
               {existingVote.rationale}
@@ -230,10 +236,10 @@ export function ArbitratorVotePanel({
                     <label
                       key={option.value}
                       className={cn(
-                        "flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors",
+                        'flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors',
                         selected
-                          ? "border-primary bg-primary/5"
-                          : "border-border hover:bg-muted/50",
+                          ? 'border-primary bg-primary/5'
+                          : 'border-border hover:bg-muted/50'
                       )}
                     >
                       <input
@@ -265,7 +271,11 @@ export function ArbitratorVotePanel({
                 })}
               </div>
               {errors.vote && (
-                <p id={voteErrorId} role="alert" className="mt-1 text-xs text-destructive">
+                <p
+                  id={voteErrorId}
+                  role="alert"
+                  className="mt-1 text-xs text-destructive"
+                >
                   {errors.vote}
                 </p>
               )}
@@ -293,11 +303,13 @@ export function ArbitratorVotePanel({
                   });
                 }}
                 aria-invalid={Boolean(errors.rationale)}
-                aria-describedby={errors.rationale ? rationaleErrorId : undefined}
+                aria-describedby={
+                  errors.rationale ? rationaleErrorId : undefined
+                }
                 className={cn(
-                  "mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  errors.rationale ? "border-destructive" : "border-border",
+                  'mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  errors.rationale ? 'border-destructive' : 'border-border'
                 )}
               />
               <p className="mt-1 text-xs text-muted-foreground">
@@ -326,11 +338,14 @@ export function ArbitratorVotePanel({
             <Button type="submit" disabled={submitting}>
               {submitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="mr-2 h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   Submitting…
                 </>
               ) : (
-                "Submit vote"
+                'Submit vote'
               )}
             </Button>
           </form>

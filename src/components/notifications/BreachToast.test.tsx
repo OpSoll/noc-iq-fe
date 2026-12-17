@@ -71,9 +71,7 @@ function makeOutage(overrides: Partial<Outage> = {}): Outage {
   };
 }
 
-function makeEvent(
-  overrides: Partial<SlaBreachEvent> = {}
-): SlaBreachEvent {
+function makeEvent(overrides: Partial<SlaBreachEvent> = {}): SlaBreachEvent {
   return {
     outageId: 'out-7',
     siteName: 'Site A',
@@ -136,8 +134,9 @@ describe('buildBreachEvent', () => {
   });
 
   it('returns null for an unparseable detection timestamp', () => {
-    expect(buildBreachEvent(makeOutage({ detected_at: 'nope' }), 60, NOW))
-      .toBeNull();
+    expect(
+      buildBreachEvent(makeOutage({ detected_at: 'nope' }), 60, NOW)
+    ).toBeNull();
   });
 });
 

@@ -1,12 +1,35 @@
 import { describe, it, expect } from 'vitest';
-import { calculatePenaltyCredits, groupCreditsByContract } from './penaltyCredits';
+import {
+  calculatePenaltyCredits,
+  groupCreditsByContract,
+} from './penaltyCredits';
 import type { DashboardMetrics } from '@/types/dashboard';
 
 const dummyTrends = [
-  { period: '2026-06-01', compliance_percentage: 95, penalties: 100, rewards: 50 },
-  { period: '2026-06-02', compliance_percentage: 97, penalties: 200, rewards: 100 },
-  { period: '2026-07-01', compliance_percentage: 93, penalties: 50, rewards: 200 },
-  { period: '2026-07-02', compliance_percentage: 90, penalties: 75, rewards: 300 },
+  {
+    period: '2026-06-01',
+    compliance_percentage: 95,
+    penalties: 100,
+    rewards: 50,
+  },
+  {
+    period: '2026-06-02',
+    compliance_percentage: 97,
+    penalties: 200,
+    rewards: 100,
+  },
+  {
+    period: '2026-07-01',
+    compliance_percentage: 93,
+    penalties: 50,
+    rewards: 200,
+  },
+  {
+    period: '2026-07-02',
+    compliance_percentage: 90,
+    penalties: 75,
+    rewards: 300,
+  },
 ];
 
 const dummyMetrics: DashboardMetrics = {

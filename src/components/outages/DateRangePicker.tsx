@@ -76,7 +76,9 @@ function isWithinRange(
 ): boolean {
   if (!range.from && !range.to) return true;
   const d = new Date(outageDate).setHours(0, 0, 0, 0);
-  const from = range.from ? new Date(range.from).setHours(0, 0, 0, 0) : -Infinity;
+  const from = range.from
+    ? new Date(range.from).setHours(0, 0, 0, 0)
+    : -Infinity;
   const to = range.to ? new Date(range.to).setHours(0, 0, 0, 0) : Infinity;
   return d >= from && d <= to;
 }
@@ -136,8 +138,16 @@ export function DateRangePicker({
 
   // Default presets if none provided
   const presets = propsPresets ?? [
-    { name: 'today', label: 'Today', callback: () => setInternalValue(todayRange()) },
-    { name: '7d', label: 'Past 7 Days', callback: () => setInternalValue(sevenDRange()) },
+    {
+      name: 'today',
+      label: 'Today',
+      callback: () => setInternalValue(todayRange()),
+    },
+    {
+      name: '7d',
+      label: 'Past 7 Days',
+      callback: () => setInternalValue(sevenDRange()),
+    },
     {
       name: 'this-month',
       label: 'This Month',
@@ -156,7 +166,7 @@ export function DateRangePicker({
   }, [value]);
 
   // Apply a preset selection
-  const applyPreset = (p: typeof presets[number]) => {
+  const applyPreset = (p: (typeof presets)[number]) => {
     p.callback();
     const range = todayRange();
     if (range) onChange(range);
@@ -196,20 +206,18 @@ export function DateRangePicker({
 
       {/* Custom date range inputs (mounted when focused) */}
       {focused && (
-        <div
-          className="absolute right-0 mt-2 w-64 rounded-md border border-slate-300 bg-white shadow-lg p-4 max-h-[300px] overflow-y-auto z-20"
-        >
+        <div className="absolute right-0 mt-2 w-64 rounded-md border border-slate-300 bg-white shadow-lg p-4 max-h-[300px] overflow-y-auto z-20">
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">
-              From
-            </label>
+            <label className="block text-sm font-medium mb-1">From</label>
             <input
               type="date"
-              value = {internalValue.from}
+              value={internalValue.from}
               onChange={(e) => {
                 const range = customRange(
                   e.target as HTMLInputElement,
-                  document.querySelector('input[type="date"]') as HTMLInputElement
+                  document.querySelector(
+                    'input[type="date"]'
+                  ) as HTMLInputElement
                 );
                 if (range) onChange(range);
               }}
@@ -218,9 +226,7 @@ export function DateRangePicker({
             />
           </div>
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">
-              To
-            </label>
+            <label className="block text-sm font-medium mb-1">To</label>
             <input
               type="date"
               value={internalValue.to}

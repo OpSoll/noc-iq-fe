@@ -5,7 +5,10 @@
 
 import { useMemo } from 'react';
 import type { DashboardMetrics } from '@/types/dashboard';
-import { calculatePenaltyCredits, groupCreditsByContract } from '@/lib/penaltyCredits';
+import {
+  calculatePenaltyCredits,
+  groupCreditsByContract,
+} from '@/lib/penaltyCredits';
 import type { MonthlyPenaltyPoint } from '@/lib/penaltyCredits';
 
 const DEFAULT_XLM_RATE = 1;
@@ -43,7 +46,10 @@ export function PenaltyCreditsWidget({
   );
 
   const { total: grandTotal, byContract } = useMemo(
-    () => groupCreditsByContract(monthly, { contracts: ['Contract A', 'Contract B', 'Contract C'] }),
+    () =>
+      groupCreditsByContract(monthly, {
+        contracts: ['Contract A', 'Contract B', 'Contract C'],
+      }),
     [monthly]
   );
 
@@ -83,28 +89,38 @@ export function PenaltyCreditsWidget({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="text-xs font-medium text-slate-500">Total (USD)</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">${formattedUsd}</p>
-          <p className="text-[11px] text-slate-400">Billing month: {rangeLabel}</p>
+          <p className="mt-1 text-xl font-bold text-slate-900">
+            ${formattedUsd}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Billing month: {rangeLabel}
+          </p>
         </div>
         <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <p className="text-xs font-medium text-slate-500">Total (XLM)</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">${formattedXlm}</p>
-          <p className="text-[11px] text-slate-400">Rate: 1 XLM = {xlmRate} USD</p>
+          <p className="mt-1 text-xl font-bold text-slate-900">
+            ${formattedXlm}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Rate: 1 XLM = {xlmRate} USD
+          </p>
         </div>
         <div
           className={`rounded-lg border p-3 ${
-            total >= 0 ? 'border-green-100 bg-green-50' : 'border-red-100 bg-red-50'}
+            total >= 0
+              ? 'border-green-100 bg-green-50'
+              : 'border-red-100 bg-red-50'
+          }
           `}
         >
           <p className="text-xs font-medium text-slate-500">Net Balance</p>
           <p
             className={`mt-1 text-xl font-bold ${
-              total >= 0 ? 'text-green-700' : 'text-red-700'}
+              total >= 0 ? 'text-green-700' : 'text-red-700'
+            }
             }`}
           >
-            {total >= 0 ? '+' : ''}${
-              formatNumber(total ?? 0)
-            }
+            {total >= 0 ? '+' : ''}${formatNumber(total ?? 0)}
           </p>
           <p className="text-[11px] text-slate-400">vs. previous period</p>
         </div>
@@ -118,14 +134,15 @@ export function PenaltyCreditsWidget({
           </p>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {Object.entries(byContract).map(([contract, amount]) => (
-              <div
-                key={contract}
-                className="flex flex-col items-start gap-1"
-              >
-                <span className="text-[10px] text-slate-500 truncate">{contract}</span>
+              <div key={contract} className="flex flex-col items-start gap-1">
+                <span className="text-[10px] text-slate-500 truncate">
+                  {contract}
+                </span>
                 <div
                   className={`h-1.5 rounded bg-slate-200 overflow-hidden motion-reduce:transition-none motion-reduce:bg-slate-300`}
-                  style={{ width: `${((amount ?? 0) / (grandTotal ?? 1)) * 100}%` }}
+                  style={{
+                    width: `${((amount ?? 0) / (grandTotal ?? 1)) * 100}%`,
+                  }}
                 />
               </div>
             ))}

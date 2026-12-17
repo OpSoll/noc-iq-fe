@@ -125,7 +125,7 @@ export async function dryRunImportOutages(
   options?: BulkImportOptions
 ): Promise<BulkImportDryRunResult> {
   if (!file) {
-    throw new Error("No file provided for validation.");
+    throw new Error('No file provided for validation.');
   }
 
   try {
@@ -139,7 +139,7 @@ export async function dryRunImportOutages(
 
     return response.data;
   } catch (error: unknown) {
-    if ((error as { name?: string }).name === "CanceledError") {
+    if ((error as { name?: string }).name === 'CanceledError') {
       throw error;
     }
 

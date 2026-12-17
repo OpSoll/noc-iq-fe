@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   useCallback,
@@ -7,7 +7,7 @@ import {
   useMemo,
   useRef,
   useState,
-} from "react";
+} from 'react';
 import {
   Download,
   Eye,
@@ -17,16 +17,16 @@ import {
   Paperclip,
   Upload,
   X,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { digestEvidenceManifest } from "@/lib/chainOfCustody";
-import { cn } from "@/lib/utils";
-import type { DisputeEvidence } from "@/types/sla";
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { digestEvidenceManifest } from '@/lib/chainOfCustody';
+import { cn } from '@/lib/utils';
+import type { DisputeEvidence } from '@/types/sla';
 
 /** Broad classification of an evidence file, derived from its MIME type. */
-export type EvidenceKind = "image" | "pdf" | "json" | "text" | "other";
+export type EvidenceKind = 'image' | 'pdf' | 'json' | 'text' | 'other';
 
 /**
  * Classifies an evidence file.
@@ -41,11 +41,11 @@ export type EvidenceKind = "image" | "pdf" | "json" | "text" | "other";
 export function evidenceKind(contentType: string): EvidenceKind {
   const type = contentType.toLowerCase();
 
-  if (type.startsWith("image/")) return "image";
-  if (type === "application/pdf") return "pdf";
-  if (type === "application/json" || type.endsWith("+json")) return "json";
-  if (type.startsWith("text/")) return "text";
-  return "other";
+  if (type.startsWith('image/')) return 'image';
+  if (type === 'application/pdf') return 'pdf';
+  if (type === 'application/json' || type.endsWith('+json')) return 'json';
+  if (type.startsWith('text/')) return 'text';
+  return 'other';
 }
 
 /**
@@ -61,25 +61,27 @@ export function evidenceKind(contentType: string): EvidenceKind {
  * @returns True when a preview can be rendered.
  */
 export function isPreviewable(kind: EvidenceKind): boolean {
-  return kind === "image" || kind === "pdf";
+  return kind === 'image' || kind === 'pdf';
 }
 
 function KindIcon({ kind }: { kind: EvidenceKind }) {
-  const className = "h-5 w-5 text-muted-foreground";
+  const className = 'h-5 w-5 text-muted-foreground';
 
-  if (kind === "image") return <FileImage className={className} aria-hidden="true" />;
-  if (kind === "json") return <FileCode2 className={className} aria-hidden="true" />;
-  if (kind === "pdf" || kind === "text")
+  if (kind === 'image')
+    return <FileImage className={className} aria-hidden="true" />;
+  if (kind === 'json')
+    return <FileCode2 className={className} aria-hidden="true" />;
+  if (kind === 'pdf' || kind === 'text')
     return <FileText className={className} aria-hidden="true" />;
   return <Paperclip className={className} aria-hidden="true" />;
 }
 
 const KIND_LABEL: Record<EvidenceKind, string> = {
-  image: "Image",
-  pdf: "PDF",
-  json: "JSON",
-  text: "Text",
-  other: "File",
+  image: 'Image',
+  pdf: 'PDF',
+  json: 'JSON',
+  text: 'Text',
+  other: 'File',
 };
 
 function formatSize(bytes?: number): string | null {
@@ -134,12 +136,12 @@ export function EvidenceManager({
   const inputId = useId();
   type EvidenceManifestEntry = Pick<
     DisputeEvidence,
-    | "id"
-    | "filename"
-    | "content_type"
-    | "content_hash"
-    | "size_bytes"
-    | "uploaded_at"
+    | 'id'
+    | 'filename'
+    | 'content_type'
+    | 'content_hash'
+    | 'size_bytes'
+    | 'uploaded_at'
   >;
   const [manifestDigest, setManifestDigest] = useState<{
     entries: EvidenceManifestEntry[];
@@ -174,7 +176,7 @@ export function EvidenceManager({
         if (active) setManifestDigest({ entries: manifestEntries, digest });
       })
       .catch((error: unknown) => {
-        if (active) console.error("Failed to digest evidence manifest:", error);
+        if (active) console.error('Failed to digest evidence manifest:', error);
       });
 
     return () => {
@@ -191,15 +193,15 @@ export function EvidenceManager({
 
       // A plain anchor click, so the browser applies its own download handling
       // rather than this component trying to stream the bytes itself.
-      const anchor = document.createElement("a");
+      const anchor = document.createElement('a');
       anchor.href = item.url;
       anchor.download = item.filename;
-      anchor.rel = "noopener";
+      anchor.rel = 'noopener';
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
     },
-    [onDownload],
+    [onDownload]
   );
 
   const open = useCallback(
@@ -210,7 +212,7 @@ export function EvidenceManager({
       }
       download(item);
     },
-    [download],
+    [download]
   );
 
   const canUpload = isActive && Boolean(onAddEvidence);
@@ -234,7 +236,7 @@ export function EvidenceManager({
               onChange={(event) => {
                 const files = Array.from(event.target.files ?? []);
                 if (files.length > 0) void onAddEvidence?.(files);
-                event.target.value = "";
+                event.target.value = '';
               }}
             />
             <Button
@@ -253,8 +255,7 @@ export function EvidenceManager({
       <CardContent className="space-y-4">
         {evidence.length > 0 && manifestDigest?.entries === manifestEntries && (
           <p className="break-all text-xs text-muted-foreground">
-            Evidence manifest SHA-256:{" "}
-            <code>{manifestDigest.digest}</code>
+            Evidence manifest SHA-256: <code>{manifestDigest.digest}</code>
           </p>
         )}
         {evidence.length === 0 ? (
@@ -282,7 +283,7 @@ export function EvidenceManager({
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {KIND_LABEL[kind]}
-                          {size ? ` · ${size}` : ""}
+                          {size ? ` · ${size}` : ''}
                         </p>
                       </div>
                     </div>
@@ -346,7 +347,7 @@ export function EvidenceManager({
           aria-label={`Preview of ${preview.filename}`}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
           onKeyDown={(event) => {
-            if (event.key === "Escape") setPreview(null);
+            if (event.key === 'Escape') setPreview(null);
           }}
         >
           <div className="flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-background">
@@ -375,12 +376,12 @@ export function EvidenceManager({
             </div>
 
             <div className="overflow-auto p-3">
-              {evidenceKind(preview.content_type) === "image" ? (
+              {evidenceKind(preview.content_type) === 'image' ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={preview.url}
                   alt={`Evidence: ${preview.filename}`}
-                  className={cn("mx-auto max-h-[70vh] w-auto")}
+                  className={cn('mx-auto max-h-[70vh] w-auto')}
                 />
               ) : (
                 <object
@@ -391,7 +392,7 @@ export function EvidenceManager({
                 >
                   {/* Shown when the browser declines to embed the PDF. */}
                   <p className="text-sm text-muted-foreground">
-                    This PDF cannot be displayed here.{" "}
+                    This PDF cannot be displayed here.{' '}
                     <button
                       type="button"
                       onClick={() => download(preview)}

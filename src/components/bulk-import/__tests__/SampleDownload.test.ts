@@ -9,9 +9,7 @@ import {
 describe('generateSampleCsv (issue #629)', () => {
   it('includes all supported column headers', () => {
     const csv = generateSampleCsv();
-    const headerLine = csv
-      .split('\n')
-      .find((l) => l.startsWith('service_id'));
+    const headerLine = csv.split('\n').find((l) => l.startsWith('service_id'));
     expect(headerLine).toBeDefined();
     for (const h of SAMPLE_CSV_HEADERS) {
       expect(headerLine).toContain(h);

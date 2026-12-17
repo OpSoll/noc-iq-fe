@@ -1,11 +1,10 @@
-
-import { useMemo } from "react";
+import { useMemo } from 'react';
 import {
   calculateDowntimeBudget,
   calculateNines,
   classifySla,
-} from "../../utils/slaAvailability";
-import "./SlaAvailabilityCard.css";
+} from '../../utils/slaAvailability';
+import './SlaAvailabilityCard.css';
 
 type Props = {
   availability: number;
@@ -29,7 +28,7 @@ function formatDowntime(minutes: number): string {
 
 export default function SlaAvailabilityCard({
   availability,
-  windowLabel = "Last 30 days",
+  windowLabel = 'Last 30 days',
 }: Props) {
   const safeAvailability = Number.isFinite(availability)
     ? Math.max(0, Math.min(100, availability))
@@ -37,36 +36,29 @@ export default function SlaAvailabilityCard({
 
   const nines = useMemo(
     () => calculateNines(safeAvailability),
-    [safeAvailability],
+    [safeAvailability]
   );
 
   const classification = useMemo(
     () => classifySla(safeAvailability),
-    [safeAvailability],
+    [safeAvailability]
   );
 
   const downtime = useMemo(
     () => calculateDowntimeBudget(safeAvailability),
-    [safeAvailability],
+    [safeAvailability]
   );
 
   const ninesLabel = Number.isFinite(nines)
     ? `${nines.toFixed(2)} Nines`
-    : "Perfect Availability";
+    : 'Perfect Availability';
 
   return (
-    <section
-      className="sla-card"
-      aria-label="Service level availability"
-    >
+    <section className="sla-card" aria-label="Service level availability">
       <header className="sla-card__header">
-        <span className="sla-card__title">
-          SLA Availability
-        </span>
+        <span className="sla-card__title">SLA Availability</span>
 
-        <span className="sla-card__window">
-          {windowLabel}
-        </span>
+        <span className="sla-card__window">{windowLabel}</span>
       </header>
 
       <div className="sla-card__main">

@@ -84,8 +84,9 @@ export default function ShortcutsModal({
     >
       <div className="space-y-4">
         <p className="text-sm text-slate-600">
-          Press <kbd className="rounded border px-1 font-mono text-xs">Shift</kbd>{' '}
-          + <kbd className="rounded border px-1 font-mono text-xs">?</kbd> to
+          Press{' '}
+          <kbd className="rounded border px-1 font-mono text-xs">Shift</kbd> +{' '}
+          <kbd className="rounded border px-1 font-mono text-xs">?</kbd> to
           toggle this dialog from anywhere.
         </p>
 

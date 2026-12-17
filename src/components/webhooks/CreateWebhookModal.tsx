@@ -79,7 +79,9 @@ export default function CreateWebhookModal({
   ) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     if (submitted) {
-      setErrors(validateWebhookForm({ ...values, [key]: value }, { requireHttps }));
+      setErrors(
+        validateWebhookForm({ ...values, [key]: value }, { requireHttps })
+      );
     }
   };
 
@@ -176,7 +178,8 @@ export default function CreateWebhookModal({
             htmlFor={`${id}-description`}
             className="block text-sm font-medium text-slate-700"
           >
-            Description <span className="font-normal text-slate-400">(optional)</span>
+            Description{' '}
+            <span className="font-normal text-slate-400">(optional)</span>
           </label>
           <input
             id={`${id}-description`}
@@ -234,7 +237,10 @@ export default function CreateWebhookModal({
           {generatedSecret && (
             <p className="text-xs text-emerald-700">
               Generated secret:{' '}
-              <code data-testid="webhook-generated-secret" className="font-mono">
+              <code
+                data-testid="webhook-generated-secret"
+                className="font-mono"
+              >
                 {maskSecret(generatedSecret)}
               </code>{' '}
               — copy it now, it is not shown again.

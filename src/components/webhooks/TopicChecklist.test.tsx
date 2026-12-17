@@ -27,7 +27,9 @@ describe('TopicChecklist', () => {
     renderChecklist();
 
     for (const event of WEBHOOK_EVENTS) {
-      const description = screen.getByTestId(`topic-description-${event.topic}`);
+      const description = screen.getByTestId(
+        `topic-description-${event.topic}`
+      );
       expect(description).toHaveAttribute('title', event.description);
     }
   });
@@ -35,9 +37,7 @@ describe('TopicChecklist', () => {
   it('reflects the selected topics', () => {
     renderChecklist(['outage.created', 'sla.breached']);
 
-    expect(
-      screen.getByTestId('topic-checkbox-outage.created')
-    ).toBeChecked();
+    expect(screen.getByTestId('topic-checkbox-outage.created')).toBeChecked();
     expect(screen.getByTestId('topic-checkbox-sla.breached')).toBeChecked();
     expect(
       screen.getByTestId('topic-checkbox-outage.resolved')
@@ -125,16 +125,14 @@ describe('TopicChecklist', () => {
 
   it('does not warn for a clean selection', () => {
     renderChecklist(['outage.created']);
-    expect(screen.queryByTestId('topic-unknown-warning')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('topic-unknown-warning')
+    ).not.toBeInTheDocument();
   });
 
   it('disables every control when disabled', () => {
     render(
-      <TopicChecklist
-        value={['outage.created']}
-        onChange={vi.fn()}
-        disabled
-      />
+      <TopicChecklist value={['outage.created']} onChange={vi.fn()} disabled />
     );
 
     expect(screen.getByTestId('topic-select-all')).toBeDisabled();

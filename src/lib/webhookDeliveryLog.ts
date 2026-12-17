@@ -10,7 +10,8 @@ import type { WebhookDelivery } from '@/types/webhook';
  * Closes #664 — webhook delivery history log inspector drawer.
  */
 
-export type DeliveryHttpCategory = 'success' | 'client_error' | 'server_error' | 'unknown';
+export type DeliveryHttpCategory =
+  'success' | 'client_error' | 'server_error' | 'unknown';
 
 export interface DeliveryHttpStatus {
   code: number | null;
@@ -62,7 +63,12 @@ export function getDeliveryHttpStatus(
   const code = delivery.response_code;
 
   if (typeof code !== 'number' || !Number.isFinite(code)) {
-    return { code: null, category: 'unknown', label: 'No response', reason: 'No response' };
+    return {
+      code: null,
+      category: 'unknown',
+      label: 'No response',
+      reason: 'No response',
+    };
   }
 
   let category: DeliveryHttpCategory;
@@ -85,16 +91,22 @@ export const HTTP_CATEGORY_CLASSES: Record<DeliveryHttpCategory, string> = {
 /** Attempt count for a delivery, tolerating a missing or malformed value. */
 export function getDeliveryAttemptCount(delivery: WebhookDelivery): number {
   const raw = (delivery as WebhookDelivery & { attempts?: unknown }).attempts;
-  if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, Math.trunc(raw));
+  if (typeof raw === 'number' && Number.isFinite(raw))
+    return Math.max(0, Math.trunc(raw));
   if (typeof raw === 'string' && /^\d+$/.test(raw)) return Number(raw);
   return 1;
 }
 
 /** Round-trip latency in milliseconds, when the platform recorded one. */
 export function getDeliveryLatencyMs(delivery: WebhookDelivery): number | null {
-  const raw = (delivery as WebhookDelivery & { latency_ms?: unknown }).latency_ms;
+  const raw = (delivery as WebhookDelivery & { latency_ms?: unknown })
+    .latency_ms;
   if (typeof raw === 'number' && Number.isFinite(raw)) return Math.max(0, raw);
-  if (typeof raw === 'string' && raw.trim() !== '' && Number.isFinite(Number(raw))) {
+  if (
+    typeof raw === 'string' &&
+    raw.trim() !== '' &&
+    Number.isFinite(Number(raw))
+  ) {
     return Math.max(0, Number(raw));
   }
   return null;
@@ -120,9 +132,7 @@ const SENSITIVE_HEADERS = new Set([
   'x-webhook-signature',
 ]);
 
-export function getDeliveryHeaders(
-  delivery: WebhookDelivery
-): DeliveryHeaders {
+export function getDeliveryHeaders(delivery: WebhookDelivery): DeliveryHeaders {
   const extended = delivery as WebhookDelivery & {
     request_headers?: unknown;
     response_headers?: unknown;
@@ -137,7 +147,10 @@ export function getDeliveryHeaders(
 function toHeaderEntries(raw: unknown): Array<[string, string]> {
   if (Array.isArray(raw)) {
     return raw
-      .filter((entry): entry is [string, string] => Array.isArray(entry) && entry.length === 2)
+      .filter(
+        (entry): entry is [string, string] =>
+          Array.isArray(entry) && entry.length === 2
+      )
       .map(([name, value]) => [String(name), String(value)] as [string, string])
       .filter(([name]) => !SENSITIVE_HEADERS.has(name.toLowerCase()));
   }

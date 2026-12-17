@@ -34,7 +34,7 @@ describe('timezoneConvert (#634)', () => {
   it('previewTimestampConversions includes errors for bad input', () => {
     const previews = previewTimestampConversions(
       ['2026-01-01T00:00:00', 'not-a-date'],
-      'UTC',
+      'UTC'
     );
     expect(previews[0].utc).toContain('2026-01-01');
     expect(previews[1].error).toBeTruthy();
@@ -50,7 +50,7 @@ describe('timezoneConvert (#634)', () => {
         },
       ],
       ['start_time', 'end_time'],
-      'EST',
+      'EST'
     );
     expect(rows[0].start_time).toBe('2026-01-15T17:00:00.000Z');
     expect(rows[0].end_time).toBe('2026-01-15T18:00:00.000Z');

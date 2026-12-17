@@ -30,9 +30,7 @@ const ACCEPTED_MIME_TYPES = ['text/csv', 'application/json'] as const;
 
 // ─── Domain types ────────────────────────────────────────────────────────────
 
-export type ImportFileCheck =
-  | { ok: true }
-  | { ok: false; message: string };
+export type ImportFileCheck = { ok: true } | { ok: false; message: string };
 
 export interface DropZoneProps {
   /** Receives the file once it passed validation. */
@@ -308,8 +306,7 @@ export function DropZone({
           'peer-focus-visible:ring-blue-500'
         )}
       >
-        Drag and drop or{' '}
-        <span className="text-blue-600 underline">browse</span>
+        Drag and drop or <span className="text-blue-600 underline">browse</span>
       </label>
 
       <p className="mt-1 text-xs text-gray-400">

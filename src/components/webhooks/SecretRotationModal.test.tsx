@@ -64,8 +64,11 @@ describe('SecretRotationModal', () => {
   it('defaults to the 24 hour window', () => {
     renderModal();
     expect(
-      (screen.getByTestId('grace-window-24').querySelector('input') as HTMLInputElement)
-        .checked
+      (
+        screen
+          .getByTestId('grace-window-24')
+          .querySelector('input') as HTMLInputElement
+      ).checked
     ).toBe(true);
   });
 
@@ -78,7 +81,9 @@ describe('SecretRotationModal', () => {
     );
     await user.click(screen.getByTestId('secret-rotation-submit'));
 
-    await waitFor(() => expect(onRotate).toHaveBeenCalledWith(1 as GraceWindowHours));
+    await waitFor(() =>
+      expect(onRotate).toHaveBeenCalledWith(1 as GraceWindowHours)
+    );
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -91,7 +96,9 @@ describe('SecretRotationModal', () => {
     );
     await user.click(screen.getByTestId('secret-rotation-submit'));
 
-    await waitFor(() => expect(onRotate).toHaveBeenCalledWith(0 as GraceWindowHours));
+    await waitFor(() =>
+      expect(onRotate).toHaveBeenCalledWith(0 as GraceWindowHours)
+    );
     expect(
       screen.getByRole('button', { name: /rotate immediately/i })
     ).toBeInTheDocument();
@@ -99,24 +106,22 @@ describe('SecretRotationModal', () => {
 
   it('displays the new secret with a one-click copy', async () => {
     const user = userEvent.setup();
-    Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
     renderModal();
 
     await user.click(screen.getByTestId('secret-rotation-submit'));
 
     const secret = await screen.findByTestId('secret-rotation-new-secret');
     expect(secret).toHaveTextContent('whsec_NEW_SECRET_VALUE');
-    expect(
-      screen.getByText(/will not be shown again/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/will not be shown again/i)).toBeInTheDocument();
 
     await user.click(screen.getByTestId('secret-rotation-copy'));
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
       'whsec_NEW_SECRET_VALUE'
     );
-    expect(
-      screen.getByRole('button', { name: 'Copied' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
   it('does not show a secret block when the handler returns nothing', async () => {
@@ -125,8 +130,12 @@ describe('SecretRotationModal', () => {
 
     await user.click(screen.getByTestId('secret-rotation-submit'));
 
-    await waitFor(() => expect(screen.getByTestId('secret-rotation-submit')).toBeEnabled());
-    expect(screen.queryByTestId('secret-rotation-new-secret')).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('secret-rotation-submit')).toBeEnabled()
+    );
+    expect(
+      screen.queryByTestId('secret-rotation-new-secret')
+    ).not.toBeInTheDocument();
   });
 
   it('shows a dual-signature badge while a grace window is active', () => {
@@ -138,11 +147,13 @@ describe('SecretRotationModal', () => {
       },
     });
 
-    expect(screen.getByTestId('secret-rotation-dual-signature-badge')).toBeInTheDocument();
+    expect(
+      screen.getByTestId('secret-rotation-dual-signature-badge')
+    ).toBeInTheDocument();
     expect(screen.getByText('Dual signatures active')).toBeInTheDocument();
-    expect(screen.getByTestId('secret-rotation-dual-signature-badge')).toHaveTextContent(
-      /remaining/
-    );
+    expect(
+      screen.getByTestId('secret-rotation-dual-signature-badge')
+    ).toHaveTextContent(/remaining/);
   });
 
   it('shows no dual-signature badge before the first rotation', () => {

@@ -10,7 +10,10 @@ export type SourceTimezone = 'UTC' | 'EST' | 'PST' | 'CET' | 'Local';
 export const AMBIGUOUS_LOCAL_TIME_POLICY = 'earlier' as const;
 
 /** Fixed offsets from UTC in minutes (standard time; no DST for simplicity). */
-export const TIMEZONE_OFFSETS_MINUTES: Record<Exclude<SourceTimezone, 'Local'>, number> = {
+export const TIMEZONE_OFFSETS_MINUTES: Record<
+  Exclude<SourceTimezone, 'Local'>,
+  number
+> = {
   UTC: 0,
   EST: -5 * 60,
   PST: -8 * 60,
@@ -27,7 +30,7 @@ export const SOURCE_TIMEZONES: SourceTimezone[] = [
 
 export function getOffsetMinutes(
   tz: SourceTimezone,
-  at: Date = new Date(),
+  at: Date = new Date()
 ): number {
   if (tz === 'Local') {
     return -at.getTimezoneOffset();
@@ -41,7 +44,7 @@ export function getOffsetMinutes(
  */
 export function convertTimestampToUtc(
   value: string,
-  sourceTz: SourceTimezone,
+  sourceTz: SourceTimezone
 ): string {
   return resolveTimestamp(value, sourceTz).utc;
 }
@@ -54,7 +57,7 @@ interface ResolvedTimestamp {
 
 function resolveTimestamp(
   value: string,
-  sourceTz: SourceTimezone,
+  sourceTz: SourceTimezone
 ): ResolvedTimestamp {
   const trimmed = value.trim();
   if (!trimmed) return { utc: trimmed };
@@ -70,7 +73,7 @@ function resolveTimestamp(
 
   const normalized = trimmed.replace(' ', 'T');
   const match = normalized.match(
-    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/,
+    /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?$/
   );
   if (!match) {
     throw new Error(`Unrecognized timestamp format: ${value}`);
@@ -161,7 +164,7 @@ export interface TimestampPreview {
 
 export function previewTimestampConversions(
   values: string[],
-  sourceTz: SourceTimezone,
+  sourceTz: SourceTimezone
 ): TimestampPreview[] {
   return values.map((original) => {
     try {
@@ -180,7 +183,7 @@ export function previewTimestampConversions(
 export function convertRowTimestampsToUtc(
   rows: Record<string, string>[],
   timestampFields: string[],
-  sourceTz: SourceTimezone,
+  sourceTz: SourceTimezone
 ): Record<string, string>[] {
   if (sourceTz === 'UTC') {
     return rows.map((row) => {

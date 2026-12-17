@@ -86,9 +86,13 @@ export default function SeverityLegend() {
               aria-describedby={tipId}
               aria-expanded={isOpen}
               onMouseEnter={() => setOpen(entry.severity)}
-              onMouseLeave={() => setOpen((cur) => (cur === entry.severity ? null : cur))}
+              onMouseLeave={() =>
+                setOpen((cur) => (cur === entry.severity ? null : cur))
+              }
               onFocus={() => setOpen(entry.severity)}
-              onBlur={() => setOpen((cur) => (cur === entry.severity ? null : cur))}
+              onBlur={() =>
+                setOpen((cur) => (cur === entry.severity ? null : cur))
+              }
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault();

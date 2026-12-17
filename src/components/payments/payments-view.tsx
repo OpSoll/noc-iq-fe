@@ -145,7 +145,8 @@ function SafeExplorerLink({
       title={value}
       onClick={(e) => e.stopPropagation()}
     >
-      {label ?? (type === 'tx' ? 'View on Stellar Expert' : `${value.slice(0, 8)}…`)}
+      {label ??
+        (type === 'tx' ? 'View on Stellar Expert' : `${value.slice(0, 8)}…`)}
       <ExternalLink className="h-3 w-3" />
     </a>
   );
@@ -168,7 +169,9 @@ export function PaymentsView() {
     if (!trimmed) {
       setTxHashError(null);
     } else if (!isValidStellarTxHash(trimmed)) {
-      setTxHashError('Invalid Stellar transaction hash. Must be 64 hexadecimal characters.');
+      setTxHashError(
+        'Invalid Stellar transaction hash. Must be 64 hexadecimal characters.'
+      );
     } else {
       setTxHashError(null);
     }
@@ -186,7 +189,9 @@ export function PaymentsView() {
       return;
     }
     if (!isValidStellarTxHash(trimmed)) {
-      setTxHashError('Invalid Stellar transaction hash. Must be 64 hexadecimal characters.');
+      setTxHashError(
+        'Invalid Stellar transaction hash. Must be 64 hexadecimal characters.'
+      );
       return;
     }
     setTxHashError(null);
@@ -326,13 +331,13 @@ export function PaymentsView() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold">Payments</h1>
-          <span
-            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600"
-            title="Stellar network context for this view"
-          >
-            {STELLAR_NETWORK_LABEL}
-          </span>
-        </div>
+            <span
+              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600"
+              title="Stellar network context for this view"
+            >
+              {STELLAR_NETWORK_LABEL}
+            </span>
+          </div>
         </div>
         <div
           role="tablist"
@@ -372,462 +377,474 @@ export function PaymentsView() {
           />
         ) : (
           <>
-        <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={statusFilter}
-              onChange={(e) => handleFilterChange('status', e.target.value)}
-              className="rounded border px-3 py-1.5 text-sm"
-              aria-label="Filter by status"
-            >
-              <option value="all">All Statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="RELEASED">Released</option>
-              <option value="REFUNDED">Refunded</option>
-              <option value="FAILED">Failed</option>
-            </select>
-            <select
-              value={typeFilter}
-              onChange={(e) => handleFilterChange('type', e.target.value)}
-              className="rounded border px-3 py-1.5 text-sm"
-              aria-label="Filter by type"
-            >
-              <option value="all">All Types</option>
-              <option value="reward">Reward</option>
-              <option value="penalty">Penalty</option>
-              <option value="manual">Manual</option>
-            </select>
-            <select
-              value={assetFilter}
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={statusFilter}
+                  onChange={(e) => handleFilterChange('status', e.target.value)}
+                  className="rounded border px-3 py-1.5 text-sm"
+                  aria-label="Filter by status"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="CONFIRMED">Confirmed</option>
+                  <option value="RELEASED">Released</option>
+                  <option value="REFUNDED">Refunded</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+                <select
+                  value={typeFilter}
+                  onChange={(e) => handleFilterChange('type', e.target.value)}
+                  className="rounded border px-3 py-1.5 text-sm"
+                  aria-label="Filter by type"
+                >
+                  <option value="all">All Types</option>
+                  <option value="reward">Reward</option>
+                  <option value="penalty">Penalty</option>
+                  <option value="manual">Manual</option>
+                </select>
+                <select
+                  value={assetFilter}
                   onChange={(e) =>
                     handleFilterChange('assetCode', e.target.value)
                   }
-              className="rounded border px-3 py-1.5 text-sm"
-              aria-label="Filter by asset"
-            >
-              <option value="all">All Assets</option>
-              {assetOptions.map((code) => (
-                <option key={code} value={code}>
-                  {code === 'XLM' || code === 'USDC'
-                    ? code
-                    : `Custom SAC: ${code}`}
-                </option>
-              ))}
-            </select>
-            <input
-              type="date"
-              value={dateFrom}
+                  className="rounded border px-3 py-1.5 text-sm"
+                  aria-label="Filter by asset"
+                >
+                  <option value="all">All Assets</option>
+                  {assetOptions.map((code) => (
+                    <option key={code} value={code}>
+                      {code === 'XLM' || code === 'USDC'
+                        ? code
+                        : `Custom SAC: ${code}`}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={dateFrom}
                   onChange={(e) =>
                     handleFilterChange('dateFrom', e.target.value)
                   }
-              className={`rounded border px-3 py-1.5 text-sm ${dateError ? 'border-red-500' : ''}`}
-              aria-label="Date from"
-              aria-invalid={!!dateError}
-            />
-            <input
-              type="date"
-              value={dateTo}
-              onChange={(e) => handleFilterChange('dateTo', e.target.value)}
-              className={`rounded border px-3 py-1.5 text-sm ${dateError ? 'border-red-500' : ''}`}
-              aria-label="Date to"
-              aria-invalid={!!dateError}
-            />
-            <form
-              onSubmit={handleTxHashSubmit}
-              className="flex items-center gap-1.5"
-              data-testid="tx-hash-form"
-            >
-              <div className="relative">
-                <input
-                  type="text"
-                  value={txHashInput}
-                  onChange={(e) => handleTxHashChange(e.target.value)}
-                  placeholder="Filter by Tx Hash..."
-                  className={`rounded border px-3 py-1.5 text-sm font-mono ${
-                    txHashError ? 'border-red-500' : ''
-                  }`}
-                  aria-label="Filter by Stellar transaction hash"
-                  aria-invalid={!!txHashError}
-                  data-testid="tx-hash-input"
+                  className={`rounded border px-3 py-1.5 text-sm ${dateError ? 'border-red-500' : ''}`}
+                  aria-label="Date from"
+                  aria-invalid={!!dateError}
                 />
-                {txHashInput && (
+                <input
+                  type="date"
+                  value={dateTo}
+                  onChange={(e) => handleFilterChange('dateTo', e.target.value)}
+                  className={`rounded border px-3 py-1.5 text-sm ${dateError ? 'border-red-500' : ''}`}
+                  aria-label="Date to"
+                  aria-invalid={!!dateError}
+                />
+                <form
+                  onSubmit={handleTxHashSubmit}
+                  className="flex items-center gap-1.5"
+                  data-testid="tx-hash-form"
+                >
+                  <div className="relative">
+                    <input
+                      type="text"
+                      value={txHashInput}
+                      onChange={(e) => handleTxHashChange(e.target.value)}
+                      placeholder="Filter by Tx Hash..."
+                      className={`rounded border px-3 py-1.5 text-sm font-mono ${
+                        txHashError ? 'border-red-500' : ''
+                      }`}
+                      aria-label="Filter by Stellar transaction hash"
+                      aria-invalid={!!txHashError}
+                      data-testid="tx-hash-input"
+                    />
+                    {txHashInput && (
+                      <button
+                        type="button"
+                        onClick={handleClearTxHash}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        aria-label="Clear transaction hash filter"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
                   <button
-                    type="button"
-                    onClick={handleClearTxHash}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    aria-label="Clear transaction hash filter"
+                    type="submit"
+                    disabled={isTxHashInvalid}
+                    className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    data-testid="tx-hash-search-btn"
                   >
-                    <X className="h-4 w-4" />
+                    Search
+                  </button>
+                </form>
+                {hasActiveFilters && (
+                  <button
+                    onClick={() => {
+                      setUrlState(URL_DEFAULTS);
+                      setTxHashInput('');
+                      setTxHashError(null);
+                    }}
+                    className="rounded border px-3 py-1.5 text-sm hover:bg-gray-50"
+                    aria-label="Clear all filters"
+                  >
+                    Clear Filters
                   </button>
                 )}
               </div>
-              <button
-                type="submit"
-                disabled={isTxHashInvalid}
-                className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-                data-testid="tx-hash-search-btn"
-              >
-                Search
-              </button>
-            </form>
-            {hasActiveFilters && (
-              <button
-                onClick={() => {
-                  setUrlState(URL_DEFAULTS);
-                  setTxHashInput('');
-                  setTxHashError(null);
-                }}
-                className="rounded border px-3 py-1.5 text-sm hover:bg-gray-50"
-                aria-label="Clear all filters"
-              >
-                Clear Filters
-              </button>
-            )}
-          </div>
-          {dateError && (
-            <p className="text-sm text-red-600" role="alert">
-              {dateError}
-            </p>
-          )}
-          {txHashError && (
-            <p
-              className="text-sm text-red-600"
-              role="alert"
-              data-testid="tx-hash-error"
-            >
-              {txHashError}
-            </p>
-          )}
-        </div>
+              {dateError && (
+                <p className="text-sm text-red-600" role="alert">
+                  {dateError}
+                </p>
+              )}
+              {txHashError && (
+                <p
+                  className="text-sm text-red-600"
+                  role="alert"
+                  data-testid="tx-hash-error"
+                >
+                  {txHashError}
+                </p>
+              )}
+            </div>
 
-      <BatchSettlementSummaryCard payments={filteredPayments} />
-      <PaymentLatencyChart payments={filteredPayments} />
+            <BatchSettlementSummaryCard payments={filteredPayments} />
+            <PaymentLatencyChart payments={filteredPayments} />
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b bg-gray-50 text-xs uppercase text-gray-500">
-            <tr>
-              <SortableHeader
-                columnKey="created_at"
-                label="Date"
-                activeKey={sortKey}
-                activeDir={sortDir}
-                onSort={handleSort}
-              />
-              <SortableHeader
-                columnKey="amount"
-                label="Amount"
-                activeKey={sortKey}
-                activeDir={sortDir}
-                onSort={handleSort}
-              />
-              <SortableHeader
-                columnKey="status"
-                label="Status"
-                activeKey={sortKey}
-                activeDir={sortDir}
-                onSort={handleSort}
-              />
-              <th className="px-4 py-3">
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b bg-gray-50 text-xs uppercase text-gray-500">
+                  <tr>
+                    <SortableHeader
+                      columnKey="created_at"
+                      label="Date"
+                      activeKey={sortKey}
+                      activeDir={sortDir}
+                      onSort={handleSort}
+                    />
+                    <SortableHeader
+                      columnKey="amount"
+                      label="Amount"
+                      activeKey={sortKey}
+                      activeDir={sortDir}
+                      onSort={handleSort}
+                    />
+                    <SortableHeader
+                      columnKey="status"
+                      label="Status"
+                      activeKey={sortKey}
+                      activeDir={sortDir}
+                      onSort={handleSort}
+                    />
+                    <th className="px-4 py-3">
                       <label
                         htmlFor="wallet-address-search"
                         className="sr-only"
                       >
-                  Search wallet address
-                </label>
-                <input
-                  id="wallet-address-search"
-                  type="search"
-                  value={walletAddress}
-                  onChange={(e) =>
-                    handleFilterChange('walletAddress', e.target.value)
-                  }
-                  placeholder="Recipient G..."
-                  className="w-full rounded border px-2 py-1 text-xs font-normal normal-case text-gray-700"
-                  aria-label="Search wallet address"
-                  aria-invalid={!!walletError}
-                  aria-describedby={
+                        Search wallet address
+                      </label>
+                      <input
+                        id="wallet-address-search"
+                        type="search"
+                        value={walletAddress}
+                        onChange={(e) =>
+                          handleFilterChange('walletAddress', e.target.value)
+                        }
+                        placeholder="Recipient G..."
+                        className="w-full rounded border px-2 py-1 text-xs font-normal normal-case text-gray-700"
+                        aria-label="Search wallet address"
+                        aria-invalid={!!walletError}
+                        aria-describedby={
                           walletError
                             ? 'wallet-address-search-error'
                             : undefined
-                  }
-                />
-                <InlineValidationMessage
-                  id="wallet-address-search-error"
-                  message={walletError}
-                  testId="wallet-address-search-error"
-                />
-              </th>
-              <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Tx</th>
-              <th className="px-4 py-3">Commission</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="border-b">
-                  <td colSpan={7} className="px-4 py-3">
-                    <div className="h-4 animate-pulse rounded bg-gray-200" />
-                  </td>
-                </tr>
-              ))
-            ) : filteredPayments.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="px-4 py-8">
-                  <EmptyState
-                    icon={Inbox}
-                    title="No payments found"
-                    description={
-                      hasActiveFilters
-                        ? 'Try adjusting your filters or clearing them to see all payments.'
-                        : 'As soon as payments are processed, they will appear here.'
-                    }
-                    action={
-                      hasActiveFilters
-                        ? {
-                            label: 'Clear Filters',
-                            onClick: () => setUrlState(URL_DEFAULTS),
+                        }
+                      />
+                      <InlineValidationMessage
+                        id="wallet-address-search-error"
+                        message={walletError}
+                        testId="wallet-address-search-error"
+                      />
+                    </th>
+                    <th className="px-4 py-3">Type</th>
+                    <th className="px-4 py-3">Tx</th>
+                    <th className="px-4 py-3">Commission</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {isLoading ? (
+                    Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={i} className="border-b">
+                        <td colSpan={7} className="px-4 py-3">
+                          <div className="h-4 animate-pulse rounded bg-gray-200" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : filteredPayments.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-4 py-8">
+                        <EmptyState
+                          icon={Inbox}
+                          title="No payments found"
+                          description={
+                            hasActiveFilters
+                              ? 'Try adjusting your filters or clearing them to see all payments.'
+                              : 'As soon as payments are processed, they will appear here.'
                           }
-                        : undefined
-                    }
-                  />
-                </td>
-              </tr>
-            ) : (
-              filteredPayments.map((payment: Payment) => {
-                const latencyMs = getPaymentLatencyMs(payment);
-                const isSlow =
+                          action={
+                            hasActiveFilters
+                              ? {
+                                  label: 'Clear Filters',
+                                  onClick: () => setUrlState(URL_DEFAULTS),
+                                }
+                              : undefined
+                          }
+                        />
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredPayments.map((payment: Payment) => {
+                      const latencyMs = getPaymentLatencyMs(payment);
+                      const isSlow =
                         latencyMs !== null &&
                         latencyMs > PAYMENT_SLOW_THRESHOLD_MS;
-                return (
-                <tr
-                  key={payment.id}
-                  className="cursor-pointer border-b hover:bg-gray-50"
-                  onClick={() => handleRowClick(payment.id)}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleRowClick(payment.id);
-                    }
-                  }}
-                  role="button"
-                  aria-label={`View payment ${payment.id}`}
-                >
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-center gap-2">
+                      return (
+                        <tr
+                          key={payment.id}
+                          className="cursor-pointer border-b hover:bg-gray-50"
+                          onClick={() => handleRowClick(payment.id)}
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleRowClick(payment.id);
+                            }
+                          }}
+                          role="button"
+                          aria-label={`View payment ${payment.id}`}
+                        >
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span>
                                 {new Date(
                                   payment.createdAt
                                 ).toLocaleDateString()}
                               </span>
-                      {isSlow && (
-                        <span
-                          className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700"
-                          title={`Confirmed in ${latencyMs}ms`}
-                          data-testid="payment-latency-flag"
-                        >
-                          SLOW
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 font-medium">
-                    <div className="flex items-center gap-2">
-                      <span>{formatAmount(payment)}</span>
+                              {isSlow && (
+                                <span
+                                  className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700"
+                                  title={`Confirmed in ${latencyMs}ms`}
+                                  data-testid="payment-latency-flag"
+                                >
+                                  SLOW
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 font-medium">
+                            <div className="flex items-center gap-2">
+                              <span>{formatAmount(payment)}</span>
                               <PaymentAssetBadge
                                 assetCode={payment.assetCode}
                               />
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <span
-                          tabIndex={0}
-                          className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${getStatusBadge(payment.status)}`}
-                          aria-label={`${payment.status}: ${getPaymentStatusTooltip(payment.status)}`}
-                        >
-                          {payment.status}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span
+                                  tabIndex={0}
+                                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${getStatusBadge(payment.status)}`}
+                                  aria-label={`${payment.status}: ${getPaymentStatusTooltip(payment.status)}`}
+                                >
+                                  {payment.status}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent side="top">
+                                {getPaymentStatusTooltip(payment.status)}
+                              </TooltipContent>
+                            </Tooltip>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span
+                              className="font-mono text-xs text-gray-600"
+                              title={payment.toAddress ?? undefined}
+                            >
+                              {truncateAddress(payment.toAddress)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-gray-600">
+                            {payment.type ?? 'N/A'}
+                          </td>
+
+                          <td className="px-4 py-3">
+                            <SafeExplorerLink
+                              type="tx"
+                              value={payment.transactionHash}
+                            />
+                          </td>
+
+                          <td className="px-4 py-3 text-gray-600">
+                            {payment.commissionId
+                              ? `${payment.commissionId.slice(0, 8)}...`
+                              : 'N/A'}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+                {/* #1005: sticky totals for the rows on screen. */}
+                {!isLoading && filteredPayments.length > 0 && (
+                  <tfoot className="sticky bottom-0 z-10 border-t-2 border-gray-200 bg-white text-sm font-semibold text-gray-700">
+                    <tr data-testid="payments-totals-row">
+                      <td className="px-4 py-3">
+                        {totals.count} row{totals.count === 1 ? '' : 's'}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="text-green-700">
+                          +{formatTotal(totals.rewards, totals.assetCode)}
                         </span>
-                      </TooltipTrigger>
-                      <TooltipContent side="top">
-                        {getPaymentStatusTooltip(payment.status)}
-                      </TooltipContent>
-                    </Tooltip>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span
-                      className="font-mono text-xs text-gray-600"
-                      title={payment.toAddress ?? undefined}
-                    >
-                      {truncateAddress(payment.toAddress)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-gray-600">
-                    {payment.type ?? 'N/A'}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <SafeExplorerLink
-                      type="tx"
-                      value={payment.transactionHash}
-                    />
-                  </td>
-
-                  <td className="px-4 py-3 text-gray-600">
-                    {payment.commissionId
-                      ? `${payment.commissionId.slice(0, 8)}...`
-                      : 'N/A'}
-                  </td>
-                </tr>
-                );
-              })
-            )}
-          </tbody>
-          {/* #1005: sticky totals for the rows on screen. */}
-          {!isLoading && filteredPayments.length > 0 && (
-            <tfoot className="sticky bottom-0 z-10 border-t-2 border-gray-200 bg-white text-sm font-semibold text-gray-700">
-              <tr data-testid="payments-totals-row">
-                <td className="px-4 py-3">
-                  {totals.count} row{totals.count === 1 ? '' : 's'}
-                </td>
-                <td className="px-4 py-3">
-                  <span className="text-green-700">
-                    +{formatTotal(totals.rewards, totals.assetCode)}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-gray-500">Total</td>
+                      </td>
+                      <td className="px-4 py-3 text-gray-500">Total</td>
                       <td
                         className="px-4 py-3 text-gray-500"
                         aria-label="Recipient totals not applicable"
                       />
-                <td className="px-4 py-3 text-gray-500">Rewards</td>
-                <td className="px-4 py-3">
-                  <span className="text-red-700">
-                    -{formatTotal(totals.penalties, totals.assetCode)}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    data-testid="payments-net-total"
-                    className={
-                      totals.net >= 0 ? 'text-gray-700' : 'text-red-700'
-                    }
-                  >
-                    Net {formatTotal(totals.net, totals.assetCode)}
-                  </span>
-                </td>
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
-
-      {/* Mobile/Card view for payment transactions (#478) */}
-      <div data-testid="payment-transaction-cards" className="grid gap-3 sm:hidden">
-        {filteredPayments.map((payment) => (
-          <div
-            key={payment.id}
-            data-testid={`payment-card-${payment.id}`}
-            onClick={() => handleRowClick(payment.id)}
-            className="cursor-pointer rounded-lg border bg-white p-4 shadow-sm hover:border-blue-400"
-          >
-            <div className="flex items-center justify-between pb-2">
-              <span className="font-semibold text-gray-900">{formatAmount(payment)}</span>
-              <span
-                data-testid="payment-status-badge"
-                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadge(payment.status)}`}
-              >
-                {payment.status}
-              </span>
+                      <td className="px-4 py-3 text-gray-500">Rewards</td>
+                      <td className="px-4 py-3">
+                        <span className="text-red-700">
+                          -{formatTotal(totals.penalties, totals.assetCode)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          data-testid="payments-net-total"
+                          className={
+                            totals.net >= 0 ? 'text-gray-700' : 'text-red-700'
+                          }
+                        >
+                          Net {formatTotal(totals.net, totals.assetCode)}
+                        </span>
+                      </td>
+                    </tr>
+                  </tfoot>
+                )}
+              </table>
             </div>
-            <div className="space-y-1 text-xs text-gray-600">
-              <p>Type: <span className="font-medium text-gray-800">{payment.type}</span></p>
-              <p>Date: {new Date(payment.createdAt).toLocaleDateString()}</p>
-              {payment.transactionHash && (
-                <div className="pt-2">
-                  <a
-                    href={getStellarExpertTxUrl(payment.transactionHash)}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="View on Stellar Expert"
-                    data-testid="stellar-expert-link"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center gap-1 rounded border border-blue-600 px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50"
-                  >
-                    View on Stellar Expert
-                    <ExternalLink className="h-3 w-3" />
-                  </a>
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
 
-      {totalPages > 1 && (
-        <div className="flex justify-center">
-          <Pagination>
-            <PaginationContent>
-              <PaginationItem>
-                <PaginationPrevious
-                  onClick={() => page > 1 && handlePageChange(page - 1)}
-                  aria-disabled={page <= 1}
-                  className={
-                    page <= 1
-                      ? 'pointer-events-none opacity-50'
-                      : 'cursor-pointer'
-                  }
-                />
-              </PaginationItem>
-              {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                const pageNum = i + 1;
-                return (
-                  <PaginationItem key={pageNum}>
-                    <PaginationLink
-                      onClick={() => handlePageChange(pageNum)}
-                      isActive={page === pageNum}
-                      className="cursor-pointer"
+            {/* Mobile/Card view for payment transactions (#478) */}
+            <div
+              data-testid="payment-transaction-cards"
+              className="grid gap-3 sm:hidden"
+            >
+              {filteredPayments.map((payment) => (
+                <div
+                  key={payment.id}
+                  data-testid={`payment-card-${payment.id}`}
+                  onClick={() => handleRowClick(payment.id)}
+                  className="cursor-pointer rounded-lg border bg-white p-4 shadow-sm hover:border-blue-400"
+                >
+                  <div className="flex items-center justify-between pb-2">
+                    <span className="font-semibold text-gray-900">
+                      {formatAmount(payment)}
+                    </span>
+                    <span
+                      data-testid="payment-status-badge"
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${getStatusBadge(payment.status)}`}
                     >
-                      {pageNum}
-                    </PaginationLink>
-                  </PaginationItem>
-                );
-              })}
-              {totalPages > 5 && (
-                <PaginationItem>
-                  <PaginationEllipsis />
-                </PaginationItem>
-              )}
-              <PaginationItem>
-                <PaginationNext
-                  onClick={() =>
-                    page < totalPages && handlePageChange(page + 1)
-                  }
-                  aria-disabled={page >= totalPages}
-                  className={
-                    page >= totalPages
-                      ? 'pointer-events-none opacity-50'
-                      : 'cursor-pointer'
-                  }
-                />
-              </PaginationItem>
-            </PaginationContent>
-          </Pagination>
-        </div>
-      )}
+                      {payment.status}
+                    </span>
+                  </div>
+                  <div className="space-y-1 text-xs text-gray-600">
+                    <p>
+                      Type:{' '}
+                      <span className="font-medium text-gray-800">
+                        {payment.type}
+                      </span>
+                    </p>
+                    <p>
+                      Date: {new Date(payment.createdAt).toLocaleDateString()}
+                    </p>
+                    {payment.transactionHash && (
+                      <div className="pt-2">
+                        <a
+                          href={getStellarExpertTxUrl(payment.transactionHash)}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label="View on Stellar Expert"
+                          data-testid="stellar-expert-link"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 rounded border border-blue-600 px-2.5 py-1 text-xs font-medium text-blue-600 hover:bg-blue-50"
+                        >
+                          View on Stellar Expert
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex justify-center">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious
+                        onClick={() => page > 1 && handlePageChange(page - 1)}
+                        aria-disabled={page <= 1}
+                        className={
+                          page <= 1
+                            ? 'pointer-events-none opacity-50'
+                            : 'cursor-pointer'
+                        }
+                      />
+                    </PaginationItem>
+                    {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                      const pageNum = i + 1;
+                      return (
+                        <PaginationItem key={pageNum}>
+                          <PaginationLink
+                            onClick={() => handlePageChange(pageNum)}
+                            isActive={page === pageNum}
+                            className="cursor-pointer"
+                          >
+                            {pageNum}
+                          </PaginationLink>
+                        </PaginationItem>
+                      );
+                    })}
+                    {totalPages > 5 && (
+                      <PaginationItem>
+                        <PaginationEllipsis />
+                      </PaginationItem>
+                    )}
+                    <PaginationItem>
+                      <PaginationNext
+                        onClick={() =>
+                          page < totalPages && handlePageChange(page + 1)
+                        }
+                        aria-disabled={page >= totalPages}
+                        className={
+                          page >= totalPages
+                            ? 'pointer-events-none opacity-50'
+                            : 'cursor-pointer'
+                        }
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            )}
           </>
         )}
 
-      {selectedPaymentId && (
-        <PaymentDetailDrawer
-          paymentId={selectedPaymentId}
-          onClose={handleCloseDrawer}
-        />
-      )}
+        {selectedPaymentId && (
+          <PaymentDetailDrawer
+            paymentId={selectedPaymentId}
+            onClose={handleCloseDrawer}
+          />
+        )}
       </div>
     </TooltipProvider>
   );

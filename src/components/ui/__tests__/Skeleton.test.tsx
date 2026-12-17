@@ -70,10 +70,7 @@ describe('SkeletonText', () => {
 
   it('hides the decorative lines from assistive technology', () => {
     const { container } = render(<SkeletonText lines={3} />);
-    expect(container.firstElementChild).toHaveAttribute(
-      'aria-hidden',
-      'true'
-    );
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true');
   });
 });
 
@@ -117,9 +114,7 @@ describe('SkeletonMetricCard', () => {
   });
 
   it('merges a caller className onto the card shell', () => {
-    const { container } = render(
-      <SkeletonMetricCard className="col-span-2" />
-    );
+    const { container } = render(<SkeletonMetricCard className="col-span-2" />);
     expect(container.firstElementChild).toHaveClass('col-span-2');
   });
 });

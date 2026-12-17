@@ -66,9 +66,7 @@ describe('contrastRatio', () => {
 
 describe('meetsContrast', () => {
   it('enforces the supplied minimum', () => {
-    expect(meetsContrast('#475569', '#ffffff', CHART_TEXT_CONTRAST)).toBe(
-      true
-    );
+    expect(meetsContrast('#475569', '#ffffff', CHART_TEXT_CONTRAST)).toBe(true);
     expect(meetsContrast('#cbd5e1', '#ffffff', CHART_TEXT_CONTRAST)).toBe(
       false
     );
@@ -92,12 +90,8 @@ describe('resolveChartThemeName', () => {
   });
 
   it('lets high-contrast win over every other mode', () => {
-    expect(resolveChartThemeName('high-contrast', false)).toBe(
-      'high-contrast'
-    );
-    expect(resolveChartThemeName('high-contrast', true)).toBe(
-      'high-contrast'
-    );
+    expect(resolveChartThemeName('high-contrast', false)).toBe('high-contrast');
+    expect(resolveChartThemeName('high-contrast', true)).toBe('high-contrast');
   });
 });
 
@@ -194,9 +188,7 @@ describe('seriesColor', () => {
 
 describe('deltaColor', () => {
   it('uses the positive token for zero and gains', () => {
-    expect(deltaColor(CHART_THEMES.light, 0)).toBe(
-      CHART_THEMES.light.positive
-    );
+    expect(deltaColor(CHART_THEMES.light, 0)).toBe(CHART_THEMES.light.positive);
     expect(deltaColor(CHART_THEMES.light, 4.2)).toBe(
       CHART_THEMES.light.positive
     );

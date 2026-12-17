@@ -120,7 +120,10 @@ describe('isShortcutsHelpEvent', () => {
 
 describe('isEditableTarget', () => {
   const element = (tag: string, contentEditable = false) =>
-    ({ tagName: tag, isContentEditable: contentEditable }) as unknown as HTMLElement;
+    ({
+      tagName: tag,
+      isContentEditable: contentEditable,
+    }) as unknown as HTMLElement;
 
   it('detects text-entry elements', () => {
     expect(isEditableTarget(element('INPUT'))).toBe(true);

@@ -95,9 +95,7 @@ describe('RouteFocusManager', () => {
 
     // Give the effect a chance to run.
     await waitFor(() => {
-      expect(document.activeElement).not.toBe(
-        document.querySelector('h1')
-      );
+      expect(document.activeElement).not.toBe(document.querySelector('h1'));
     });
   });
 

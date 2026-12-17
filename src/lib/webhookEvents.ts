@@ -126,7 +126,9 @@ export const WEBHOOK_EVENTS: readonly WebhookEventDefinition[] = [
     schema: envelope(
       'sla.breached',
       {
-        outage_id: stringProp('Outage that caused the breach, when attributable'),
+        outage_id: stringProp(
+          'Outage that caused the breach, when attributable'
+        ),
         site_id: stringProp('Site whose SLA was breached'),
         sla_target_percent: {
           type: 'number',
@@ -137,7 +139,9 @@ export const WEBHOOK_EVENTS: readonly WebhookEventDefinition[] = [
           description: 'Availability actually measured for the window',
         },
         penalty_amount: stringProp('Penalty owed, as a decimal string'),
-        penalty_asset: stringProp('Stellar asset code of the penalty, e.g. USDC'),
+        penalty_asset: stringProp(
+          'Stellar asset code of the penalty, e.g. USDC'
+        ),
       },
       ['site_id', 'sla_target_percent', 'measured_percent', 'penalty_amount']
     ),
@@ -183,8 +187,7 @@ export const WEBHOOK_EVENTS: readonly WebhookEventDefinition[] = [
       delivery_id: 'dlv_01H8XQK5B1',
       occurred_at: '2026-01-15T14:02:11.000Z',
       payment_id: 'pay_77310',
-      to_address:
-        'GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBH',
+      to_address: 'GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBH',
       amount: '1450.00',
       asset_code: 'USDC',
       transaction_hash: 'c'.repeat(64),
@@ -260,7 +263,9 @@ export function getEventDefinition(topic: string) {
 }
 
 /** Strips unknown topics, de-duplicates, and returns canonical ordering. */
-export function normalizeTopics(topics: readonly string[] | null | undefined): string[] {
+export function normalizeTopics(
+  topics: readonly string[] | null | undefined
+): string[] {
   if (!topics) return [];
   const requested = new Set(topics);
   return WEBHOOK_TOPICS.filter((topic) => requested.has(topic));

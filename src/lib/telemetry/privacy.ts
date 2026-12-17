@@ -110,14 +110,16 @@ const AUTHORIZATION_PATTERN =
   /\b(authorization\s*[:=]\s*)(?:bearer|basic|token|apikey)?\s*[^\s,;"']+/gi;
 
 /** A `Bearer <token>`, `Basic <token>` or `Token <token>` fragment on its own. */
-const AUTH_SCHEME_PATTERN = /\b(bearer|basic|token)\s+[A-Za-z0-9\-._~+/=]{8,}/gi;
+const AUTH_SCHEME_PATTERN =
+  /\b(bearer|basic|token)\s+[A-Za-z0-9\-._~+/=]{8,}/gi;
 
 /** `token=...`, `access_token=...`, `api_key=...`, `secret=...` in a query string. */
 const KEY_VALUE_SECRET_PATTERN =
   /\b(access_token|refresh_token|api[_-]?key|apikey|client[_-]?secret|token|secret|password)\s*[:=]\s*[^\s,;&"']+/gi;
 
 /** A JWT: three base64url segments separated by dots. */
-const JWT_PATTERN = /\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g;
+const JWT_PATTERN =
+  /\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\b/g;
 
 /** A long bare hex/opaque secret (>= 32 chars) such as a raw API key. */
 const RAW_SECRET_PATTERN = /\b[A-Za-z0-9_-]{32,}\b/g;
@@ -131,12 +133,18 @@ export function redactSensitiveText(text: string): string {
   let result = text;
   // Order matters: strip the labelled forms first so the bare-secret pass below
   // does not leave a dangling "Bearer [REDACTED]"-style fragment.
-  result = result.replace(AUTHORIZATION_PATTERN, (_m, prefix: string) => `${prefix}${REDACTED_TEXT}`);
+  result = result.replace(
+    AUTHORIZATION_PATTERN,
+    (_m, prefix: string) => `${prefix}${REDACTED_TEXT}`
+  );
   result = result.replace(AUTH_SCHEME_PATTERN, (m) => {
     const scheme = m.split(/\s+/)[0];
     return `${scheme} ${REDACTED_TEXT}`;
   });
-  result = result.replace(KEY_VALUE_SECRET_PATTERN, (_m, key: string) => `${key}=${REDACTED_TEXT}`);
+  result = result.replace(
+    KEY_VALUE_SECRET_PATTERN,
+    (_m, key: string) => `${key}=${REDACTED_TEXT}`
+  );
   result = result.replace(JWT_PATTERN, REDACTED_TEXT);
   result = result.replace(RAW_SECRET_PATTERN, REDACTED_TEXT);
   return result;

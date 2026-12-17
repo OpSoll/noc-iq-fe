@@ -118,24 +118,46 @@ vi.mock('@/lib/kpiDefinitions', () => ({
 }));
 
 vi.mock('@/components/dashboard/KPICard', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/OutageAlertBanner', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/PenaltiesRewardsChart', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/SLATrendChart', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/AutoRefreshControl', () => ({ default: () => null }));
+vi.mock('@/components/dashboard/OutageAlertBanner', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/PenaltiesRewardsChart', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/SLATrendChart', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/AutoRefreshControl', () => ({
+  default: () => null,
+}));
 vi.mock('@/components/dashboard/ExportModal', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/FinancialSummaryWidget', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/PenaltyCreditsWidget', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/MTTRHistogramChart', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/MttrMtbfCards', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/SLABreachCountdownCard', () => ({ default: () => null }));
-vi.mock('@/components/dashboard/SystemStatusWidget', () => ({ default: () => null }));
+vi.mock('@/components/dashboard/FinancialSummaryWidget', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/PenaltyCreditsWidget', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/MTTRHistogramChart', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/MttrMtbfCards', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/SLABreachCountdownCard', () => ({
+  default: () => null,
+}));
+vi.mock('@/components/dashboard/SystemStatusWidget', () => ({
+  default: () => null,
+}));
 vi.mock('@/components/dashboard/SiteSelector', () => ({
   default: () => null,
   deriveSiteOptions: () => [],
 }));
 vi.mock('@/components/charts/RiskGauge', () => ({ default: () => null }));
 vi.mock('@/components/charts/SlaTrendChart', () => ({ default: () => null }));
-vi.mock('@/components/notifications/BreachToast', () => ({ BreachToast: () => null }));
+vi.mock('@/components/notifications/BreachToast', () => ({
+  BreachToast: () => null,
+}));
 vi.mock('@/components/ui/route-state', () => ({ RouteErrorState: () => null }));
 vi.mock('@/components/ui/skeleton', () => ({
   Skeleton: () => null,

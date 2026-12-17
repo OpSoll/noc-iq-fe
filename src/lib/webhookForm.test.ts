@@ -15,7 +15,9 @@ import {
   type WebhookFormValues,
 } from '@/lib/webhookForm';
 
-const validValues = (overrides: Partial<WebhookFormValues> = {}): WebhookFormValues => ({
+const validValues = (
+  overrides: Partial<WebhookFormValues> = {}
+): WebhookFormValues => ({
   url: 'https://example.com/hooks/noc',
   description: '',
   secret: '',
@@ -139,7 +141,9 @@ describe('isPrivateHost', () => {
 
 describe('validateWebhookForm secret', () => {
   it('allows a blank secret so one can be generated', () => {
-    expect(validateWebhookForm(validValues({ secret: '' })).secret).toBeUndefined();
+    expect(
+      validateWebhookForm(validValues({ secret: '' })).secret
+    ).toBeUndefined();
   });
 
   it('rejects a short secret', () => {
@@ -150,9 +154,7 @@ describe('validateWebhookForm secret', () => {
 
   it('accepts a sufficiently long URL-safe secret', () => {
     expect(
-      validateWebhookForm(
-        validValues({ secret: 'abcdefghijklmnop' })
-      ).secret
+      validateWebhookForm(validValues({ secret: 'abcdefghijklmnop' })).secret
     ).toBeUndefined();
     expect(
       validateWebhookForm(validValues({ secret: 'a-b_c-1234567890' })).secret

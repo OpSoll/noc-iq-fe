@@ -49,10 +49,13 @@ describe('buildValidationRows', () => {
   });
 
   it('keeps every error reported for one line', () => {
-    const rows = buildValidationRows([['api', '', '2026-01-02']], [
-      { row: 2, field: 'start_time', message: 'Required field is empty' },
-      { row: 2, message: 'Column count mismatch' },
-    ]);
+    const rows = buildValidationRows(
+      [['api', '', '2026-01-02']],
+      [
+        { row: 2, field: 'start_time', message: 'Required field is empty' },
+        { row: 2, message: 'Column count mismatch' },
+      ]
+    );
 
     expect(rows[0].errors).toHaveLength(2);
   });

@@ -39,9 +39,9 @@ export default function ReserveAlertBadge({
   warningThresholdXlm = LOW_BALANCE_WARNING_XLM,
   className,
 }: ReserveAlertBadgeProps) {
-  const totalBalanceXlm = (Number.isFinite(totalBalanceStroops)
-    ? totalBalanceStroops
-    : 0) / STROOPS_PER_XLM;
+  const totalBalanceXlm =
+    (Number.isFinite(totalBalanceStroops) ? totalBalanceStroops : 0) /
+    STROOPS_PER_XLM;
 
   const {
     subentryCount: safeSubentryCount,
@@ -114,8 +114,9 @@ export default function ReserveAlertBadge({
       {isLow && (
         <p data-testid="reserve-warning" className="mt-2 text-xs">
           Available balance is below {warningThresholdXlm} XLM. Transactions
-          will fail with <code className="font-mono">tx_insufficient_balance</code>{' '}
-          until this account is funded or its subentries are removed.
+          will fail with{' '}
+          <code className="font-mono">tx_insufficient_balance</code> until this
+          account is funded or its subentries are removed.
         </p>
       )}
     </div>

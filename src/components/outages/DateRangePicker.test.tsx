@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, parseInputDate, isWithinRange, buildMonthMatrix } from './DateRangePicker';
+import {
+  formatDate,
+  parseInputDate,
+  isWithinRange,
+  buildMonthMatrix,
+} from './DateRangePicker';
 
 describe('DateRangePicker utils', () => {
   describe('formatDate', () => {

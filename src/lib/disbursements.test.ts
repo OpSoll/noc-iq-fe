@@ -160,9 +160,9 @@ describe('filterDisbursements', () => {
   });
 
   it('is case-insensitive', () => {
-    expect(
-      filterDisbursements(rows, 'BBBBBBBB').map((r) => r.id)
-    ).toEqual(['2']);
+    expect(filterDisbursements(rows, 'BBBBBBBB').map((r) => r.id)).toEqual([
+      '2',
+    ]);
   });
 
   it('returns nothing when there is no match', () => {

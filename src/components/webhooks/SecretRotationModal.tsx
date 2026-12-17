@@ -49,9 +49,8 @@ export default function SecretRotationModal({
   isRotating = false,
   className,
 }: SecretRotationModalProps) {
-  const [graceWindow, setGraceWindow] = useState<GraceWindowHours>(
-    DEFAULT_GRACE_WINDOW
-  );
+  const [graceWindow, setGraceWindow] =
+    useState<GraceWindowHours>(DEFAULT_GRACE_WINDOW);
   const [issuedSecret, setIssuedSecret] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 

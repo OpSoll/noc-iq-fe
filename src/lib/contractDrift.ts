@@ -101,7 +101,9 @@ export function buildDriftReport(
     ...warning,
     endpoint,
   }));
-  const critical = warnings.filter((warning) => warning.severity === 'error').length;
+  const critical = warnings.filter(
+    (warning) => warning.severity === 'error'
+  ).length;
   return {
     adminMessage: `Contract drift detected on ${endpoint}: ${warnings.length} field(s) changed`,
     warnings,
