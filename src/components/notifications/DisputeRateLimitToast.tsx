@@ -12,24 +12,25 @@ export const DisputeRateLimitToast: React.FC<DisputeRateLimitToastProps> = ({
   cooldownSecondsRemaining,
   onClose,
 }) => {
-  const [timeLeft, setTimeLeft] = useState(cooldownSecondsRemaining);
+  const [elapsed, setElapsed] = useState(0);
+  const [prevCooldown, setPrevCooldown] = useState(cooldownSecondsRemaining);
+
+  if (cooldownSecondsRemaining !== prevCooldown) {
+    setPrevCooldown(cooldownSecondsRemaining);
+    setElapsed(0);
+  }
 
   useEffect(() => {
-    setTimeLeft(cooldownSecondsRemaining);
     if (cooldownSecondsRemaining <= 0) return;
 
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
+    // Ticks are counted from mount and subtracted from the prop at render
+    // time, so adopting a new cooldown never needs a synchronous
+    // setState inside the effect.
+    const timer = setInterval(() => setElapsed((prev) => prev + 1), 1000);
     return () => clearInterval(timer);
   }, [cooldownSecondsRemaining]);
+
+  const timeLeft = Math.max(0, cooldownSecondsRemaining - elapsed);
 
   if (!isVisible) return null;
 

@@ -106,8 +106,10 @@ describe('SecretRotationModal', () => {
 
   it('displays the new secret with a one-click copy', async () => {
     const user = userEvent.setup();
-    Object.assign(navigator, {
-      clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
     });
     renderModal();
 

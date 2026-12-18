@@ -27,10 +27,10 @@ describe('AdminPage — loading state (#1108)', () => {
 
     render(<AdminPage />);
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Loading admin data…'
-    );
-    expect(screen.getByRole('heading', { level: 1, name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading admin data…');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Admin' })
+    ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalled();
 
     resolveFetch(
@@ -64,9 +64,7 @@ describe('AdminPage — loading state (#1108)', () => {
     );
 
     const { unmount } = render(<AdminPage />);
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Loading admin data…'
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Loading admin data…');
     unmount();
     expect(abortSpy).toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);

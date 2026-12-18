@@ -45,7 +45,10 @@ export default function AdminPage() {
           if (!cancelled) setSummary(data);
         }
       } catch (err) {
-        if (cancelled || (err instanceof DOMException && err.name === 'AbortError')) {
+        if (
+          cancelled ||
+          (err instanceof DOMException && err.name === 'AbortError')
+        ) {
           return;
         }
         if (!cancelled) {

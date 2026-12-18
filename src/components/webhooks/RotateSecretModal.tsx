@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { CopyValueButton } from '@/components/shared/CopyValueButton';
 import type { Webhook } from '@/types/webhook';
 
 interface Props {
@@ -39,9 +40,17 @@ export function RotateSecretModal({
 
       <div className="space-y-1">
         <p className="text-xs font-medium text-gray-600">Active secret</p>
-        <code className="block rounded border bg-white px-2 py-1 text-xs text-gray-700">
-          {webhook.secret_preview ?? 'whsec_••••••••'}
-        </code>
+        <div className="flex items-center gap-2">
+          <code className="block rounded border bg-white px-2 py-1 text-xs text-gray-700">
+            {webhook.secret_preview ?? 'whsec_••••••••'}
+          </code>
+          <CopyValueButton
+            value={webhook.secret_preview ?? ''}
+            label="Copy token"
+            ariaLabel="Copy the active signing secret preview"
+            testId="rotate-secret-copy-active"
+          />
+        </div>
       </div>
 
       {webhook.secondary_secret_preview && (
@@ -56,9 +65,17 @@ export function RotateSecretModal({
               </span>
             )}
           </p>
-          <code className="block rounded border bg-white px-2 py-1 text-xs text-gray-700">
-            {webhook.secondary_secret_preview}
-          </code>
+          <div className="flex items-center gap-2">
+            <code className="block rounded border bg-white px-2 py-1 text-xs text-gray-700">
+              {webhook.secondary_secret_preview}
+            </code>
+            <CopyValueButton
+              value={webhook.secondary_secret_preview ?? ''}
+              label="Copy token"
+              ariaLabel="Copy the secondary signing secret preview"
+              testId="rotate-secret-copy-secondary"
+            />
+          </div>
         </div>
       )}
 

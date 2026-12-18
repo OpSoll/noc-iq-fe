@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -43,29 +43,37 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** Reads persisted post-mortem attachments for an outage, if any. */
+function readStoredAttachments(storageKey: string): PostMortemDocument[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = window.localStorage.getItem(storageKey);
+    return stored ? (JSON.parse(stored) as PostMortemDocument[]) : [];
+  } catch {
+    // Treat restricted or corrupt storage as "no attachments yet".
+    return [];
+  }
+}
+
 export function PostMortemUploader({
   outageId,
   isResolved,
 }: PostMortemUploaderProps) {
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [attachments, setAttachments] = useState<PostMortemDocument[]>([]);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-
   const storageKey = `outage_post_mortems_${outageId}`;
 
-  // Load persisted attachments
-  useEffect(() => {
-    if (!outageId) return;
-    try {
-      const stored = localStorage.getItem(storageKey);
-      if (stored) {
-        setAttachments(JSON.parse(stored));
-      }
-    } catch {
-      // Fallback silently if localStorage is restricted
-    }
-  }, [outageId, storageKey]);
+  // Persisted attachments are read lazily and re-read when the outage changes,
+  // so no synchronous setState runs inside an effect.
+  const [attachments, setAttachments] = useState<PostMortemDocument[]>(() =>
+    readStoredAttachments(storageKey)
+  );
+  const [adoptedOutageId, setAdoptedOutageId] = useState(outageId);
+  if (outageId !== adoptedOutageId) {
+    setAdoptedOutageId(outageId);
+    setAttachments(readStoredAttachments(storageKey));
+  }
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Save attachments on change
   const saveAttachments = (updated: PostMortemDocument[]) => {

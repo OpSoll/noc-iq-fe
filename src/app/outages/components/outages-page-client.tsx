@@ -53,6 +53,24 @@ const STATUS_STYLE: Record<OutageStatus, string> = {
   resolved: 'bg-emerald-100 text-emerald-800',
 };
 
+/** API row shape before it is normalized into the page's summary rows. */
+type RawOutageRow = Partial<OutageRecord> & {
+  title?: string;
+  site_name?: string;
+  detected_at?: string;
+  createdAt?: string;
+  resolved_at?: string;
+  description?: string;
+};
+
+/** Summary row the tables and action menus operate on. */
+type OutageRow = Outage & {
+  site_name?: string;
+  detected_at?: string;
+  resolved_at?: string;
+  description?: string;
+};
+
 /**
  * The rows the page owns are a summary shape; the row action menu operates on
  * the full API record, so the local fields are mapped onto it (description and
@@ -126,38 +144,22 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
     queryFn: fetchOutageQueue,
     enabled: data === undefined,
   });
-  const rawRows = (data ?? outageResponse ?? []) as unknown as Array<{
-    id?: unknown;
-    title?: unknown;
-    site_name?: unknown;
-    severity?: unknown;
-    status?: unknown;
-    createdAt?: unknown;
-    detected_at?: unknown;
-    assigned_to?: unknown;
-    sla_status?: unknown;
-  }>;
-  const outageRows: (Outage & {
-    site_name?: string;
-    detected_at?: string;
-    resolved_at?: string;
-    description?: string;
-  })[] = useMemo(() => {
-    return rawRows.map((outage) => ({
+  const rawRows = (data ?? outageResponse ?? []) as RawOutageRow[];
+  const outageRows: OutageRow[] = useMemo(() => {
+    const rows = rawRows.map((outage) => ({
       ...outage,
-      id: String(outage.id),
-      title: (outage.title || outage.site_name || '') as string,
-      severity: (outage.severity || 'low') as Severity,
-      status: (outage.status || 'open') as OutageStatus,
-      createdAt: (outage.createdAt ||
-        outage.detected_at ||
-        new Date().toISOString()) as string,
-      detected_at: (outage.detected_at || outage.createdAt) as
-        string | undefined,
-      site_name: (outage.site_name || outage.title) as string | undefined,
-      assigned_to: outage.assigned_to as string | undefined,
-      sla_status: outage.sla_status as SLAResult | undefined,
+      id: String(outage.id ?? ''),
+      title: outage.title || outage.site_name || '',
+      severity: outage.severity || 'low',
+      status: outage.status || 'open',
+      createdAt:
+        outage.createdAt || outage.detected_at || new Date().toISOString(),
+      detected_at: outage.detected_at || outage.createdAt,
+      site_name: outage.site_name || outage.title,
+      assigned_to: outage.assigned_to,
+      sla_status: outage.sla_status,
     }));
+    return rows as OutageRow[];
   }, [data, outageResponse]);
 
   // -----------------------------

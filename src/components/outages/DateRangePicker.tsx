@@ -10,7 +10,7 @@
  * Closes #614 – Outage Table: Add date range calendar filter picker
  */
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 type PresetName = 'today' | '7d' | 'this-month' | 'custom';
 type PresetLabel = 'Today' | 'Past 7 Days' | 'This Month' | 'Custom';
@@ -95,10 +95,10 @@ function todayRange(): { from: string; to: string } {
 
 function sevenDRange(): { from: string; to: string } {
   const now = new Date();
-  const from = formatDate(now);
-  const to = formatDate(
+  const from = formatDate(
     new Date(now.getTime() - 7 * 86400000) // 7 days ago
   );
+  const to = formatDate(now);
   return { from, to };
 }
 
@@ -136,6 +136,14 @@ export function DateRangePicker({
   const [internalValue, setInternalValue] = useState(value);
   const [focused, setFocused] = useState<'from' | 'to' | null>(null);
 
+  // Adopt externally driven range changes during render (guarded by the last
+  // adopted value) instead of syncing them through an effect.
+  const [adoptedValue, setAdoptedValue] = useState(value);
+  if (adoptedValue !== value) {
+    setAdoptedValue(value);
+    setInternalValue(value);
+  }
+
   // Default presets if none provided
   const presets = propsPresets ?? [
     {
@@ -159,11 +167,6 @@ export function DateRangePicker({
       callback: () => setFocused('from'), // open custom inputs
     },
   ];
-
-  // Sync internal value with prop changes
-  useEffect(() => {
-    setInternalValue(value);
-  }, [value]);
 
   // Apply a preset selection
   const applyPreset = (p: (typeof presets)[number]) => {

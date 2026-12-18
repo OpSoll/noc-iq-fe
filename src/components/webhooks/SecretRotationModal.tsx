@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import Modal from '@/components/ui/modal';
+import { CopyValueButton } from '@/components/shared/CopyValueButton';
 import {
   DEFAULT_GRACE_WINDOW,
   describeGraceWindowRemaining,
@@ -52,7 +53,6 @@ export default function SecretRotationModal({
   const [graceWindow, setGraceWindow] =
     useState<GraceWindowHours>(DEFAULT_GRACE_WINDOW);
   const [issuedSecret, setIssuedSecret] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const inGraceWindow = Boolean(
     webhook.secondary_secret_preview && webhook.secondary_secret_expires_at
@@ -68,16 +68,6 @@ export default function SecretRotationModal({
     // copy, then it is never retrievable again.
     if (typeof result === 'string') {
       setIssuedSecret(result);
-    }
-  };
-
-  const handleCopy = async () => {
-    if (!issuedSecret) return;
-    try {
-      await navigator.clipboard.writeText(issuedSecret);
-      setCopied(true);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -100,10 +90,16 @@ export default function SecretRotationModal({
           <p className="text-xs font-medium text-slate-600">Current secret</p>
           <code
             data-testid="secret-rotation-current"
-            className="block rounded border bg-slate-50 px-2 py-1 font-mono text-xs text-slate-700"
+            className="block rounded border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-xs text-slate-700"
           >
             {webhook.secret_preview ?? 'whsec_••••••••'}
           </code>
+          <CopyValueButton
+            value={webhook.secret_preview ?? ''}
+            label="Copy token"
+            ariaLabel="Copy the current signing secret preview"
+            testId="secret-rotation-copy-current"
+          />
         </div>
 
         {inGraceWindow && (
@@ -166,14 +162,13 @@ export default function SecretRotationModal({
             >
               {issuedSecret}
             </code>
-            <button
-              type="button"
-              onClick={handleCopy}
-              data-testid="secret-rotation-copy"
-              className="rounded-md border border-emerald-300 px-2 py-1 text-xs font-medium text-emerald-800 hover:bg-white"
-            >
-              {copied ? 'Copied' : 'Copy new secret'}
-            </button>
+            <CopyValueButton
+              value={issuedSecret}
+              label="Copy new secret"
+              copiedLabel="Copied"
+              testId="secret-rotation-copy"
+              className="border-emerald-300 bg-white text-emerald-800 hover:bg-emerald-50"
+            />
           </div>
         )}
 

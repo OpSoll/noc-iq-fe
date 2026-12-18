@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 
 import Modal from '@/components/ui/modal';
 import { useToast } from '@/components/ui/toast';
@@ -43,13 +43,17 @@ export default function DeleteWebhookModal({
   const label = getEndpointLabel(webhook.url);
   const state = getDeleteConfirmState(typed, label);
 
-  // Never carry a previous confirmation into a reopened modal.
-  useEffect(() => {
+  // Never carry a previous confirmation into a reopened modal; reset during
+  // render, guarded by the last seen open/id pair.
+  const [resetKey, setResetKey] = useState('');
+  const nextResetKey = `${isOpen}:${webhook.id}`;
+  if (nextResetKey !== resetKey) {
+    setResetKey(nextResetKey);
     if (isOpen) {
       setTyped('');
       setError(null);
     }
-  }, [isOpen, webhook.id]);
+  }
 
   const handleDelete = async () => {
     if (!state.canDelete) {

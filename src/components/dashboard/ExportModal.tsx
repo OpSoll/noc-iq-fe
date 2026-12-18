@@ -320,15 +320,20 @@ export default function ExportModal({
   const [error, setError] = useState<string | null>(null);
 
   // Reset to the defaults each time the dialog is opened so a cancelled
-  // export does not leak its selection into the next one.
-  useEffect(() => {
-    if (!isOpen) return;
-    setSelected(new Set(ALL_EXPORT_SECTIONS));
-    setFormat('csv');
-    setStatus(null);
-    setError(null);
-    setIsExporting(false);
-  }, [isOpen]);
+  // export does not leak its selection into the next one. Adjusting state
+  // during render (guarded by the previous open flag) keeps this off the
+  // effect path, so no cascading render is scheduled.
+  const [wasOpen, setWasOpen] = useState(false);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) {
+      setSelected(new Set(ALL_EXPORT_SECTIONS));
+      setFormat('csv');
+      setStatus(null);
+      setError(null);
+      setIsExporting(false);
+    }
+  }
 
   const orderedSelection = useMemo(
     () => ALL_EXPORT_SECTIONS.filter((id) => selected.has(id)),

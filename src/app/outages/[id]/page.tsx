@@ -119,8 +119,16 @@ export default function OutageDetailsPage() {
   const { user } = useSession();
   const id = params?.id;
 
-  const [outage, setOutage] = useState<Outage | null>(null);
-  const [loading, setLoading] = useState(true);
+  // The loaded outage is keyed by the route id it belongs to, so navigating
+  // between detail pages derives a fresh loading state instead of flashing
+  // the previous outage's data.
+  const [loaded, setLoaded] = useState<{ id: string; outage: Outage } | null>(
+    null
+  );
+  const [loadFailure, setLoadFailure] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resolving, setResolving] = useState(false);
   const [isResolveModalOpen, setIsResolveModalOpen] = useState(false);
@@ -143,28 +151,38 @@ export default function OutageDetailsPage() {
 
   const abortRef = useRef<AbortController | null>(null);
 
+  const outage = loaded?.id === id ? loaded.outage : null;
+  const loadError = loadFailure?.id === id ? loadFailure.message : null;
+  const loading = Boolean(id) && outage === null && loadError === null;
+
+  function applyOutage(next: Outage) {
+    if (!id) return;
+    setLoaded({ id, outage: next });
+    setLoadFailure(null);
+  }
+
   useEffect(() => {
     if (!id) return;
 
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-
-    setLoading(true);
-    setError(null);
+    let active = true;
 
     getOutage(id, { signal: controller.signal })
       .then((data) => {
-        setOutage(data);
-        setLoading(false);
+        if (!active) return;
+        setLoaded({ id, outage: data });
+        setLoadFailure(null);
       })
       .catch((err: unknown) => {
+        if (!active) return;
         if ((err as { name?: string }).name === 'CanceledError') return;
-        setError(getErrorMessage(err));
-        setLoading(false);
+        setLoadFailure({ id, message: getErrorMessage(err) });
       });
 
     return () => {
+      active = false;
       controller.abort();
     };
   }, [id]);
@@ -176,7 +194,9 @@ export default function OutageDetailsPage() {
     const controller = new AbortController();
     const intervalId = setInterval(() => {
       getOutage(id, { signal: controller.signal })
-        .then((data) => setOutage(data))
+        .then((data) => {
+          setLoaded((prev) => (prev?.id === id ? { id, outage: data } : prev));
+        })
         .catch((err: unknown) => {
           if ((err as { name?: string }).name !== 'CanceledError') {
             console.error('Poll error:', err);
@@ -212,7 +232,7 @@ export default function OutageDetailsPage() {
       const statusChanged =
         editForm.status !== undefined && editForm.status !== outage.status;
       const updated = await updateOutage(id, editForm);
-      setOutage({ ...outage, ...updated });
+      applyOutage({ ...outage, ...updated });
       setEditing(false);
       toast('Outage updated.', 'success');
       if (statusChanged) {
@@ -231,7 +251,7 @@ export default function OutageDetailsPage() {
     setError(null);
     try {
       const updated = await resolveOutage(id, { mttr_minutes: mttrMinutes });
-      setOutage({ ...updated.outage, sla_status: updated.sla });
+      applyOutage({ ...updated.outage, sla_status: updated.sla });
       setResolutionPayment(updated.payment);
       setIsResolveModalOpen(false);
       toast('Outage resolved successfully.', 'success');
@@ -268,7 +288,7 @@ export default function OutageDetailsPage() {
         timestamp: new Date().toISOString(),
         actor: user?.full_name ?? user?.email ?? user?.id ?? null,
       };
-      setOutage({
+      applyOutage({
         ...response.outage,
         severity: escalationSeverity,
         severity_escalations: response.outage.severity_escalations ?? [
@@ -297,7 +317,7 @@ export default function OutageDetailsPage() {
     setTimelineError(null);
     try {
       const data = await getOutage(id);
-      setOutage(data);
+      applyOutage(data);
     } catch (err) {
       setTimelineError(getErrorMessage(err));
     }
@@ -331,11 +351,13 @@ export default function OutageDetailsPage() {
     );
   }
 
-  if (error && !outage) {
+  if (loadError) {
     return (
       <RouteErrorState
         title="Error loading outage"
-        description={error}
+        description={
+          error ?? 'The outage details could not be loaded. Try again.'
+        }
         primaryAction={{
           label: 'Reload page',
           onClick: () => window.location.reload(),
