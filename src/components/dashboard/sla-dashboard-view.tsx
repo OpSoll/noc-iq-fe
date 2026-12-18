@@ -85,6 +85,13 @@ const DASHBOARD_DEFAULTS = {
   preset: '',
 };
 
+/**
+ * SLA analytics dashboard view (rendered at `/`).
+ *
+ * This component takes no props; filters (date range, severity, site, compare)
+ * are synced to the URL via `useUrlSync`, so the current view is linkable.
+ * Compose it as the page content: `<SLADashboardView />`.
+ */
 export default function SLADashboardView() {
   const router = useRouter();
   const toast = useToast();
