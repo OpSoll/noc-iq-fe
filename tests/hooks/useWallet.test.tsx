@@ -126,6 +126,14 @@ describe('useWallet hooks', () => {
   });
 
   describe('useWalletBalance', () => {
+    it('does not auto-fetch when address is undefined (edge/reset case)', () => {
+      const client = createQueryClient();
+      renderHook(() => useWalletBalance(undefined), {
+        wrapper: makeWrapper(client),
+      });
+      expect(mockGetWalletBalance).not.toHaveBeenCalled();
+    });
+
     it('fetches wallet balance when address is provided', async () => {
       const client = createQueryClient();
       mockGetWalletBalance.mockResolvedValueOnce({
