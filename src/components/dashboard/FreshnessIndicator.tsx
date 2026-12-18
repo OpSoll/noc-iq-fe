@@ -2,7 +2,16 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 
+/**
+ * Props for {@link FreshnessIndicator}.
+ *
+ * @example
+ * ```tsx
+ * <FreshnessIndicator lastUpdated={new Date().toISOString()} />
+ * ```
+ */
 interface FreshnessIndicatorProps {
+  /** Timestamp of the most recent successful data refresh (ISO string or Date). */
   lastUpdated: string | Date;
 }
 
@@ -41,6 +50,13 @@ function formatAge(ageMs: number): string {
   return `${hours}h ago`;
 }
 
+/**
+ * Displays a compact freshness badge for dashboard data.
+ *
+ * The badge classifies the age of `lastUpdated` as Fresh (<5m), Stale (5-30m),
+ * or Expired (>=30m) and shows a human-readable relative age. It refreshes the
+ * displayed age every minute while mounted.
+ */
 export default function FreshnessIndicator({
   lastUpdated,
 }: FreshnessIndicatorProps) {

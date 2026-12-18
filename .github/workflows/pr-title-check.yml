@@ -29,7 +29,8 @@ jobs:
           TYPES="feat|fix|chore|docs|refactor|perf|ci|test|build|style|revert"
 
           # Type + optional scope, followed by a colon and a description.
-          PATTERN="^(${TYPES})(\\([a-z0-9-]+\\))?!?: .+"
+          # Scopes may be a comma-separated list (e.g. feat(nav,payments)).
+          PATTERN="^(${TYPES})(\\([a-z0-9-]+(,[a-z0-9-]+)*\\))?!?: .+"
 
           if [[ "$PR_TITLE" =~ $PATTERN ]]; then
             echo "✅ PR title \"$PR_TITLE\" is valid."

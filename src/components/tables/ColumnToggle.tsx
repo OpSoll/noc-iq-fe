@@ -156,8 +156,8 @@ export function ColumnToggle({
   const known = columns.map((column) => column.id);
 
   // Latest props, so the one-shot hydration effect below can read them without
-  // re-running on every render. The ref itself is only mutated inside an
-  // effect, never during render.
+  // re-running on every render. Kept in sync from an effect, not during render,
+  // so React 19 compiler rules around refs hold.
   const latest = useRef({ visible, onChange, storageKey, known });
   useEffect(() => {
     latest.current = { visible, onChange, storageKey, known };
