@@ -27,6 +27,7 @@ import { explorerLink, STELLAR_NETWORK_LABEL } from '@/lib/explorer';
 import { getStellarExpertTxUrl } from '@/lib/stellar';
 import { getSafeExternalUrl } from '@/lib/destinationSafety';
 import { queryKeys } from '@/lib/queryKeys';
+import { formatTimestamp } from '@/lib/time';
 import {
   Tooltip,
   TooltipContent,
@@ -375,9 +376,7 @@ export function PaymentDetailDrawer({
               <div>
                 <p className="text-sm text-gray-500">Created</p>
                 <p className="font-medium">
-                  {payment.createdAt
-                    ? new Date(payment.createdAt).toLocaleString()
-                    : 'Unknown'}
+                  {formatTimestamp(payment.createdAt, { fallback: 'Unknown' })}
                 </p>
               </div>
               <div>
@@ -857,9 +856,9 @@ export function PaymentDetailDrawer({
                           </p>
                         </div>
                         <p className="text-xs text-slate-500">
-                          {entry.timestamp
-                            ? new Date(entry.timestamp).toLocaleString()
-                            : 'Unknown time'}
+                          {formatTimestamp(entry.timestamp, {
+                            fallback: 'Unknown time',
+                          })}
                         </p>
                       </div>
                       {entry.actor ? (

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -176,5 +176,75 @@ describe('SettingsPage', () => {
     expect(
       await screen.findByText('Wallet Not Ready — Next Steps')
     ).toBeInTheDocument();
+  });
+
+  it('shows wallet status loading and error states with retry', async () => {
+    renderWithProviders(<SettingsPage />);
+    fireEvent.change(screen.getByPlaceholderText('User ID'), {
+      target: { value: 'u1' },
+    });
+
+    let rejectWallet!: (err: Error) => void;
+    let rejectStatus!: (err: Error) => void;
+    mockGet
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, rej) => {
+            rejectWallet = rej;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, rej) => {
+            rejectStatus = rej;
+          })
+      );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /load wallet details/i })
+    );
+    expect(
+      screen.getAllByText('Loading wallet details…').length
+    ).toBeGreaterThan(0);
+    expect(screen.getByText('Checking wallet readiness…')).toBeInTheDocument();
+
+    await act(async () => {
+      rejectWallet(new Error('Wallet fetch failed'));
+      rejectStatus(new Error('Status fetch failed'));
+    });
+
+    expect(
+      await screen.findByText('Unable to load wallet details.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('Wallet status is unavailable.')
+    ).toBeInTheDocument();
+    const retryButtons = screen.getAllByRole('button', { name: 'Retry' });
+    expect(retryButtons.length).toBeGreaterThan(0);
+  });
+
+  it('refresh action triggers wallet status refresh', async () => {
+    mockGet.mockResolvedValue({
+      data: {
+        user_id: 'u1',
+        public_key: 'GABC',
+        funded: true,
+        trustline_ready: true,
+        usable: true,
+        active: true,
+        last_updated: '2026-01-01T00:00:00Z',
+      },
+    });
+    renderWithProviders(<SettingsPage />);
+    fireEvent.change(screen.getByPlaceholderText('User ID'), {
+      target: { value: 'u1' },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: /refresh wallet status/i })
+    );
+    expect(mockToast).toHaveBeenCalledWith(
+      'Wallet status refreshed.',
+      'success'
+    );
   });
 });

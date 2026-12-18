@@ -349,6 +349,10 @@ export default function OutageDetailsPage() {
       <RouteEmptyState
         title="Outage not found"
         description="The outage may have been removed or the link may be outdated."
+        action={{
+          label: 'Back to list',
+          onClick: () => router.push('/outages'),
+        }}
       />
     );
   }

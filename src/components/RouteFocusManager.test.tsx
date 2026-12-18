@@ -195,7 +195,7 @@ describe('RouteFocusManager', () => {
       </div>
     );
 
-    pathnameRef.current = '/outages';
+    pathnameRef.current = '/payments';
     expect(() =>
       rerender(
         <div>
@@ -210,7 +210,7 @@ describe('RouteFocusManager', () => {
 
     await waitFor(() => {
       expect(document.getElementById('route-announcer')).toHaveTextContent(
-        'Home, Outages'
+        'Home, Payments'
       );
     });
   });

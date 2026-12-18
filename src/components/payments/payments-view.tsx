@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { getPaymentStatusTooltip } from '@/lib/paymentStatusTooltip';
+import { formatTimestamp } from '@/lib/time';
 import { useQuery } from '@tanstack/react-query';
 import { PaymentDetailDrawer } from './payment-detail-drawer';
 
@@ -33,6 +34,7 @@ import {
   PaginationEllipsis,
 } from '@/components/ui/pagination';
 import { queryKeys } from '@/lib/queryKeys';
+import { formatAbsoluteDate } from '@/lib/time';
 import { formatTotal, summarizePayments } from '@/lib/paymentTotals';
 import PaymentAssetBadge from '@/components/payments/PaymentAssetBadge';
 import { useWalletStore } from '@/store/walletStore';
@@ -152,6 +154,12 @@ function SafeExplorerLink({
   );
 }
 
+/**
+ * Renders the payments workspace with URL-synced filters and payment details.
+ *
+ * Takes no props. Render it within the app's React Query provider as
+ * `<PaymentsView />`.
+ */
 export function PaymentsView() {
   const [urlState, setUrlState] = useUrlSync(URL_DEFAULTS);
 
@@ -623,11 +631,7 @@ export function PaymentsView() {
                         >
                           <td className="px-4 py-3">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span>
-                                {new Date(
-                                  payment.createdAt
-                                ).toLocaleDateString()}
-                              </span>
+                              <span>{formatTimestamp(payment.createdAt)}</span>
                               {isSlow && (
                                 <span
                                   className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700"
@@ -761,9 +765,7 @@ export function PaymentsView() {
                         {payment.type}
                       </span>
                     </p>
-                    <p>
-                      Date: {new Date(payment.createdAt).toLocaleDateString()}
-                    </p>
+                    <p>Date: {formatTimestamp(payment.createdAt)}</p>
                     {payment.transactionHash && (
                       <div className="pt-2">
                         <a

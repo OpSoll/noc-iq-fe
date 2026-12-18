@@ -1,5 +1,7 @@
-const DEFAULT_API_BASE = 'http://localhost:8000/api/v1';
+import { resolveApiBaseUrl } from './apiBase';
 
 export const env = {
-  API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL || DEFAULT_API_BASE,
+  API_BASE_URL: resolveApiBaseUrl(),
 };
+
+export { DEFAULT_API_BASE_URL, resolveApiBaseUrl } from './apiBase';

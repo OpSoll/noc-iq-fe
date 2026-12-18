@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { NotificationBell } from '@/components/notifications/NotificationBell';
@@ -41,6 +41,11 @@ const ADMIN_LINKS = [
   { href: '/webhooks', label: 'Webhooks' },
 ];
 
+/**
+ * Renders the app's primary navigation and session controls.
+ * This component accepts no props; render it in the app shell as
+ * `<Navigation />`.
+ */
 const Navigation = () => {
   const { state, user, logout } = useSession();
   const { mode, setMode } = useAccessibility();
@@ -50,6 +55,7 @@ const Navigation = () => {
   // A stored preference wins; the viewport only decides on a first visit.
   // (closes #676)
   const [collapsed, setCollapsed] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setCollapsed(
@@ -67,11 +73,27 @@ const Navigation = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCollapsed(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
   const toggleCollapsed = useCallback(() => {
     setCollapsed((prev) => {
       writeCollapsedPreference(!prev);
       return !prev;
     });
+  }, []);
+
+  // Follow the link normally, then collapse the nav again (mobile keyboard
+  // users otherwise lose the page content behind the expanded header).
+  const handleNavLinkClick = useCallback(() => {
+    setCollapsed(true);
   }, []);
 
   const getLinkClass = (path: string) => {
@@ -93,6 +115,7 @@ const Navigation = () => {
     >
       <div className="flex items-center gap-2">
         <button
+          ref={toggleRef}
           type="button"
           onClick={toggleCollapsed}
           aria-expanded={!collapsed}
@@ -134,6 +157,7 @@ const Navigation = () => {
             <Link
               key={link.href}
               href={link.href}
+              onClick={handleNavLinkClick}
               className={getLinkClass(link.href)}
               aria-current={pathname === link.href ? 'page' : undefined}
             >
@@ -145,6 +169,7 @@ const Navigation = () => {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={handleNavLinkClick}
                 className={getLinkClass(link.href)}
                 aria-current={pathname === link.href ? 'page' : undefined}
               >

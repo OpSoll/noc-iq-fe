@@ -13,6 +13,14 @@ interface EmptyStateProps {
   className?: string;
 }
 
+/**
+ * Displays a centered message for an empty collection or result set.
+ *
+ * `title` is required. Optional props are a decorative icon component,
+ * `description`, `className`, and an `action` with a button `label` and
+ * `onClick` handler. For example:
+ * `<EmptyState title="No results" description="Try changing your filters." />`
+ */
 export function EmptyState({
   icon: Icon,
   title,

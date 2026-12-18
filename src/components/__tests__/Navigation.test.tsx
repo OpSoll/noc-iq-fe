@@ -42,6 +42,40 @@ it('should apply aria-current to the active link', () => {
   expect(dashboardLink).toHaveAttribute('aria-current', 'page');
 });
 
+it('renders the default navigation links and sign-in action for unauthenticated users', async () => {
+  render(
+    <AccessibilityProvider>
+      <SessionProvider>
+        <ToastProvider>
+          <Navigation />
+        </ToastProvider>
+      </SessionProvider>
+    </AccessibilityProvider>
+  );
+
+  expect(screen.getByRole('navigation')).toBeInTheDocument();
+  for (const label of [
+    'Dashboard',
+    'Outages',
+    'Bulk Import',
+    'Payments',
+    'Settings',
+  ]) {
+    expect(screen.getByRole('link', { name: label })).toBeInTheDocument();
+  }
+
+  expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute(
+    'href',
+    '/login'
+  );
+  expect(
+    screen.queryByRole('link', { name: 'SLA Config' })
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Webhooks' })
+  ).not.toBeInTheDocument();
+});
+
 function AlertSource() {
   const toast = useToast();
   return (

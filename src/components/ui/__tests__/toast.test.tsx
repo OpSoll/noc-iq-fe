@@ -7,6 +7,7 @@ function Probe() {
   const toast = useToast();
   return (
     <div>
+      <button onClick={() => toast('Draft saved')}>default</button>
       <button onClick={() => toast('Saved successfully', 'success')}>
         success
       </button>
@@ -21,6 +22,44 @@ function Probe() {
 describe('toast live region announcements (#937)', () => {
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('renders no toast by default and shows the default info variant', () => {
+    render(
+      <ToastProvider>
+        <Probe />
+      </ToastProvider>
+    );
+
+    expect(
+      screen.getByRole('region', { name: 'Notifications' })
+    ).toBeEmptyDOMElement();
+    expect(screen.getByTestId('toast-announcer')).toBeEmptyDOMElement();
+
+    fireEvent.click(screen.getByRole('button', { name: 'default' }));
+
+    expect(screen.getByText('Draft saved').parentElement).toHaveClass(
+      'border-slate-200',
+      'bg-white'
+    );
+    expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
+  });
+
+  it('renders and dismisses an error toast', () => {
+    render(
+      <ToastProvider>
+        <Probe />
+      </ToastProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'error' }));
+
+    expect(screen.getByText('Save failed').parentElement).toHaveClass(
+      'border-red-200',
+      'bg-red-50'
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByText('Save failed')).not.toBeInTheDocument();
   });
 
   it('announces success and error toasts politely', async () => {

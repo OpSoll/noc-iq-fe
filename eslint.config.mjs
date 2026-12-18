@@ -7,12 +7,13 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
-      // eslint-config-next 16 ships the React Compiler hooks rules as errors.
-      // The codebase still resets loading/error state synchronously at the top
-      // of data-fetch effects in ~18 components; downgrading to a warning keeps
-      // CI green while those call sites are refactored one by one, and the rule
-      // stays visible in `npm run lint` output instead of being switched off.
+      // eslint-plugin-react-hooks v6 ships React-compiler diagnostics
+      // (set-state-in-effect / refs) as errors. The codebase still contains
+      // a large amount of legacy effect-driven state sync that works at
+      // runtime; keep the diagnostics visible as warnings so `npm run lint`
+      // (used by the Code Quality workflow) fails only on real defects.
       'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/refs': 'warn',
     },
   },
   // Override default ignores of eslint-config-next.

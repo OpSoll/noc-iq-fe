@@ -164,6 +164,12 @@ export default function SettingsPage() {
     : null;
   const isWalletRefreshing =
     walletStatusQuery.isFetching || walletQuery.isFetching;
+  const walletStatusError =
+    (walletStatusQuery.error as Error | null) ??
+    (walletQuery.error as Error | null);
+  const isWalletStatusLoading =
+    (walletStatusQuery.isLoading && !walletStatus) ||
+    (walletQuery.isLoading && !wallet);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
@@ -390,7 +396,27 @@ export default function SettingsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
               <h3 className="font-medium text-slate-900">Wallet details</h3>
-              {wallet ? (
+              {isWalletStatusLoading ? (
+                <div className="mt-3 space-y-2" aria-live="polite">
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
+                  <div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" />
+                  <p className="pt-1 text-slate-500">Loading wallet details…</p>
+                </div>
+              ) : walletStatusError ? (
+                <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">
+                  <p className="font-medium">Unable to load wallet details.</p>
+                  <p className="mt-1 text-xs text-red-600">
+                    {walletStatusError.message}
+                  </p>
+                  <button
+                    onClick={handleRefreshWalletStatus}
+                    className="mt-3 rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : wallet ? (
                 <dl className="mt-3 grid gap-2 text-slate-600">
                   <div className="flex justify-between gap-4">
                     <dt>Address</dt>
@@ -422,7 +448,29 @@ export default function SettingsPage() {
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
               <h3 className="font-medium text-slate-900">Wallet readiness</h3>
-              {walletStatus ? (
+              {isWalletStatusLoading ? (
+                <div className="mt-3 space-y-2" aria-live="polite">
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
+                  <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+                  <div className="h-4 w-1/3 animate-pulse rounded bg-slate-200" />
+                  <p className="pt-1 text-slate-500">
+                    Checking wallet readiness…
+                  </p>
+                </div>
+              ) : walletStatusError ? (
+                <div className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">
+                  <p className="font-medium">Wallet status is unavailable.</p>
+                  <p className="mt-1 text-xs text-red-600">
+                    {walletStatusError.message}
+                  </p>
+                  <button
+                    onClick={handleRefreshWalletStatus}
+                    className="mt-3 rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                  >
+                    Retry
+                  </button>
+                </div>
+              ) : walletStatus ? (
                 <dl className="mt-3 grid gap-2 text-slate-600">
                   <div className="flex justify-between gap-4">
                     <dt>Active</dt>

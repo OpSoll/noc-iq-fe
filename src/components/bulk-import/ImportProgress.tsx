@@ -93,7 +93,12 @@ export function ImportProgress({
                 }}
               />
             </div>
-            <div className="flex items-center justify-between text-sm text-gray-600">
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="flex items-center justify-between text-sm text-gray-600"
+            >
               <span data-testid="import-progress-percent">
                 {state.percent}%
               </span>

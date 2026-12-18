@@ -349,9 +349,13 @@ is_valid = hmac.compare_digest(signature, hash)`;
       {showForm && (
         <form
           onSubmit={handleSubmit}
+          aria-labelledby="webhook-form-heading"
           className="space-y-4 rounded-xl border bg-white p-5 shadow-sm"
         >
-          <h2 className="text-base font-semibold text-gray-700">
+          <h2
+            id="webhook-form-heading"
+            className="text-base font-semibold text-gray-700"
+          >
             {editingId ? 'Edit webhook' : 'New webhook'}
           </h2>
 
@@ -477,214 +481,231 @@ is_valid = hmac.compare_digest(signature, hash)`;
         </form>
       )}
 
-      {isLoading ? (
-        <p className="text-sm text-gray-400">Loading webhooks…</p>
-      ) : webhooks.length === 0 ? (
-        <p className="text-sm text-gray-400">No webhooks configured yet.</p>
-      ) : (
-        <div className="space-y-3">
-          {webhooks.map((wh) => (
-            <div
-              key={wh.id}
-              className="rounded-xl border bg-white p-4 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-gray-800">
-                    {wh.url}
-                  </p>
-                  <p className="mt-0.5 text-xs text-gray-400">
-                    {wh.events.join(', ')} &middot;{' '}
-                    <span
-                      className={wh.active ? 'text-green-600' : 'text-gray-400'}
-                    >
-                      {wh.active ? 'Active' : 'Inactive'}
-                    </span>
-                  </p>
-                </div>
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    onClick={() =>
-                      setSelectedWebhook(
-                        selectedWebhook?.id === wh.id ? null : wh
-                      )
-                    }
-                    className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-50"
-                  >
-                    {selectedWebhook?.id === wh.id
-                      ? 'Hide deliveries'
-                      : 'Deliveries'}
-                  </button>
-                  <button
-                    onClick={() => openEdit(wh)}
-                    className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-50"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() =>
-                      setRotatingWebhookId(
-                        rotatingWebhookId === wh.id ? null : wh.id
-                      )
-                    }
-                    className="rounded border border-amber-200 px-2 py-1 text-xs text-amber-700 hover:bg-amber-50"
-                  >
-                    Rotate Secret
-                  </button>
-                  <button
-                    onClick={() => deleteMutation.mutate(wh.id)}
-                    disabled={deleteMutation.isPending}
-                    className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </div>
-
-              {rotatingWebhookId === wh.id && (
-                <RotateSecretModal
-                  webhook={wh}
-                  isRotating={
-                    rotateMutation.isPending &&
-                    rotateMutation.variables?.webhookId === wh.id
-                  }
-                  onRotate={(graceHours) =>
-                    rotateMutation.mutate({ webhookId: wh.id, graceHours })
-                  }
-                  onClose={() => setRotatingWebhookId(null)}
-                />
-              )}
-
-              {selectedWebhook?.id === wh.id && (
-                <div className="mt-4 border-t pt-4">
-                  <div className="mb-3">
-                    <WebhookDeliveryChart deliveries={filteredDeliveries} />
+      <section aria-labelledby="webhooks-list-heading">
+        <h2 id="webhooks-list-heading" className="sr-only">
+          Configured webhooks
+        </h2>
+        {isLoading ? (
+          <p role="status" className="text-sm text-gray-400">
+            Loading webhooks…
+          </p>
+        ) : webhooks.length === 0 ? (
+          <p className="text-sm text-gray-400">No webhooks configured yet.</p>
+        ) : (
+          <div className="space-y-3">
+            {webhooks.map((wh) => (
+              <div
+                key={wh.id}
+                className="rounded-xl border bg-white p-4 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-gray-800">
+                      {wh.url}
+                    </p>
+                    <p className="mt-0.5 text-xs text-gray-400">
+                      {wh.events.join(', ')} &middot;{' '}
+                      <span
+                        className={
+                          wh.active ? 'text-green-600' : 'text-gray-400'
+                        }
+                      >
+                        {wh.active ? 'Active' : 'Inactive'}
+                      </span>
+                    </p>
                   </div>
-                  <div className="mb-2 space-y-2">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                      Delivery history
-                    </h3>
-                    <DeliverySearchFilter
-                      filters={deliveryFilters}
-                      onChange={updateDeliveryFilters}
-                      events={AVAILABLE_EVENTS}
-                      totalCount={deliveries.length}
-                      resultCount={filteredDeliveries.length}
-                    />
-                    {!deliveriesLoading && filteredDeliveries.length > 0 && (
-                      <DeliveryStatusLegend />
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedWebhook(
+                          selectedWebhook?.id === wh.id ? null : wh
+                        )
+                      }
+                      aria-label={`${selectedWebhook?.id === wh.id ? 'Hide deliveries' : 'View deliveries'} for ${wh.url}`}
+                      aria-expanded={selectedWebhook?.id === wh.id}
+                      className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    >
+                      {selectedWebhook?.id === wh.id
+                        ? 'Hide deliveries'
+                        : 'Deliveries'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(wh)}
+                      aria-label={`Edit webhook ${wh.url}`}
+                      className="rounded border px-2 py-1 text-xs text-gray-600 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRotatingWebhookId(
+                          rotatingWebhookId === wh.id ? null : wh.id
+                        )
+                      }
+                      aria-label={`Rotate secret for ${wh.url}`}
+                      className="rounded border border-amber-200 px-2 py-1 text-xs text-amber-700 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    >
+                      Rotate Secret
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteMutation.mutate(wh.id)}
+                      disabled={deleteMutation.isPending}
+                      aria-label={`Delete webhook ${wh.url}`}
+                      className="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+
+                {selectedWebhook?.id === wh.id && (
+                  <div className="mt-4 border-t pt-4">
+                    <div className="mb-3">
+                      <WebhookDeliveryChart deliveries={filteredDeliveries} />
+                    </div>
+                    <div className="mb-2 space-y-2">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        Delivery history
+                      </h3>
+                      <DeliverySearchFilter
+                        filters={deliveryFilters}
+                        onChange={updateDeliveryFilters}
+                        events={AVAILABLE_EVENTS}
+                        totalCount={deliveries.length}
+                        resultCount={filteredDeliveries.length}
+                      />
+                      {!deliveriesLoading && filteredDeliveries.length > 0 && (
+                        <DeliveryStatusLegend />
+                      )}
+                    </div>
+                    {deliveriesLoading ? (
+                      <p role="status" className="text-xs text-gray-400">
+                        Loading…
+                      </p>
+                    ) : filteredDeliveries.length === 0 ? (
+                      <p className="text-xs text-gray-400">
+                        No deliveries match the current filters.
+                      </p>
+                    ) : (
+                      <div
+                        className="rounded-lg"
+                        style={{
+                          height: Math.min(filteredDeliveries.length, 15) * 44,
+                        }}
+                      >
+                        <FixedSizeList
+                          height={Math.min(filteredDeliveries.length, 15) * 44}
+                          width="100%"
+                          itemCount={filteredDeliveries.length}
+                          itemSize={44}
+                          itemData={filteredDeliveries}
+                        >
+                          {({ index, style, data }) => {
+                            const d: WebhookDelivery = data[index];
+                            return (
+                              <div
+                                style={style}
+                                className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <span
+                                    className={
+                                      d.status === 'success'
+                                        ? 'text-green-600'
+                                        : d.status === 'failed'
+                                          ? 'text-red-600'
+                                          : 'text-yellow-600'
+                                    }
+                                  >
+                                    {d.status}
+                                  </span>
+                                  <span className="text-gray-500">
+                                    {d.event}
+                                  </span>
+                                  {d.response_code && (
+                                    <span className="text-gray-400">
+                                      HTTP {d.response_code}
+                                    </span>
+                                  )}
+                                  <span className="text-gray-400">
+                                    {formatTimestamp(d.created_at)}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setInspectedDelivery(
+                                        inspectedDelivery?.id === d.id
+                                          ? null
+                                          : d
+                                      )
+                                    }
+                                    aria-label={`${inspectedDelivery?.id === d.id ? 'Hide payload' : 'View payload'} for delivery ${d.event}`}
+                                    aria-expanded={
+                                      inspectedDelivery?.id === d.id
+                                    }
+                                    className="rounded border border-gray-200 px-2 py-0.5 text-gray-600 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                  >
+                                    {inspectedDelivery?.id === d.id
+                                      ? 'Hide Payload'
+                                      : 'View Payload'}
+                                  </button>
+                                  {d.status === 'failed' && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        retryMutation.mutate({
+                                          webhookId: String(wh.id),
+                                          deliveryId: d.id,
+                                        })
+                                      }
+                                      disabled={retryMutation.isPending}
+                                      aria-label={`Retry delivery ${d.event}`}
+                                      className="rounded border border-blue-200 px-2 py-0.5 text-blue-600 hover:bg-blue-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                                    >
+                                      Retry
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          }}
+                        </FixedSizeList>
+                      </div>
+                    )}
+
+                    {inspectedDelivery && (
+                      <div className="mt-3 space-y-3">
+                        <JsonPayloadViewer
+                          title="Request payload"
+                          payload={
+                            inspectedDelivery.request_body ?? {
+                              note: 'No request body recorded for this delivery.',
+                            }
+                          }
+                        />
+                        <JsonPayloadViewer
+                          title="Response body"
+                          payload={
+                            inspectedDelivery.response_body ?? {
+                              note: 'No response body recorded for this delivery.',
+                            }
+                          }
+                        />
+                      </div>
                     )}
                   </div>
-                  {deliveriesLoading ? (
-                    <p className="text-xs text-gray-400">Loading…</p>
-                  ) : filteredDeliveries.length === 0 ? (
-                    <p className="text-xs text-gray-400">
-                      No deliveries match the current filters.
-                    </p>
-                  ) : (
-                    <div
-                      className="rounded-lg"
-                      style={{
-                        height: Math.min(filteredDeliveries.length, 15) * 44,
-                      }}
-                    >
-                      <FixedSizeList
-                        height={Math.min(filteredDeliveries.length, 15) * 44}
-                        width="100%"
-                        itemCount={filteredDeliveries.length}
-                        itemSize={44}
-                        itemData={filteredDeliveries}
-                      >
-                        {({ index, style, data }) => {
-                          const d: WebhookDelivery = data[index];
-                          return (
-                            <div
-                              style={style}
-                              className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs"
-                            >
-                              <div className="flex items-center gap-3">
-                                <span
-                                  className={
-                                    d.status === 'success'
-                                      ? 'text-green-600'
-                                      : d.status === 'failed'
-                                        ? 'text-red-600'
-                                        : 'text-yellow-600'
-                                  }
-                                >
-                                  {d.status}
-                                </span>
-                                <span className="text-gray-500">{d.event}</span>
-                                {d.response_code && (
-                                  <span className="text-gray-400">
-                                    HTTP {d.response_code}
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <span className="text-gray-400">
-                                  {formatTimestamp(d.created_at)}
-                                </span>
-                                <button
-                                  onClick={() =>
-                                    setInspectedDelivery(
-                                      inspectedDelivery?.id === d.id ? null : d
-                                    )
-                                  }
-                                  className="rounded border border-gray-200 px-2 py-0.5 text-gray-600 hover:bg-white"
-                                >
-                                  {inspectedDelivery?.id === d.id
-                                    ? 'Hide Payload'
-                                    : 'View Payload'}
-                                </button>
-                                {d.status === 'failed' && (
-                                  <button
-                                    onClick={() =>
-                                      retryMutation.mutate({
-                                        webhookId: String(wh.id),
-                                        deliveryId: d.id,
-                                      })
-                                    }
-                                    disabled={retryMutation.isPending}
-                                    className="rounded border border-blue-200 px-2 py-0.5 text-blue-600 hover:bg-blue-50 disabled:opacity-40"
-                                  >
-                                    Retry
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        }}
-                      </FixedSizeList>
-                    </div>
-                  )}
-
-                  {inspectedDelivery && (
-                    <div className="mt-3 space-y-3">
-                      <JsonPayloadViewer
-                        title="Request payload"
-                        payload={
-                          inspectedDelivery.request_body ?? {
-                            note: 'No request body recorded for this delivery.',
-                          }
-                        }
-                      />
-                      <JsonPayloadViewer
-                        title="Response body"
-                        payload={
-                          inspectedDelivery.response_body ?? {
-                            note: 'No response body recorded for this delivery.',
-                          }
-                        }
-                      />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

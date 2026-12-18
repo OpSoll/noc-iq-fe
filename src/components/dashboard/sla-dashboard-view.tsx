@@ -395,7 +395,7 @@ export default function SLADashboardView() {
   // Closes #610: placeholder state that mirrors the real widget geometry, so
   // the first paint already occupies the final layout box and nothing shifts
   // when the metrics query resolves.
-  if (primary.isLoading) {
+  if (primary.isLoading || (primary.isFetching && !primary.data)) {
     return (
       <div className="space-y-6 p-6">
         <div className="space-y-1" aria-hidden="true">

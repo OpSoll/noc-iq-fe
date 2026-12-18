@@ -8,6 +8,7 @@ const refetchMttr = vi.fn().mockResolvedValue({});
 const refetchOutages = vi.fn().mockResolvedValue({});
 
 let useQueryCall = 0;
+let primaryQueryError = false;
 
 const metricsData = {
   sla_compliance_percentage: 95,
@@ -31,7 +32,7 @@ vi.mock('@tanstack/react-query', () => ({
             ? { items: [], total: 0, page: 1, page_size: 500 }
             : metricsData,
       isLoading: false,
-      isError: false,
+      isError: idx === 0 && primaryQueryError,
       isFetching: false,
       error: null,
       dataUpdatedAt: Date.now(),
@@ -158,7 +159,11 @@ vi.mock('@/components/charts/SlaTrendChart', () => ({ default: () => null }));
 vi.mock('@/components/notifications/BreachToast', () => ({
   BreachToast: () => null,
 }));
-vi.mock('@/components/ui/route-state', () => ({ RouteErrorState: () => null }));
+vi.mock('@/components/ui/route-state', () => ({
+  RouteErrorState: ({ title }: { title: string }) => (
+    <div role="alert">{title}</div>
+  ),
+}));
 vi.mock('@/components/ui/skeleton', () => ({
   Skeleton: () => null,
   SkeletonChart: () => null,
@@ -171,10 +176,35 @@ import SLADashboardView from './sla-dashboard-view';
 describe('SLADashboardView manual refresh (#905)', () => {
   beforeEach(() => {
     useQueryCall = 0;
+    primaryQueryError = false;
     refetchPrimary.mockClear();
     refetchSecondary.mockClear();
     refetchMttr.mockClear();
     refetchOutages.mockClear();
+  });
+
+  it('renders the default dashboard view', () => {
+    render(<SLADashboardView />);
+
+    expect(
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'SLA Analytics Dashboard',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Refresh dashboard' })
+    ).toBeEnabled();
+  });
+
+  it('shows an error state when dashboard metrics fail to load', () => {
+    primaryQueryError = true;
+
+    render(<SLADashboardView />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Dashboard unavailable'
+    );
   });
 
   it('triggers a dashboard refetch when refresh is clicked', async () => {

@@ -54,11 +54,15 @@ There is also older UI and service code under `src/pages` and some feature modul
 
 The frontend currently uses the backend API client in `src/lib/api.ts`.
 
-At the moment, the base URL is configured in code as:
+The API base URL is resolved consistently across frontend clients from:
 
-- `http://localhost:8000/api/v1/`
+- `NEXT_PUBLIC_API_BASE_URL` (defaults to `http://localhost:8000/api/v1`)
 
-That means local development assumes the backend is running on port `8000`.
+For local overrides, copy `.env.local.example` to `.env.local` and set:
+
+```bash
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
+```
 
 Main FE service modules:
 
@@ -80,6 +84,14 @@ Main FE service modules:
 
 ```bash
 npm install
+```
+
+### Configure Environment
+
+```bash
+cp .env.local.example .env.local
+# optional: override backend URL
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api/v1
 ```
 
 ### Run In Development

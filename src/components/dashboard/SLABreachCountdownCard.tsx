@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getOutages } from '@/services/outages';
 import { useSlaConfig } from '@/hooks/useSlaConfig';
 import { queryKeys } from '@/lib/queryKeys';
+import { Skeleton, SkeletonStatus } from '@/components/ui/skeleton';
 import {
   buildBreachCountdowns,
   formatCountdown,
@@ -56,9 +57,12 @@ function SLABreachCountdownCard() {
   if (outagesQuery.isLoading || configQuery.isLoading) {
     return (
       <div className="rounded-xl border-l-4 border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-xs text-slate-400">
-          Checking critical outage SLA timers…
-        </p>
+        <SkeletonStatus label="Checking critical outage SLA timers…">
+          <div className="space-y-2" aria-hidden="true">
+            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-6 w-32" />
+          </div>
+        </SkeletonStatus>
       </div>
     );
   }

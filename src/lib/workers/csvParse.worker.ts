@@ -36,13 +36,11 @@ export type CsvWorkerOutMessage =
   | { type: 'done'; id: string; headers: string[]; totalRows: number }
   | { type: 'error'; id: string; message: string };
 
-interface CsvWorkerScope {
+declare const self: {
+  postMessage: (msg: CsvWorkerOutMessage) => void;
   onmessage:
     ((event: MessageEvent<CsvWorkerInMessage>) => void | Promise<void>) | null;
-  postMessage(message: CsvWorkerOutMessage): void;
-}
-
-declare const self: CsvWorkerScope;
+};
 
 const cancelledIds = new Set<string>();
 

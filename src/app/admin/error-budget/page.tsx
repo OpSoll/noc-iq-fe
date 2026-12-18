@@ -146,9 +146,9 @@ export default function ErrorBudgetPage() {
 
       {showSettings && (
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="mb-4 text-sm font-semibold text-slate-700">
+          <h2 className="mb-4 text-sm font-semibold text-slate-700">
             Configuration
-          </h3>
+          </h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="space-y-1 text-xs">
               <span className="font-medium text-slate-600">
@@ -229,9 +229,9 @@ export default function ErrorBudgetPage() {
       </div>
 
       <div className="rounded-xl border bg-white p-6 shadow-sm">
-        <h3 className="mb-4 text-sm font-semibold text-slate-700">
+        <h2 className="mb-4 text-sm font-semibold text-slate-700">
           Daily Error Rate Trend
-        </h3>
+        </h2>
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="border-b bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">

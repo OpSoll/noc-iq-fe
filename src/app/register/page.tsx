@@ -59,13 +59,19 @@ export default function RegisterPage() {
   return (
     <div className="mx-auto max-w-sm space-y-6 p-8 pt-16">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold text-gray-800">Create account</h1>
+        <h1 id="register-heading" className="text-2xl font-bold text-gray-800">
+          Create account
+        </h1>
         <p className="text-sm text-gray-500">
           Register to access the NOC IQ platform.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        aria-labelledby="register-heading"
+        className="space-y-4"
+      >
         <div className="space-y-1">
           <label
             htmlFor="email"

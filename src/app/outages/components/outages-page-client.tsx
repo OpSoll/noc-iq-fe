@@ -120,19 +120,29 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
     data: outageResponse,
     isLoading: isOutagesLoading,
     error: outagesError,
+    refetch: refetchOutages,
   } = useQuery({
     queryKey: queryKeys.outages.list({ scope: 'queue' }),
     queryFn: fetchOutageQueue,
     enabled: data === undefined,
   });
-  type OutageQueueRow = Outage & {
+  const rawRows = (data ?? outageResponse ?? []) as unknown as Array<{
+    id?: unknown;
+    title?: unknown;
+    site_name?: unknown;
+    severity?: unknown;
+    status?: unknown;
+    createdAt?: unknown;
+    detected_at?: unknown;
+    assigned_to?: unknown;
+    sla_status?: unknown;
+  }>;
+  const outageRows: (Outage & {
     site_name?: string;
     detected_at?: string;
     resolved_at?: string;
     description?: string;
-  };
-  const rawRows = (data ?? outageResponse ?? []) as OutageQueueRow[];
-  const outageRows: OutageQueueRow[] = useMemo(() => {
+  })[] = useMemo(() => {
     return rawRows.map((outage) => ({
       ...outage,
       id: String(outage.id),
@@ -416,6 +426,14 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
   return (
     <TooltipProvider>
       <div className="space-y-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Outages
+          </h1>
+          <p className="text-sm text-slate-500">
+            Monitor, filter, and manage outage incidents.
+          </p>
+        </div>
         {/* Controls */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <OutageSearchBar
@@ -530,6 +548,16 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
                 toast(`Exported ${rowCount} to ${filename}.`, 'success')
               }
             />
+            <button
+              type="button"
+              onClick={() => downloadOutagesCsv(filteredData)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              aria-label="Export CSV with timestamp"
+              data-testid="export-csv-btn-timestamp"
+            >
+              <Download className="h-4 w-4" />
+              Export CSV (timestamped)
+            </button>
 
             <button
               type="button"
@@ -556,14 +584,23 @@ export default function OutagesPageClient({ data, onRefresh }: Props) {
         </div>
 
         {outagesError ? (
-          <p
+          <div
             role="alert"
-            className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
           >
-            {outagesError instanceof Error
-              ? outagesError.message
-              : 'Failed to load outages.'}
-          </p>
+            <span>
+              {outagesError instanceof Error
+                ? outagesError.message
+                : 'Failed to load outages.'}
+            </span>
+            <button
+              type="button"
+              onClick={() => void refetchOutages()}
+              className="rounded-md border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+            >
+              Retry
+            </button>
+          </div>
         ) : null}
         {isOutagesLoading ? (
           <p role="status" className="text-sm text-slate-500">

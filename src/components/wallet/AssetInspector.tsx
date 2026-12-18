@@ -73,7 +73,9 @@ export const AssetInspector: React.FC<AssetInspectorProps> = ({
       setIsModalOpen(false);
     } catch (err: unknown) {
       setErrorMessage(
-        err instanceof Error ? err.message : 'Failed to add custom token.'
+        err instanceof Error && err.message
+          ? err.message
+          : 'Failed to add custom token.'
       );
     } finally {
       setIsLoading(false);
