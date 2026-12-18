@@ -117,9 +117,9 @@ describe('encodeQr', () => {
   });
 
   it('honours an explicit maxVersion', () => {
-    expect(() =>
-      encodeQr('x'.repeat(100), { maxVersion: 1 })
-    ).toThrow(QrCapacityError);
+    expect(() => encodeQr('x'.repeat(100), { maxVersion: 1 })).toThrow(
+      QrCapacityError
+    );
   });
 
   it('encodes multi-byte UTF-8 without loss', () => {

@@ -120,10 +120,7 @@ describe('ReserveAlertBadge', () => {
 
   it('handles a non-finite balance defensively', () => {
     render(
-      <ReserveAlertBadge
-        totalBalanceStroops={Number.NaN}
-        subentryCount={0}
-      />
+      <ReserveAlertBadge totalBalanceStroops={Number.NaN} subentryCount={0} />
     );
     expect(screen.getByTestId('reserve-available')).toHaveTextContent('0 XLM');
   });

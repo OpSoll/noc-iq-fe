@@ -87,7 +87,6 @@ export function groupCreditsByContract(
     'Contract B': 0,
     'Contract C': 0,
   };
-
   for (let i = 0; i < monthly.length; i++) {
     const contract = hint[i % hint.length];
     byContract[contract] += monthly[i].penalties;

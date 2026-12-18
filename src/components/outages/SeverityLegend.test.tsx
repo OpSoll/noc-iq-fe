@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import SeverityLegend, { SEVERITY_LEGEND } from '@/components/outages/SeverityLegend';
+import SeverityLegend, {
+  SEVERITY_LEGEND,
+} from '@/components/outages/SeverityLegend';
 
 /**
  * #1001 — keyboard support for the severity legend tooltips.

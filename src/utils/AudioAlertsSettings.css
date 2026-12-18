@@ -1,4 +1,3 @@
-
 .audio-alert-settings {
   display: flex;
   flex-direction: column;
@@ -53,7 +52,7 @@
 }
 
 .audio-alert-toggle__track::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 3px;
   left: 3px;
@@ -90,7 +89,7 @@
   font-size: 0.875rem;
 }
 
-.audio-alert-settings__controls input[type="range"] {
+.audio-alert-settings__controls input[type='range'] {
   width: 100%;
   accent-color: #16a34a;
 }

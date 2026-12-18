@@ -40,7 +40,8 @@ export default function WebhookLatencyChart({
   className,
 }: WebhookLatencyChartProps) {
   const samples = useMemo(
-    () => toLatencyWindow(aggregateLatencyByDay(deliveries, { thresholdMs }), days),
+    () =>
+      toLatencyWindow(aggregateLatencyByDay(deliveries, { thresholdMs }), days),
     [deliveries, days, thresholdMs]
   );
 
@@ -64,15 +65,14 @@ export default function WebhookLatencyChart({
   }
 
   return (
-    <div
-      className={cn('rounded-lg border border-slate-200 p-4', className)}
-    >
+    <div className={cn('rounded-lg border border-slate-200 p-4', className)}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Delivery latency
         </h3>
         <span className="text-xs text-slate-500">
-          avg per day, last {samples.length} day{samples.length === 1 ? '' : 's'}
+          avg per day, last {samples.length} day
+          {samples.length === 1 ? '' : 's'}
         </span>
       </div>
 
@@ -124,7 +124,9 @@ export default function WebhookLatencyChart({
         {plot.points.map(({ x, y, sample }) => (
           <g key={sample.date}>
             <circle
-              data-testid={sample.isSpike ? 'latency-spike-point' : 'latency-point'}
+              data-testid={
+                sample.isSpike ? 'latency-spike-point' : 'latency-point'
+              }
               cx={x}
               cy={y}
               r={sample.isSpike ? 5 : 3}
@@ -132,7 +134,8 @@ export default function WebhookLatencyChart({
               className={sample.isSpike ? 'text-amber-500' : 'text-indigo-600'}
             />
             <title>
-              {sample.date}: {sample.averageMs}ms average, {sample.count} dispatch
+              {sample.date}: {sample.averageMs}ms average, {sample.count}{' '}
+              dispatch
               {sample.count === 1 ? '' : 'es'}
             </title>
           </g>

@@ -50,18 +50,20 @@ export default function TxErrorExplainer({
       <div>
         <h3
           id="tx-error-title"
-          className={compact ? 'text-sm font-semibold' : 'text-base font-semibold'}
+          className={
+            compact ? 'text-sm font-semibold' : 'text-base font-semibold'
+          }
         >
           {explanation.title}
         </h3>
-        {!compact && (
-          <p className="mt-1 text-sm">{explanation.description}</p>
-        )}
+        {!compact && <p className="mt-1 text-sm">{explanation.description}</p>}
       </div>
 
       <div
         className={
-          compact ? 'space-y-1' : 'rounded-md border border-red-200 bg-white p-3'
+          compact
+            ? 'space-y-1'
+            : 'rounded-md border border-red-200 bg-white p-3'
         }
       >
         <p className="text-xs font-semibold uppercase tracking-wide opacity-70">

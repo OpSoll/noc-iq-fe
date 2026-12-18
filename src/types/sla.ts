@@ -116,7 +116,7 @@ export interface DisputeEvidence {
 }
 
 /** An arbitrator's decision on a dispute (issue #641). */
-export type ArbitrationVote = "upheld" | "dismissed";
+export type ArbitrationVote = 'upheld' | 'dismissed';
 
 /**
  * Running count of arbitration votes (issue #641).

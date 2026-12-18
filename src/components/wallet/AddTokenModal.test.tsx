@@ -21,11 +21,18 @@ const OWNER = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 const assetInfoMock = vi.mocked(getContractAssetInfo);
 const balanceMock = vi.mocked(getContractBalance);
 
-function renderModal(props: Partial<React.ComponentProps<typeof AddTokenModal>> = {}) {
+function renderModal(
+  props: Partial<React.ComponentProps<typeof AddTokenModal>> = {}
+) {
   const onClose = vi.fn();
   render(
     <ToastProvider>
-      <AddTokenModal isOpen onClose={onClose} ownerPublicKey={OWNER} {...props} />
+      <AddTokenModal
+        isOpen
+        onClose={onClose}
+        ownerPublicKey={OWNER}
+        {...props}
+      />
     </ToastProvider>
   );
   return { onClose };
@@ -34,7 +41,9 @@ function renderModal(props: Partial<React.ComponentProps<typeof AddTokenModal>> 
 describe('AddTokenModal', () => {
   beforeEach(() => {
     useWalletStore.setState({ trackedTokens: [], publicKey: null });
-    assetInfoMock.mockReset().mockResolvedValue({ symbol: 'USDC', decimals: 6 });
+    assetInfoMock
+      .mockReset()
+      .mockResolvedValue({ symbol: 'USDC', decimals: 6 });
     balanceMock.mockReset().mockResolvedValue('2500000');
   });
 
@@ -71,7 +80,9 @@ describe('AddTokenModal', () => {
     await user.type(screen.getByTestId('contract-id-input'), CONTRACT_ID);
     await user.click(screen.getByTestId('lookup-button'));
 
-    await waitFor(() => expect(assetInfoMock).toHaveBeenCalledWith(CONTRACT_ID));
+    await waitFor(() =>
+      expect(assetInfoMock).toHaveBeenCalledWith(CONTRACT_ID)
+    );
     expect(balanceMock).toHaveBeenCalledWith(CONTRACT_ID, OWNER);
   });
 
@@ -141,10 +152,14 @@ describe('AddTokenModal', () => {
 
     await user.type(screen.getByTestId('contract-id-input'), CONTRACT_ID);
 
-    expect(screen.getByText(/connect a wallet before tracking/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/connect a wallet before tracking/i)
+    ).toBeInTheDocument();
     await user.click(screen.getByTestId('lookup-button'));
     expect(
-      await screen.findByText(/Connect a wallet before tracking a token balance/)
+      await screen.findByText(
+        /Connect a wallet before tracking a token balance/
+      )
     ).toBeInTheDocument();
     expect(balanceMock).not.toHaveBeenCalled();
   });

@@ -15,8 +15,12 @@ const STATUS_EXPLANATIONS: Record<string, string> = {
 };
 
 /** Short explanation for a payment status pill tooltip. */
-export function getPaymentStatusTooltip(status: string | null | undefined): string {
-  const normalized = String(status ?? '').trim().toUpperCase();
+export function getPaymentStatusTooltip(
+  status: string | null | undefined
+): string {
+  const normalized = String(status ?? '')
+    .trim()
+    .toUpperCase();
   if (!normalized) return 'Payment status is unavailable.';
   return (
     STATUS_EXPLANATIONS[normalized] ??

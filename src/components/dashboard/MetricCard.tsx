@@ -12,6 +12,7 @@
  */
 
 import type { MetricTrend } from '@/lib/mttrMtbf';
+import { SkeletonCard, SkeletonStatus } from '@/components/ui/skeleton';
 
 import MetricDefinitionTip from './MetricDefinitionTip';
 
@@ -29,6 +30,8 @@ export interface MetricCardProps {
   detail?: string;
   /** Precise definition of how the metric is computed (#1017). */
   definition?: string;
+  /** Show skeleton placeholder while metrics fetch. */
+  loading?: boolean;
 }
 
 const TREND_STYLES: Record<MetricTrend, { text: string; label: string }> = {
@@ -56,7 +59,16 @@ export default function MetricCard({
   comparison,
   detail,
   definition,
+  loading = false,
 }: MetricCardProps) {
+  if (loading) {
+    return (
+      <SkeletonStatus label={`Loading ${title}`}>
+        <SkeletonCard />
+      </SkeletonStatus>
+    );
+  }
+
   const style = TREND_STYLES[trend];
   const arrow = trendArrow(changePercentage);
 

@@ -45,8 +45,7 @@ export function calculateMinimumReserve(
 ): ReserveBreakdown {
   const safeSubentries = Math.max(0, Math.floor(subentryCount));
   const safeBase = Math.max(0, Math.floor(baseReserveStroops));
-  const minimumReserveStroops =
-    (BASE_ENTRY_COUNT + safeSubentries) * safeBase;
+  const minimumReserveStroops = (BASE_ENTRY_COUNT + safeSubentries) * safeBase;
 
   return {
     subentryCount: safeSubentries,
@@ -77,9 +76,7 @@ export function calculateAvailableBalance(
   baseReserveStroops: number = BASE_RESERVE_STROOPS
 ): AvailableBalance {
   const reserve = calculateMinimumReserve(subentryCount, baseReserveStroops);
-  const safeTotal = Number.isFinite(totalBalanceXlm)
-    ? totalBalanceXlm
-    : 0;
+  const safeTotal = Number.isFinite(totalBalanceXlm) ? totalBalanceXlm : 0;
   const available = safeTotal - reserve.minimumReserveXlm;
 
   return {
@@ -108,10 +105,7 @@ export function isLowAvailableBalance(
 }
 
 /** Formats a stroop amount as XLM, trimming trailing zeros. */
-export function formatXlm(
-  stroops: number,
-  maxDecimals: number = 7
-): string {
+export function formatXlm(stroops: number, maxDecimals: number = 7): string {
   if (!Number.isFinite(stroops)) return '0';
   const sign = stroops < 0 ? '-' : '';
   const abs = Math.abs(Math.trunc(stroops));

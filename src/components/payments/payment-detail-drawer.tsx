@@ -27,6 +27,7 @@ import { explorerLink, STELLAR_NETWORK_LABEL } from '@/lib/explorer';
 import { getStellarExpertTxUrl } from '@/lib/stellar';
 import { getSafeExternalUrl } from '@/lib/destinationSafety';
 import { queryKeys } from '@/lib/queryKeys';
+import { formatTimestamp } from '@/lib/time';
 import {
   Tooltip,
   TooltipContent,
@@ -307,88 +308,86 @@ export function PaymentDetailDrawer({
           aria-labelledby="drawer-title"
           tabIndex={-1}
         >
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h2 id="drawer-title" className="text-lg font-semibold">
-              Payment Details
-            </h2>
-            <span
-              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500"
-              title="Stellar network"
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h2 id="drawer-title" className="text-lg font-semibold">
+                Payment Details
+              </h2>
+              <span
+                className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500"
+                title="Stellar network"
+              >
+                {STELLAR_NETWORK_LABEL}
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              className="rounded p-1 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              aria-label="Close drawer"
             >
-              {STELLAR_NETWORK_LABEL}
-            </span>
+              <X className="h-5 w-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="rounded p-1 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            aria-label="Close drawer"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                  Payment ID
-                </p>
+          <div className="flex-1 space-y-4 overflow-y-auto">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    Payment ID
+                  </p>
                   <p className="font-mono text-sm text-slate-800">
                     {payment.id}
                   </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span
-                      tabIndex={0}
-                      className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${getStatusBadge(payment.status)}`}
-                      aria-label={`${payment.status}: ${getPaymentStatusTooltip(payment.status)}`}
-                    >
-                      {payment.status}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent side="top">
-                    {getPaymentStatusTooltip(payment.status)}
-                  </TooltipContent>
-                </Tooltip>
-                <span
-                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${getReconciliationBadge(payment.reconciliationStatus)}`}
-                >
-                  Reconciliation: {reconciliationState.replace('_', ' ')}
-                </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        tabIndex={0}
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${getStatusBadge(payment.status)}`}
+                        aria-label={`${payment.status}: ${getPaymentStatusTooltip(payment.status)}`}
+                      >
+                        {payment.status}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent side="top">
+                      {getPaymentStatusTooltip(payment.status)}
+                    </TooltipContent>
+                  </Tooltip>
+                  <span
+                    className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${getReconciliationBadge(payment.reconciliationStatus)}`}
+                  >
+                    Reconciliation: {reconciliationState.replace('_', ' ')}
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <p className="text-sm text-gray-500">Amount</p>
-              <p className="font-medium">{formatMoney(payment)}</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm text-gray-500">Amount</p>
+                <p className="font-medium">{formatMoney(payment)}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Type</p>
+                <p className="font-medium capitalize">{payment.type}</p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Created</p>
+                <p className="font-medium">
+                  {formatTimestamp(payment.createdAt, { fallback: 'Unknown' })}
+                </p>
+              </div>
+              <div>
+                <p className="text-sm text-gray-500">Commission</p>
+                <p className="font-medium font-mono text-sm">
+                  {payment.commissionId
+                    ? `${payment.commissionId.slice(0, 12)}...`
+                    : 'Unavailable'}
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="text-sm text-gray-500">Type</p>
-              <p className="font-medium capitalize">{payment.type}</p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Created</p>
-              <p className="font-medium">
-                {payment.createdAt
-                  ? new Date(payment.createdAt).toLocaleString()
-                  : 'Unknown'}
-              </p>
-            </div>
-            <div>
-              <p className="text-sm text-gray-500">Commission</p>
-              <p className="font-medium font-mono text-sm">
-                {payment.commissionId
-                  ? `${payment.commissionId.slice(0, 12)}...`
-                  : 'Unavailable'}
-              </p>
-            </div>
-          </div>
 
             <div className="rounded-lg border border-slate-200 p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -436,210 +435,210 @@ export function PaymentDetailDrawer({
               </div>
             ) : null}
 
-          <div className="border-t pt-4">
-            <p className="text-sm text-gray-500">Client Wallet</p>
-            {(() => {
-              const addr = payment.clientWallet ?? payment.toAddress;
-              const link = explorerLink('account', addr);
-              if (!addr)
-                return (
+            <div className="border-t pt-4">
+              <p className="text-sm text-gray-500">Client Wallet</p>
+              {(() => {
+                const addr = payment.clientWallet ?? payment.toAddress;
+                const link = explorerLink('account', addr);
+                if (!addr)
+                  return (
                     <p className="font-mono text-sm text-gray-400">
                       Unavailable
                     </p>
+                  );
+                return link ? (
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-sm break-all text-blue-600 hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {addr}
+                  </a>
+                ) : (
+                  <p className="font-mono text-sm break-all">{addr}</p>
                 );
-              return link ? (
-                <a
-                  href={link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-sm break-all text-blue-600 hover:underline"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {addr}
-                </a>
-              ) : (
-                <p className="font-mono text-sm break-all">{addr}</p>
-              );
-            })()}
-          </div>
-          <div>
-            <p className="text-sm text-gray-500">Artist Wallet</p>
-            {(() => {
-              const addr = payment.artistWallet ?? payment.fromAddress;
-              const link = explorerLink('account', addr);
-              if (!addr)
-                return (
-                    <p className="font-mono text-sm text-gray-400">
-                      Unavailable
-                    </p>
-                );
-              return link ? (
-                <a
-                  href={link}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-sm break-all text-blue-600 hover:underline"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {addr}
-                </a>
-              ) : (
-                <p className="font-mono text-sm break-all">{addr}</p>
-              );
-            })()}
-          </div>
-          {payment.transactionHash && (
-            <div>
-              <p className="text-sm text-gray-500">Transaction Hash</p>
-              <div className="flex items-center gap-2">
-                <p className="font-mono text-sm break-all">
-                  {payment.transactionHash}
-                </p>
-                {(() => {
-                  const href = payment.transactionHash
-                    ? getStellarExpertTxUrl(payment.transactionHash)
-                    : getSafeExternalUrl(payment.explorerUrl) ??
-                      explorerLink('tx', payment.transactionHash);
-                  return href ? (
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label="View on Stellar Expert"
-                      className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      View on Stellar Expert
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  ) : null;
-                })()}
-              </div>
+              })()}
             </div>
-          )}
-          <div>
-            <p className="text-sm text-gray-500">Platform Fee</p>
-            <p className="font-medium">
-              {payment.platformFeeUsdc
-                ? `${payment.platformFeeUsdc} USDC`
-                : 'Unavailable'}
-            </p>
-          </div>
-
-          {canRetry || canReconcile || canAdminOverride ? (
-            <div className="rounded-xl border border-slate-200 p-4">
-              <div className="mb-3 flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-800">
-                    Operations
-                  </h3>
-                  <p className="text-sm text-slate-500">
-                    Run manual retry, reconciliation, or administrative
-                    override actions when available.
+            <div>
+              <p className="text-sm text-gray-500">Artist Wallet</p>
+              {(() => {
+                const addr = payment.artistWallet ?? payment.fromAddress;
+                const link = explorerLink('account', addr);
+                if (!addr)
+                  return (
+                    <p className="font-mono text-sm text-gray-400">
+                      Unavailable
+                    </p>
+                  );
+                return link ? (
+                  <a
+                    href={link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono text-sm break-all text-blue-600 hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {addr}
+                  </a>
+                ) : (
+                  <p className="font-mono text-sm break-all">{addr}</p>
+                );
+              })()}
+            </div>
+            {payment.transactionHash && (
+              <div>
+                <p className="text-sm text-gray-500">Transaction Hash</p>
+                <div className="flex items-center gap-2">
+                  <p className="font-mono text-sm break-all">
+                    {payment.transactionHash}
                   </p>
+                  {(() => {
+                    const href = payment.transactionHash
+                      ? getStellarExpertTxUrl(payment.transactionHash)
+                      : (getSafeExternalUrl(payment.explorerUrl) ??
+                        explorerLink('tx', payment.transactionHash));
+                    return href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="View on Stellar Expert"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        View on Stellar Expert
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    ) : null;
+                  })()}
                 </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
+              </div>
+            )}
+            <div>
+              <p className="text-sm text-gray-500">Platform Fee</p>
+              <p className="font-medium">
+                {payment.platformFeeUsdc
+                  ? `${payment.platformFeeUsdc} USDC`
+                  : 'Unavailable'}
+              </p>
+            </div>
+
+            {canRetry || canReconcile || canAdminOverride ? (
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-800">
+                      Operations
+                    </h3>
+                    <p className="text-sm text-slate-500">
+                      Run manual retry, reconciliation, or administrative
+                      override actions when available.
+                    </p>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
+                        aria-label="Payment options"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                        Payment options
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      {canRetry ? (
+                        <DropdownMenuItem
+                          onSelect={() => setShowRetryConfirm(true)}
+                          disabled={
+                            retryMutation.isPending ||
+                            reconcileMutation.isPending ||
+                            overrideMutation.isPending
+                          }
+                        >
+                          Retry payment
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canReconcile ? (
+                        <DropdownMenuItem
+                          onSelect={() => reconcileMutation.mutate()}
+                          disabled={
+                            retryMutation.isPending ||
+                            reconcileMutation.isPending ||
+                            overrideMutation.isPending
+                          }
+                        >
+                          Reconcile payment
+                        </DropdownMenuItem>
+                      ) : null}
+                      {canAdminOverride ? (
+                        <DropdownMenuItem onSelect={openOverrideModal}>
+                          Administrative Override
+                        </DropdownMenuItem>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+                <label
+                  htmlFor="action-note"
+                  className="mb-1 block text-sm text-gray-500"
+                >
+                  Operator note (optional)
+                </label>
+                <TextArea
+                  maxLength={500}
+                  id="action-note"
+                  value={actionNote}
+                  onChange={(e) => setActionNote(e.target.value)}
+                  className="mb-3 w-full rounded border px-3 py-2 text-sm"
+                  rows={3}
+                  placeholder="Add context for the retry, reconciliation, or override action..."
+                />
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  {canRetry ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-2 rounded border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
-                      aria-label="Payment options"
-                    >
-                      <MoreVertical className="h-4 w-4" />
-                      Payment options
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    {canRetry ? (
-                      <DropdownMenuItem
-                          onSelect={() => setShowRetryConfirm(true)}
-                        disabled={
-                          retryMutation.isPending ||
-                          reconcileMutation.isPending ||
-                          overrideMutation.isPending
-                        }
-                      >
-                        Retry payment
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canReconcile ? (
-                      <DropdownMenuItem
-                        onSelect={() => reconcileMutation.mutate()}
-                        disabled={
-                          retryMutation.isPending ||
-                          reconcileMutation.isPending ||
-                          overrideMutation.isPending
-                        }
-                      >
-                        Reconcile payment
-                      </DropdownMenuItem>
-                    ) : null}
-                    {canAdminOverride ? (
-                      <DropdownMenuItem onSelect={openOverrideModal}>
-                        Administrative Override
-                      </DropdownMenuItem>
-                    ) : null}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-              <label
-                htmlFor="action-note"
-                className="mb-1 block text-sm text-gray-500"
-              >
-                Operator note (optional)
-              </label>
-              <TextArea
-                maxLength={500}
-                id="action-note"
-                value={actionNote}
-                onChange={(e) => setActionNote(e.target.value)}
-                className="mb-3 w-full rounded border px-3 py-2 text-sm"
-                rows={3}
-                placeholder="Add context for the retry, reconciliation, or override action..."
-              />
-              <div className="flex flex-col gap-2 sm:flex-row">
-                {canRetry ? (
-                  <button
-                    type="button"
                       onClick={() => setShowRetryConfirm(true)}
-                    disabled={
-                      retryMutation.isPending ||
-                      reconcileMutation.isPending ||
-                      overrideMutation.isPending
-                    }
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
-                  >
-                    <RefreshCcw className="h-4 w-4" />
+                      disabled={
+                        retryMutation.isPending ||
+                        reconcileMutation.isPending ||
+                        overrideMutation.isPending
+                      }
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50"
+                    >
+                      <RefreshCcw className="h-4 w-4" />
                       {retryMutation.isPending
                         ? 'Retrying...'
                         : 'Retry Payment'}
-                  </button>
-                ) : null}
-                {canReconcile ? (
-                  <button
-                    type="button"
-                    onClick={() => reconcileMutation.mutate()}
-                    disabled={
-                      retryMutation.isPending ||
-                      reconcileMutation.isPending ||
-                      overrideMutation.isPending
-                    }
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:opacity-50"
-                  >
-                    <Scale className="h-4 w-4" />
-                    {reconcileMutation.isPending
-                      ? 'Reconciling...'
-                      : 'Reconcile Payment'}
-                  </button>
-                ) : null}
+                    </button>
+                  ) : null}
+                  {canReconcile ? (
+                    <button
+                      type="button"
+                      onClick={() => reconcileMutation.mutate()}
+                      disabled={
+                        retryMutation.isPending ||
+                        reconcileMutation.isPending ||
+                        overrideMutation.isPending
+                      }
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 disabled:opacity-50"
+                    >
+                      <Scale className="h-4 w-4" />
+                      {reconcileMutation.isPending
+                        ? 'Reconciling...'
+                        : 'Reconcile Payment'}
+                    </button>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
                 Manual retry, reconciliation, and administrative override
                 controls are unavailable for your role.
-            </div>
-          )}
+              </div>
+            )}
 
             {showRetryConfirm ? (
               <div
@@ -687,204 +686,204 @@ export function PaymentDetailDrawer({
               </div>
             ) : null}
 
-          {showOverrideModal ? (
-            <div
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="admin-override-title"
-            >
-              <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
-                <div className="mb-4 flex items-start gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                    <ShieldAlert className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h3
-                      id="admin-override-title"
-                      className="text-base font-semibold text-slate-900"
-                    >
-                      Administrative Override
-                    </h3>
-                    <p className="text-sm text-slate-500">
-                      Force-retry this payment with updated fee bounds. Admin
+            {showOverrideModal ? (
+              <div
+                className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="admin-override-title"
+              >
+                <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+                  <div className="mb-4 flex items-start gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                      <ShieldAlert className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3
+                        id="admin-override-title"
+                        className="text-base font-semibold text-slate-900"
+                      >
+                        Administrative Override
+                      </h3>
+                      <p className="text-sm text-slate-500">
+                        Force-retry this payment with updated fee bounds. Admin
                         password re-authentication is required before
                         submission.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  <div>
-                    <label
-                      htmlFor="max-fee-multiplier"
-                      className="mb-1 block text-sm font-medium text-slate-700"
-                    >
-                      Custom max fee multiplier
-                    </label>
-                    <input
-                      id="max-fee-multiplier"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      inputMode="decimal"
-                      value={maxFeeMultiplier}
-                      onChange={(e) => setMaxFeeMultiplier(e.target.value)}
-                      className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="e.g. 1.5"
-                    />
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="admin-override-password"
-                      className="mb-1 block text-sm font-medium text-slate-700"
-                    >
-                      Admin password
-                    </label>
-                    <input
-                      id="admin-override-password"
-                      type="password"
-                      autoComplete="current-password"
-                      value={adminPassword}
-                      onChange={(e) => setAdminPassword(e.target.value)}
-                      className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
-                      placeholder="Enter admin password"
-                    />
-                    <p className="mt-1 text-xs text-slate-500">
-                      Re-authentication is required before submitting this
-                      override.
-                    </p>
-                  </div>
-                  {overrideError ? (
-                    <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                      {overrideError}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="mt-5 flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (overrideMutation.isPending) return;
-                      setShowOverrideModal(false);
-                      setOverrideError(null);
-                      setAdminPassword('');
-                    }}
-                    className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                    disabled={overrideMutation.isPending}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={submitOverride}
-                    disabled={overrideMutation.isPending}
-                    className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
-                  >
-                    {overrideMutation.isPending
-                      ? 'Submitting...'
-                      : 'Submit override'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          <div className="rounded-xl border border-slate-200 p-4">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold text-slate-800">
-                  History & Audit Trail
-                </h3>
-                <p className="text-sm text-slate-500">
-                  Status transitions and operational context for this payment.
-                </p>
-              </div>
-              {history.length > 6 ? (
-                <button
-                  type="button"
-                  onClick={() => setShowFullHistory((value) => !value)}
-                  className="text-xs font-medium text-blue-600 hover:underline"
-                >
-                  {showFullHistory
-                    ? 'Show recent only'
-                    : `Show all (${history.length})`}
-                </button>
-              ) : null}
-            </div>
-
-            {isHistoryLoading ? (
-              <div className="space-y-2">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="h-14 animate-pulse rounded-lg bg-slate-100"
-                  />
-                ))}
-              </div>
-            ) : isHistoryError ? (
-              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                <p>We could not load the payment history right now.</p>
-                <button
-                  type="button"
-                  onClick={() => void refetchHistory()}
-                  className="mt-2 font-medium hover:underline"
-                >
-                  Try again
-                </button>
-              </div>
-            ) : history.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
-                No payment history is available yet.
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {visibleHistory.map((entry) => (
-                  <div
-                    key={entry.id}
-                    className="rounded-lg border border-slate-200 p-3"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-medium text-slate-800">
-                          {entry.previousStatus
-                            ? `${entry.previousStatus} -> ${entry.status}`
-                            : entry.status}
-                        </p>
-                        <p className="text-xs uppercase tracking-wide text-slate-500">
-                          {entry.eventType.replace('_', ' ')}
-                        </p>
-                      </div>
-                      <p className="text-xs text-slate-500">
-                        {entry.timestamp
-                          ? new Date(entry.timestamp).toLocaleString()
-                          : 'Unknown time'}
                       </p>
                     </div>
-                    {entry.actor ? (
-                      <p className="mt-2 text-sm text-slate-600">
-                        Actor: {entry.actor}
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <label
+                        htmlFor="max-fee-multiplier"
+                        className="mb-1 block text-sm font-medium text-slate-700"
+                      >
+                        Custom max fee multiplier
+                      </label>
+                      <input
+                        id="max-fee-multiplier"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        inputMode="decimal"
+                        value={maxFeeMultiplier}
+                        onChange={(e) => setMaxFeeMultiplier(e.target.value)}
+                        className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="e.g. 1.5"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="admin-override-password"
+                        className="mb-1 block text-sm font-medium text-slate-700"
+                      >
+                        Admin password
+                      </label>
+                      <input
+                        id="admin-override-password"
+                        type="password"
+                        autoComplete="current-password"
+                        value={adminPassword}
+                        onChange={(e) => setAdminPassword(e.target.value)}
+                        className="w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="Enter admin password"
+                      />
+                      <p className="mt-1 text-xs text-slate-500">
+                        Re-authentication is required before submitting this
+                        override.
                       </p>
-                    ) : null}
-                    {entry.note ? (
-                      <p className="mt-1 text-sm text-slate-600">
-                        {entry.note}
-                      </p>
-                    ) : null}
-                    {entry.correlationId ? (
-                      <p className="mt-1 font-mono text-xs text-slate-500">
-                        Correlation: {entry.correlationId}
+                    </div>
+                    {overrideError ? (
+                      <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                        {overrideError}
                       </p>
                     ) : null}
                   </div>
-                ))}
+
+                  <div className="mt-5 flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (overrideMutation.isPending) return;
+                        setShowOverrideModal(false);
+                        setOverrideError(null);
+                        setAdminPassword('');
+                      }}
+                      className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      disabled={overrideMutation.isPending}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={submitOverride}
+                      disabled={overrideMutation.isPending}
+                      className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50"
+                    >
+                      {overrideMutation.isPending
+                        ? 'Submitting...'
+                        : 'Submit override'}
+                    </button>
+                  </div>
+                </div>
               </div>
-            )}
+            ) : null}
+
+            <div className="rounded-xl border border-slate-200 p-4">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-800">
+                    History & Audit Trail
+                  </h3>
+                  <p className="text-sm text-slate-500">
+                    Status transitions and operational context for this payment.
+                  </p>
+                </div>
+                {history.length > 6 ? (
+                  <button
+                    type="button"
+                    onClick={() => setShowFullHistory((value) => !value)}
+                    className="text-xs font-medium text-blue-600 hover:underline"
+                  >
+                    {showFullHistory
+                      ? 'Show recent only'
+                      : `Show all (${history.length})`}
+                  </button>
+                ) : null}
+              </div>
+
+              {isHistoryLoading ? (
+                <div className="space-y-2">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <div
+                      key={index}
+                      className="h-14 animate-pulse rounded-lg bg-slate-100"
+                    />
+                  ))}
+                </div>
+              ) : isHistoryError ? (
+                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                  <p>We could not load the payment history right now.</p>
+                  <button
+                    type="button"
+                    onClick={() => void refetchHistory()}
+                    className="mt-2 font-medium hover:underline"
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : history.length === 0 ? (
+                <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+                  No payment history is available yet.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {visibleHistory.map((entry) => (
+                    <div
+                      key={entry.id}
+                      className="rounded-lg border border-slate-200 p-3"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-medium text-slate-800">
+                            {entry.previousStatus
+                              ? `${entry.previousStatus} -> ${entry.status}`
+                              : entry.status}
+                          </p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">
+                            {entry.eventType.replace('_', ' ')}
+                          </p>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          {formatTimestamp(entry.timestamp, {
+                            fallback: 'Unknown time',
+                          })}
+                        </p>
+                      </div>
+                      {entry.actor ? (
+                        <p className="mt-2 text-sm text-slate-600">
+                          Actor: {entry.actor}
+                        </p>
+                      ) : null}
+                      {entry.note ? (
+                        <p className="mt-1 text-sm text-slate-600">
+                          {entry.note}
+                        </p>
+                      ) : null}
+                      {entry.correlationId ? (
+                        <p className="mt-1 font-mono text-xs text-slate-500">
+                          Correlation: {entry.correlationId}
+                        </p>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </TooltipProvider>
   );
 }

@@ -19,11 +19,15 @@ export interface ParsedResolutionNotes {
 }
 
 export function parseResolutionNotes(notes: string): ParsedResolutionNotes {
-  const rootCauseMatch = notes.match(/Root Cause:\s*([\s\S]*?)(?=\n\s*Action Taken:|$)/i);
+  const rootCauseMatch = notes.match(
+    /Root Cause:\s*([\s\S]*?)(?=\n\s*Action Taken:|$)/i
+  );
   const actionTakenMatch = notes.match(
     /Action Taken:\s*([\s\S]*?)(?=\n\s*Preventative Measures:|$)/i
   );
-  const preventativeMeasuresMatch = notes.match(/Preventative Measures:\s*([\s\S]*)$/i);
+  const preventativeMeasuresMatch = notes.match(
+    /Preventative Measures:\s*([\s\S]*)$/i
+  );
 
   const rootCause = rootCauseMatch ? rootCauseMatch[1].trim() : '';
   const actionTaken = actionTakenMatch ? actionTakenMatch[1].trim() : '';
@@ -53,7 +57,10 @@ export function validateResolutionNotes(
 interface ResolutionNotesEditorProps {
   initialValue?: string;
   minLength?: number;
-  onSubmit: (notes: string, parsed: ParsedResolutionNotes) => void | Promise<void>;
+  onSubmit: (
+    notes: string,
+    parsed: ParsedResolutionNotes
+  ) => void | Promise<void>;
   isSubmitting?: boolean;
 }
 

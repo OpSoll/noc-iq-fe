@@ -4,8 +4,7 @@ import { normalizeOutage, normalizePayment } from '@/lib/normalizers';
 import backendContract from '../fixtures/backend-contract.json';
 
 describe('Client Contract Compatibility Matrix', () => {
-  const outageContract =
-    backendContract.endpoints['/api/v1/outages'].response;
+  const outageContract = backendContract.endpoints['/api/v1/outages'].response;
 
   it('detects no drift when shapes match', () => {
     const expected = { id: 'string', site_name: 'string', severity: 'string' };

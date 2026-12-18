@@ -53,9 +53,7 @@ describe('WebhookList', () => {
 
     const empty = screen.getByTestId('webhook-list-empty');
     expect(empty).toBeInTheDocument();
-    expect(
-      screen.getByText(/no webhook endpoints registered/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/no webhooks configured yet/i)).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /register first endpoint/i })
     ).toBeInTheDocument();

@@ -28,13 +28,23 @@ describe('outage detail loading skeleton (#945)', () => {
 describe('resolve outage success flow (#1175)', () => {
   it('calls the resolve mutation and shows a success toast on confirmation', async () => {
     const mockResolve = vi.fn().mockResolvedValue({
-      outage: { id: 'o-1', status: 'resolved', site_name: 'Site A', severity: 'high', detected_at: new Date().toISOString(), resolved_at: new Date().toISOString(), affected_services: [], severity_escalations: [] },
+      outage: {
+        id: 'o-1',
+        status: 'resolved',
+        site_name: 'Site A',
+        severity: 'high',
+        detected_at: new Date().toISOString(),
+        resolved_at: new Date().toISOString(),
+        affected_services: [],
+        severity_escalations: [],
+      },
       sla: { status: 'met', rating: 'A', amount: 10, mttr_minutes: 30 },
       payment: null,
     });
 
     vi.mock('@/services/outages', async (importOriginal) => {
-      const original = await importOriginal<typeof import('@/services/outages')>();
+      const original =
+        await importOriginal<typeof import('@/services/outages')>();
       return { ...original, resolveOutage: mockResolve };
     });
 

@@ -3,3 +3,11 @@
 out/
 coverage/
 *.tsbuildinfo
+
+# Bot-maintained generated documents: the changelog / dashboard / scorecard
+# workflows rewrite these files, so hand-formatting them only creates churn.
+CHANGELOG.md
+docs/RELIABILITY_SCORECARD.md
+docs/WAVE5_DASHBOARD.md
+test-results.json
+lint-results.json

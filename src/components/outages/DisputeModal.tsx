@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { useCallback, useId, useMemo, useState } from "react";
-import { Loader2 } from "lucide-react";
+import { useCallback, useId, useMemo, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 
 import {
   AlertDialog,
@@ -12,12 +12,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { useToast } from "@/components/ui/toast";
-import { cn } from "@/lib/utils";
-import { flagDispute } from "@/services/sla";
-import type { FlagDisputePayload, SLADispute } from "@/types/sla";
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
+import { cn } from '@/lib/utils';
+import { flagDispute } from '@/services/sla';
+import type { FlagDisputePayload, SLADispute } from '@/types/sla';
 
 /** Shortest dispute reason the form accepts. */
 export const MIN_REASON_LENGTH = 10;
@@ -65,26 +65,26 @@ export function parseEvidenceLinks(raw: string): string[] {
  * @returns A map of field name to message; empty when the form is valid.
  */
 export function validateDisputeForm(
-  values: DisputeFormValues,
+  values: DisputeFormValues
 ): DisputeFieldErrors {
   const errors: DisputeFieldErrors = {};
 
   const reason = values.reason.trim();
   if (reason.length === 0) {
-    errors.reason = "A dispute reason is required.";
+    errors.reason = 'A dispute reason is required.';
   } else if (reason.length < MIN_REASON_LENGTH) {
     errors.reason = `Describe the dispute in at least ${MIN_REASON_LENGTH} characters.`;
   }
 
   const penalty = values.claimedPenalty.trim();
   if (penalty.length === 0) {
-    errors.claimedPenalty = "A claimed penalty value is required.";
+    errors.claimedPenalty = 'A claimed penalty value is required.';
   } else {
     const parsed = Number(penalty);
     if (!Number.isFinite(parsed)) {
-      errors.claimedPenalty = "Enter the claimed penalty as a number.";
+      errors.claimedPenalty = 'Enter the claimed penalty as a number.';
     } else if (parsed <= 0) {
-      errors.claimedPenalty = "The claimed penalty must be greater than zero.";
+      errors.claimedPenalty = 'The claimed penalty must be greater than zero.';
     }
   }
 
@@ -98,9 +98,9 @@ export function validateDisputeForm(
 }
 
 const EMPTY_FORM: DisputeFormValues = {
-  reason: "",
-  evidenceLinks: "",
-  claimedPenalty: "",
+  reason: '',
+  evidenceLinks: '',
+  claimedPenalty: '',
 };
 
 export interface DisputeModalProps {
@@ -173,7 +173,7 @@ export function DisputeModal({
         setSubmitError(null);
       }
     },
-    [isControlled, onOpenChange],
+    [isControlled, onOpenChange]
   );
 
   const update = useCallback(
@@ -188,7 +188,7 @@ export function DisputeModal({
         return next;
       });
     },
-    [],
+    []
   );
 
   const ids = useMemo(
@@ -200,7 +200,7 @@ export function DisputeModal({
       penalty: `${fieldId}-penalty`,
       penaltyError: `${fieldId}-penalty-error`,
     }),
-    [fieldId],
+    [fieldId]
   );
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -224,14 +224,16 @@ export function DisputeModal({
 
     try {
       const dispute = await submitDispute(payload);
-      toast("Dispute filed successfully.", "success");
+      toast('Dispute filed successfully.', 'success');
       onFiled?.(dispute);
       setOpen(false);
     } catch (caught) {
       const message =
-        caught instanceof Error ? caught.message : "Could not file the dispute.";
+        caught instanceof Error
+          ? caught.message
+          : 'Could not file the dispute.';
       setSubmitError(message);
-      toast(message, "error");
+      toast(message, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -239,9 +241,9 @@ export function DisputeModal({
 
   const fieldClass = (invalid: boolean) =>
     cn(
-      "mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm",
-      "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      invalid ? "border-destructive" : "border-border",
+      'mt-1 w-full rounded-md border bg-background px-3 py-2 text-sm',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+      invalid ? 'border-destructive' : 'border-border'
     );
 
   return (
@@ -269,13 +271,17 @@ export function DisputeModal({
               id={ids.reason}
               rows={4}
               value={values.reason}
-              onChange={(event) => update("reason", event.target.value)}
+              onChange={(event) => update('reason', event.target.value)}
               aria-invalid={Boolean(errors.reason)}
               aria-describedby={errors.reason ? ids.reasonError : undefined}
               className={fieldClass(Boolean(errors.reason))}
             />
             {errors.reason && (
-              <p id={ids.reasonError} role="alert" className="mt-1 text-xs text-destructive">
+              <p
+                id={ids.reasonError}
+                role="alert"
+                className="mt-1 text-xs text-destructive"
+              >
                 {errors.reason}
               </p>
             )}
@@ -291,7 +297,7 @@ export function DisputeModal({
               type="text"
               inputMode="decimal"
               value={values.claimedPenalty}
-              onChange={(event) => update("claimedPenalty", event.target.value)}
+              onChange={(event) => update('claimedPenalty', event.target.value)}
               aria-invalid={Boolean(errors.claimedPenalty)}
               aria-describedby={
                 errors.claimedPenalty ? ids.penaltyError : undefined
@@ -316,11 +322,13 @@ export function DisputeModal({
             <textarea
               id={ids.links}
               rows={3}
-              placeholder={"https://status.example/incident/123\nhttps://…"}
+              placeholder={'https://status.example/incident/123\nhttps://…'}
               value={values.evidenceLinks}
-              onChange={(event) => update("evidenceLinks", event.target.value)}
+              onChange={(event) => update('evidenceLinks', event.target.value)}
               aria-invalid={Boolean(errors.evidenceLinks)}
-              aria-describedby={errors.evidenceLinks ? ids.linksError : undefined}
+              aria-describedby={
+                errors.evidenceLinks ? ids.linksError : undefined
+              }
               className={fieldClass(Boolean(errors.evidenceLinks))}
             />
             <p className="mt-1 text-xs text-muted-foreground">
@@ -355,11 +363,14 @@ export function DisputeModal({
             <Button type="submit" disabled={submitting}>
               {submitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                  <Loader2
+                    className="mr-2 h-4 w-4 animate-spin"
+                    aria-hidden="true"
+                  />
                   Filing…
                 </>
               ) : (
-                "File dispute"
+                'File dispute'
               )}
             </Button>
           </AlertDialogFooter>

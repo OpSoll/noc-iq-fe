@@ -81,9 +81,9 @@ describe('calculateWebhookHealth', () => {
   });
 
   it('allows re-enabling only a disabled endpoint', () => {
-    expect(calculateWebhookHealth(mix(5, 0), { isActive: false }).canReenable).toBe(
-      true
-    );
+    expect(
+      calculateWebhookHealth(mix(5, 0), { isActive: false }).canReenable
+    ).toBe(true);
     expect(calculateWebhookHealth(mix(5, 0)).canReenable).toBe(false);
   });
 
@@ -137,7 +137,10 @@ describe('calculateWebhookHealth', () => {
   });
 
   it('does not mutate the input array', () => {
-    const input = [...staleFailures(), ...Array.from({ length: 5 }, () => delivery())];
+    const input = [
+      ...staleFailures(),
+      ...Array.from({ length: 5 }, () => delivery()),
+    ];
     const snapshot = [...input];
     calculateWebhookHealth(input);
     expect(input).toEqual(snapshot);

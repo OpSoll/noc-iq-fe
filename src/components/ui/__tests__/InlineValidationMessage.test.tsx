@@ -25,9 +25,7 @@ describe('InlineValidationMessage (#941)', () => {
       <InlineValidationMessage message="Service unavailable" />
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Service unavailable'
-    );
+    expect(screen.getByRole('status')).toHaveTextContent('Service unavailable');
 
     rerender(<InlineValidationMessage message={null} />);
 

@@ -96,7 +96,10 @@ export function getStreamStats(entries: DeliveryEntry[]): {
   };
 }
 
-export function buildContinuationUrl(url: string, cursor: string | null): string {
+export function buildContinuationUrl(
+  url: string,
+  cursor: string | null
+): string {
   if (!cursor) return url;
 
   const isAbsolute = /^[a-z][a-z\d+.-]*:/i.test(url);
@@ -116,7 +119,8 @@ export function createLiveDeliveryStream(
   options: LiveDeliveryStreamOptions
 ): LiveDeliveryStream {
   const storage = options.storage ?? getDefaultStorage();
-  const storageKey = options.storageKey ?? `live-delivery-cursor:${options.url}`;
+  const storageKey =
+    options.storageKey ?? `live-delivery-cursor:${options.url}`;
   const createEventSource =
     options.eventSourceFactory ??
     ((url: string) => new EventSource(url) as EventSourceLike);
@@ -128,8 +132,7 @@ export function createLiveDeliveryStream(
   const acknowledgedCursors = new Set<string>();
 
   const reportError = (reason: unknown) => {
-    const error =
-      reason instanceof Error ? reason : new Error(String(reason));
+    const error = reason instanceof Error ? reason : new Error(String(reason));
     state = { ...state, error: error.message };
     options.onError?.(error);
   };
@@ -182,22 +185,24 @@ export function createLiveDeliveryStream(
       }
       if (acknowledgedCursors.has(cursor)) return;
 
-      queue = queue.then(async () => {
-        if (stopped) return;
-        await options.onEvent({ cursor, data: message.data });
-        if (storage) storage.setItem(storageKey, cursor);
-        acknowledgedCursors.add(cursor);
-        state = {
-          ...state,
-          lastAcknowledgedCursor: cursor,
-          backoffMs: calculateBackoff(state.backoffMs, true),
-          error: null,
-        };
-      }).catch((error: unknown) => {
-        reportError(error);
-        currentSource.close();
-        scheduleReconnect();
-      });
+      queue = queue
+        .then(async () => {
+          if (stopped) return;
+          await options.onEvent({ cursor, data: message.data });
+          if (storage) storage.setItem(storageKey, cursor);
+          acknowledgedCursors.add(cursor);
+          state = {
+            ...state,
+            lastAcknowledgedCursor: cursor,
+            backoffMs: calculateBackoff(state.backoffMs, true),
+            error: null,
+          };
+        })
+        .catch((error: unknown) => {
+          reportError(error);
+          currentSource.close();
+          scheduleReconnect();
+        });
     };
 
     currentSource.onerror = () => {

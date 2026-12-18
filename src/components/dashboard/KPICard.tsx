@@ -1,6 +1,8 @@
 import React from 'react';
 import type { KPIConfidence } from '@/services/analytics';
+import { SkeletonMetricCard, SkeletonStatus } from '@/components/ui/skeleton';
 
+import { RouteLoadingState } from '@/components/ui/route-state';
 import MetricDefinitionTip from './MetricDefinitionTip';
 
 interface KPICardProps {
@@ -13,6 +15,7 @@ interface KPICardProps {
   actionLabel?: string;
   /** Precise definition of how the metric is computed (#1017). */
   definition?: string;
+  loading?: boolean;
 }
 
 const highlightMap: Record<string, string> = {
@@ -38,7 +41,20 @@ const KPICard: React.FC<KPICardProps> = ({
   onClick,
   actionLabel,
   definition,
+  loading,
 }) => {
+  if (loading) {
+    return (
+      <RouteLoadingState
+        title={title}
+        description={`Loading ${title} metrics`}
+        icon={
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
+        }
+      />
+    );
+  }
+
   const interactive = typeof onClick === 'function';
 
   return (

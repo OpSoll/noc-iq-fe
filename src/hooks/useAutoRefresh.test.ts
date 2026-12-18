@@ -109,3 +109,32 @@ describe('useAutoRefresh — visibility/interval lifecycle', () => {
     expect(result.current.isPolling).toBe(true);
   });
 });
+
+// #1137 — reset/edge paths beyond the visibility lifecycle
+describe('useAutoRefresh — reset and interval-change edges', () => {
+  afterEach(() => {
+    setVisibility('visible');
+  });
+
+  it('turns polling back off after the interval is reset to 0', () => {
+    const { result } = renderHook(() => useAutoRefresh(30_000));
+    expect(result.current.isPolling).toBe(true);
+
+    act(() => result.current.setIntervalMs(0));
+
+    expect(result.current.intervalMs).toBe(0);
+    expect(result.current.refetchInterval).toBe(false);
+    expect(result.current.isPolling).toBe(false);
+  });
+
+  it('keeps polling disabled while the tab is hidden even after re-selecting the same interval', () => {
+    const { result } = renderHook(() => useAutoRefresh(10_000));
+
+    act(() => setVisibility('hidden'));
+    act(() => result.current.setIntervalMs(10_000));
+
+    expect(result.current.isTabVisible).toBe(false);
+    expect(result.current.refetchInterval).toBe(false);
+    expect(result.current.intervalMs).toBe(10_000);
+  });
+});

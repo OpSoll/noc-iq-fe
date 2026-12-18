@@ -43,8 +43,7 @@ export function detectDuplicateRows(
   headers: string[],
   rows: string[][]
 ): DuplicateDetectionResult {
-  const idField =
-    DUPLICATE_ID_FIELDS.find((f) => headers.includes(f)) ?? null;
+  const idField = DUPLICATE_ID_FIELDS.find((f) => headers.includes(f)) ?? null;
   const timeIdx = headers.indexOf(DUPLICATE_TIME_FIELD);
   const idIdx = idField ? headers.indexOf(idField) : -1;
 

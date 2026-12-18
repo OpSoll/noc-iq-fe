@@ -28,7 +28,9 @@ function mapServerError(err: unknown): string {
   if (/VALIDATION_ERROR/i.test(message)) {
     // Backend may embed the field-level detail after a colon
     const detail = message.split(':')[1]?.trim();
-    return detail ? `Validation error: ${detail}` : 'One or more fields are invalid.';
+    return detail
+      ? `Validation error: ${detail}`
+      : 'One or more fields are invalid.';
   }
   if (/UNAUTHORIZED|403|401/i.test(message)) {
     return 'You do not have permission to create an outage.';

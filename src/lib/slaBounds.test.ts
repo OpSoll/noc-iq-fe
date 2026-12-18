@@ -61,7 +61,9 @@ describe('validateBound (#989)', () => {
   it('accepts values inside the range (inclusive)', () => {
     expect(validateBound('threshold_minutes', 1)).toBeNull();
     expect(validateBound('threshold_minutes', 60)).toBeNull();
-    expect(validateBound('threshold_minutes', SLA_BOUNDS.threshold_minutes.max)).toBeNull();
+    expect(
+      validateBound('threshold_minutes', SLA_BOUNDS.threshold_minutes.max)
+    ).toBeNull();
   });
 
   it('rejects a value below the minimum', () => {
@@ -81,9 +83,9 @@ describe('validateBound (#989)', () => {
 
   it('rejects non-finite values', () => {
     expect(validateBound('threshold_minutes', Number.NaN)).toMatch(/number/);
-    expect(validateBound('threshold_minutes', Number.POSITIVE_INFINITY)).toMatch(
-      /between|number/
-    );
+    expect(
+      validateBound('threshold_minutes', Number.POSITIVE_INFINITY)
+    ).toMatch(/between|number/);
   });
 });
 

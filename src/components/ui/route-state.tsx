@@ -104,14 +104,17 @@ function ActionButton({
 export function RouteLoadingState({
   title,
   description,
-}: Pick<BaseRouteStateProps, 'title' | 'description'>) {
+  icon,
+}: Pick<BaseRouteStateProps, 'title' | 'description' | 'icon'>) {
   return (
     <RouteStateContainer
       title={title}
       description={description}
       className="border-slate-200"
       icon={
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
+        icon ?? (
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700" />
+        )
       }
     >
       <div className="mt-4">
@@ -156,6 +159,18 @@ export function RouteEmptyState({
 /*                               Error State                                  */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Displays a route-level error with optional primary and secondary actions.
+ * Pass a required `title` and `description`; each optional action has a
+ * `label`, `onClick`, and optional `icon` and `variant`.
+ *
+ * @example
+ * <RouteErrorState
+ *   title="Unable to load"
+ *   description="Please try again."
+ *   primaryAction={{ label: 'Retry', onClick: retry }}
+ * />
+ */
 export function RouteErrorState({
   title,
   description,

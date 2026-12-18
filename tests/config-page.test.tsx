@@ -124,7 +124,9 @@ describe('SLA config page', () => {
     expect(
       screen.queryByText('SLA configuration saved successfully.')
     ).not.toBeInTheDocument();
-    expect(screen.queryByTestId('sla-config-last-saved')).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId('sla-config-last-saved')
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
 

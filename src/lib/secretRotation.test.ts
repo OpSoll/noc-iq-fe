@@ -136,27 +136,27 @@ describe('describeGraceWindowRemaining', () => {
   const now = new Date('2026-01-15T10:00:00.000Z');
 
   it('reports hours and minutes for a multi-hour window', () => {
-    expect(
-      describeGraceWindowRemaining('2026-01-15T12:30:00.000Z', now)
-    ).toBe('2h 30m remaining');
+    expect(describeGraceWindowRemaining('2026-01-15T12:30:00.000Z', now)).toBe(
+      '2h 30m remaining'
+    );
   });
 
   it('reports minutes for a sub-hour window', () => {
-    expect(
-      describeGraceWindowRemaining('2026-01-15T10:20:00.000Z', now)
-    ).toBe('20m remaining');
+    expect(describeGraceWindowRemaining('2026-01-15T10:20:00.000Z', now)).toBe(
+      '20m remaining'
+    );
   });
 
   it('reports a sub-minute window', () => {
-    expect(
-      describeGraceWindowRemaining('2026-01-15T10:00:30.000Z', now)
-    ).toBe('Less than a minute remaining');
+    expect(describeGraceWindowRemaining('2026-01-15T10:00:30.000Z', now)).toBe(
+      'Less than a minute remaining'
+    );
   });
 
   it('reports an expired window', () => {
-    expect(
-      describeGraceWindowRemaining('2026-01-15T09:00:00.000Z', now)
-    ).toBe('Grace window has ended');
+    expect(describeGraceWindowRemaining('2026-01-15T09:00:00.000Z', now)).toBe(
+      'Grace window has ended'
+    );
   });
 
   it('returns null when there is no expiry', () => {

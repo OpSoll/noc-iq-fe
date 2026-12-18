@@ -26,11 +26,11 @@ export const api = axios.create({
 
 **Interceptors**
 
-| Interceptor | Direction | Purpose |
-|---|---|---|
-| Request interceptor | Outgoing | Attaches `Authorization: Bearer <token>` and `X-Correlation-ID` headers |
-| Response interceptor (success) | Incoming | Emits a `networkEvents.emit(true)` signal to mark the app as online |
-| Response interceptor (error) | Incoming | Handles 401 refresh retry, network errors, and error normalisation |
+| Interceptor                    | Direction | Purpose                                                                 |
+| ------------------------------ | --------- | ----------------------------------------------------------------------- |
+| Request interceptor            | Outgoing  | Attaches `Authorization: Bearer <token>` and `X-Correlation-ID` headers |
+| Response interceptor (success) | Incoming  | Emits a `networkEvents.emit(true)` signal to mark the app as online     |
+| Response interceptor (error)   | Incoming  | Handles 401 refresh retry, network errors, and error normalisation      |
 
 All requests pass through `normalizeApiError`, which maps HTTP status codes to one of four typed kinds: `auth`, `validation`, `not_found`, or `unknown`.
 
@@ -42,9 +42,9 @@ All requests pass through `normalizeApiError`, which maps HTTP status codes to o
 
 Tokens are stored in `localStorage` under two fixed keys:
 
-| Key | Constant | Value |
-|---|---|---|
-| `noc_access_token` | `TOKEN_KEY` | Short-lived JWT sent on every request |
+| Key                 | Constant      | Value                                              |
+| ------------------- | ------------- | -------------------------------------------------- |
+| `noc_access_token`  | `TOKEN_KEY`   | Short-lived JWT sent on every request              |
 | `noc_refresh_token` | `REFRESH_KEY` | Long-lived token used to obtain a new access token |
 
 Helper functions — `getAccessToken`, `getRefreshToken`, `setTokens`, `clearTokens` — are exported from `src/lib/api.ts` for use across the codebase.
@@ -71,21 +71,21 @@ This flow is tested in `src/lib/api.test.ts` (see issue #1185).
 
 All routes use the Next.js App Router under `src/app/`.
 
-| Route | File | Component / Page | Access |
-|---|---|---|---|
-| `/` | `src/app/page.tsx` | `SLADashboardView` | Authenticated |
-| `/outages` | `src/app/outages/page.tsx` | `OutagesPageClient` (via Suspense) | Authenticated |
-| `/outages/[id]` | `src/app/outages/[id]/page.tsx` | Outage detail view | Authenticated |
-| `/outages/new` | `src/app/outages/new/page.tsx` | New outage form (client component) | Authenticated |
-| `/payments` | `src/app/payments/page.tsx` | `PaymentsView` | Authenticated |
-| `/config` | `src/app/config/page.tsx` | Config settings page (client component) | Authenticated |
-| `/setting` | `src/app/setting/page.tsx` | User/account settings (client component) | Authenticated |
-| `/login` | `src/app/login/page.tsx` | Login form (client component) | Public |
-| `/register` | `src/app/register/page.tsx` | Registration form (client component) | Public |
-| `/(auth)/logic` | `src/app/(auth)/logic/page.tsx` | Auth callback / token-exchange logic | Public |
-| `/bulk-import` | `src/app/bulk-import/page.tsx` | Bulk import upload page | Authenticated |
-| `/webhooks` | `src/app/webhooks/page.tsx` | Webhook management | Authenticated |
-| `/admin/error-budget` | `src/app/admin/error-budget/page.tsx` | Admin error-budget view | Admin |
-| `/admin/wave5` | `src/app/admin/wave5/page.tsx` | Wave 5 admin dashboard | Admin |
+| Route                 | File                                  | Component / Page                         | Access        |
+| --------------------- | ------------------------------------- | ---------------------------------------- | ------------- |
+| `/`                   | `src/app/page.tsx`                    | `SLADashboardView`                       | Authenticated |
+| `/outages`            | `src/app/outages/page.tsx`            | `OutagesPageClient` (via Suspense)       | Authenticated |
+| `/outages/[id]`       | `src/app/outages/[id]/page.tsx`       | Outage detail view                       | Authenticated |
+| `/outages/new`        | `src/app/outages/new/page.tsx`        | New outage form (client component)       | Authenticated |
+| `/payments`           | `src/app/payments/page.tsx`           | `PaymentsView`                           | Authenticated |
+| `/config`             | `src/app/config/page.tsx`             | Config settings page (client component)  | Authenticated |
+| `/setting`            | `src/app/setting/page.tsx`            | User/account settings (client component) | Authenticated |
+| `/login`              | `src/app/login/page.tsx`              | Login form (client component)            | Public        |
+| `/register`           | `src/app/register/page.tsx`           | Registration form (client component)     | Public        |
+| `/(auth)/logic`       | `src/app/(auth)/logic/page.tsx`       | Auth callback / token-exchange logic     | Public        |
+| `/bulk-import`        | `src/app/bulk-import/page.tsx`        | Bulk import upload page                  | Authenticated |
+| `/webhooks`           | `src/app/webhooks/page.tsx`           | Webhook management                       | Authenticated |
+| `/admin/error-budget` | `src/app/admin/error-budget/page.tsx` | Admin error-budget view                  | Admin         |
+| `/admin/wave5`        | `src/app/admin/wave5/page.tsx`        | Wave 5 admin dashboard                   | Admin         |
 
 All authenticated routes rely on the token presence in `localStorage`; unauthenticated requests are caught by the 401 interceptor described in Section 2.

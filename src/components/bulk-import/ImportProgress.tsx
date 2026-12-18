@@ -5,12 +5,7 @@
 'use client';
 
 export type ImportProgressPhase =
-  | 'idle'
-  | 'uploading'
-  | 'processing'
-  | 'success'
-  | 'error'
-  | 'cancelled';
+  'idle' | 'uploading' | 'processing' | 'success' | 'error' | 'cancelled';
 
 export interface ImportProgressState {
   phase: ImportProgressPhase;
@@ -56,8 +51,7 @@ export function ImportProgress({
     return null;
   }
 
-  const isActive =
-    state.phase === 'uploading' || state.phase === 'processing';
+  const isActive = state.phase === 'uploading' || state.phase === 'processing';
   const isDone =
     state.phase === 'success' ||
     state.phase === 'error' ||
@@ -94,11 +88,20 @@ export function ImportProgress({
             >
               <div
                 className="h-full rounded-full bg-blue-600 transition-all duration-200"
-                style={{ width: `${Math.min(100, Math.max(0, state.percent))}%` }}
+                style={{
+                  width: `${Math.min(100, Math.max(0, state.percent))}%`,
+                }}
               />
             </div>
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span data-testid="import-progress-percent">{state.percent}%</span>
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="flex items-center justify-between text-sm text-gray-600"
+            >
+              <span data-testid="import-progress-percent">
+                {state.percent}%
+              </span>
               <span data-testid="import-progress-counts">
                 {formatProgressLabel(state)}
               </span>

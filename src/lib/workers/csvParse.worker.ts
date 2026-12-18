@@ -36,10 +36,10 @@ export type CsvWorkerOutMessage =
   | { type: 'done'; id: string; headers: string[]; totalRows: number }
   | { type: 'error'; id: string; message: string };
 
-/** Minimal typed view of the worker global this file needs. */
 declare const self: {
-  postMessage(message: CsvWorkerOutMessage): void;
-  onmessage: ((event: MessageEvent<CsvWorkerInMessage>) => void) | null;
+  postMessage: (msg: CsvWorkerOutMessage) => void;
+  onmessage:
+    ((event: MessageEvent<CsvWorkerInMessage>) => void | Promise<void>) | null;
 };
 
 const cancelledIds = new Set<string>();

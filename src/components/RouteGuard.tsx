@@ -56,9 +56,23 @@ export default function RouteGuard({
     );
   }
 
-  // Unauthenticated on a protected route — redirect in progress, render nothing
+  // Unauthenticated on a protected route — redirect in progress, show a clear sign-in CTA
   if (state === 'unauthenticated' && !isPublic) {
-    return null;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
+        <p className="text-lg font-semibold text-slate-800">Sign in required</p>
+        <p className="max-w-md text-sm text-slate-500">
+          Your session has expired or you are not signed in. Please sign in to
+          continue.
+        </p>
+        <Link
+          href="/login"
+          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+        >
+          Go to sign in
+        </Link>
+      </div>
+    );
   }
 
   // Role-based capability check

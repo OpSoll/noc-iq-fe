@@ -11,7 +11,11 @@ const STALE_MS = 30 * 60 * 1000;
 // #1195 — Stale threshold for freshness indicator tests and #1194 — visual distinction
 export const STALE_THRESHOLD_MS = 5 * 60 * 1000;
 
-function classifyAge(ageMs: number): { label: string; color: string; bannerStyle?: React.CSSProperties } {
+function classifyAge(ageMs: number): {
+  label: string;
+  color: string;
+  bannerStyle?: React.CSSProperties;
+} {
   if (ageMs < FRESH_MS) {
     return { label: 'Fresh', color: 'bg-green-100 text-green-800' };
   }
@@ -19,7 +23,10 @@ function classifyAge(ageMs: number): { label: string; color: string; bannerStyle
     return {
       label: 'Stale',
       color: 'bg-yellow-100 text-yellow-800',
-      bannerStyle: { border: '1px solid #f59e0b', boxShadow: '0 0 0 2px #fde68a' },
+      bannerStyle: {
+        border: '1px solid #f59e0b',
+        boxShadow: '0 0 0 2px #fde68a',
+      },
     };
   }
   return { label: 'Expired', color: 'bg-red-100 text-red-800' };

@@ -45,7 +45,10 @@ describe('TxErrorExplainer', () => {
     render(<TxErrorExplainer error="tx_bad_auth" />);
 
     const link = screen.getByRole('link');
-    expect(link).toHaveAttribute('href', expect.stringContaining('stellar.org'));
+    expect(link).toHaveAttribute(
+      'href',
+      expect.stringContaining('stellar.org')
+    );
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
   });

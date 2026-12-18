@@ -125,7 +125,11 @@ describe('liveDeliveryStream', () => {
       latencyMs: 10,
       attempt: 1,
     };
-    const second = { ...first, id: 'delivery-2', timestamp: '2026-01-01T00:00:00Z' };
+    const second = {
+      ...first,
+      id: 'delivery-2',
+      timestamp: '2026-01-01T00:00:00Z',
+    };
     const state = addDeliveryEntry(
       addDeliveryEntry(createStreamState(), first),
       second
@@ -139,8 +143,8 @@ describe('liveDeliveryStream', () => {
   });
 
   it('adds a continuation cursor without dropping existing parameters', () => {
-    expect(buildContinuationUrl('https://api.example/events?keep=1', 'a b')).toBe(
-      'https://api.example/events?keep=1&after=a+b'
-    );
+    expect(
+      buildContinuationUrl('https://api.example/events?keep=1', 'a b')
+    ).toBe('https://api.example/events?keep=1&after=a+b');
   });
 });

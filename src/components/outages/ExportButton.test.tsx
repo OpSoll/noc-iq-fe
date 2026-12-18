@@ -16,9 +16,8 @@ import { downloadJson, downloadText } from '@/lib/urlSyncAndExport';
 import { useUIStore } from '@/store/uiStore';
 
 vi.mock('@/lib/urlSyncAndExport', async (importOriginal) => {
-  const actual = await importOriginal<
-    typeof import('@/lib/urlSyncAndExport')
-  >();
+  const actual =
+    await importOriginal<typeof import('@/lib/urlSyncAndExport')>();
   return { ...actual, downloadText: vi.fn(), downloadJson: vi.fn() };
 });
 
@@ -96,9 +95,7 @@ describe('toExportFile', () => {
   });
 
   it('honours a custom base name', () => {
-    expect(toExportFile('csv', ROWS, 'filtered').filename).toBe(
-      'filtered.csv'
-    );
+    expect(toExportFile('csv', ROWS, 'filtered').filename).toBe('filtered.csv');
   });
 
   it('builds a JSON file carrying the same fields', () => {

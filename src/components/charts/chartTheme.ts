@@ -163,9 +163,7 @@ function linearize(channel8: number): number {
  */
 export function relativeLuminance(hex: string): number {
   const [r, g, b] = hexToRgb(hex);
-  return (
-    0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b)
-  );
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
 }
 
 /**

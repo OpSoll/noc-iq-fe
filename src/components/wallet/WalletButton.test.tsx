@@ -5,10 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WalletButton } from '@/components/wallet/WalletButton';
 import { ToastProvider } from '@/components/ui/toast';
 import { useWalletStore } from '@/store/walletStore';
-import {
-  WALLET_SESSION_KEYS,
-  saveWalletSession,
-} from '@/lib/walletSession';
+import { WALLET_SESSION_KEYS, saveWalletSession } from '@/lib/walletSession';
 
 const mocks = vi.hoisted(() => ({
   isConnected: vi.fn(),
@@ -80,9 +77,7 @@ describe('WalletButton disconnect', () => {
     });
     await user.click(disconnect);
 
-    await waitFor(() =>
-      expect(useWalletStore.getState().publicKey).toBeNull()
-    );
+    await waitFor(() => expect(useWalletStore.getState().publicKey).toBeNull());
     expect(useWalletStore.getState().passphrase).toBeNull();
     expect(useWalletStore.getState().network).toBeNull();
     // The connect affordance is available again.

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { formatOutageDuration } from "@/lib/outagesDurationAndExport";
-import { Clock } from "lucide-react";
+import React, { useEffect, useState } from 'react';
+import { formatOutageDuration } from '@/lib/outagesDurationAndExport';
+import { Clock } from 'lucide-react';
 
 interface OutageDurationCounterProps {
   detectedAt: string | Date | null | undefined;
@@ -18,12 +18,12 @@ interface OutageDurationCounterProps {
  */
 export function OutageDurationCounter({
   detectedAt,
-  status = "open",
-  className = "",
+  status = 'open',
+  className = '',
 }: OutageDurationCounterProps) {
   const [currentDate, setCurrentDate] = useState(() => new Date());
 
-  const isResolved = status === "resolved" || status === "closed";
+  const isResolved = status === 'resolved' || status === 'closed';
 
   useEffect(() => {
     if (isResolved || !detectedAt) return;
@@ -40,12 +40,15 @@ export function OutageDurationCounter({
     return null;
   }
 
-  const { text, isOverFourHours } = formatOutageDuration(detectedAt, currentDate);
+  const { text, isOverFourHours } = formatOutageDuration(
+    detectedAt,
+    currentDate
+  );
 
   return (
     <div
       className={`inline-flex items-center gap-1.5 text-xs font-medium ${
-        isOverFourHours ? "text-red-600 font-semibold" : "text-amber-700"
+        isOverFourHours ? 'text-red-600 font-semibold' : 'text-amber-700'
       } ${className}`}
       data-testid="outage-duration-counter"
       data-over-four-hours={isOverFourHours}

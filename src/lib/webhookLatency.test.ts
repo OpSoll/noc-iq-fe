@@ -136,9 +136,30 @@ describe('aggregateLatencyByDay', () => {
 
 describe('toLatencyWindow', () => {
   const samples = [
-    { date: '2026-01-11', averageMs: 1, p95Ms: 1, maxMs: 1, count: 1, isSpike: false },
-    { date: '2026-01-12', averageMs: 2, p95Ms: 2, maxMs: 2, count: 1, isSpike: false },
-    { date: '2026-01-13', averageMs: 3, p95Ms: 3, maxMs: 3, count: 1, isSpike: false },
+    {
+      date: '2026-01-11',
+      averageMs: 1,
+      p95Ms: 1,
+      maxMs: 1,
+      count: 1,
+      isSpike: false,
+    },
+    {
+      date: '2026-01-12',
+      averageMs: 2,
+      p95Ms: 2,
+      maxMs: 2,
+      count: 1,
+      isSpike: false,
+    },
+    {
+      date: '2026-01-13',
+      averageMs: 3,
+      p95Ms: 3,
+      maxMs: 3,
+      count: 1,
+      isSpike: false,
+    },
   ];
 
   it('keeps the most recent days', () => {
@@ -159,8 +180,22 @@ describe('toLatencyWindow', () => {
 
 describe('buildLatencyPlot', () => {
   const samples = [
-    { date: '2026-01-13', averageMs: 100, p95Ms: 100, maxMs: 100, count: 1, isSpike: false },
-    { date: '2026-01-14', averageMs: 2000, p95Ms: 2000, maxMs: 2000, count: 1, isSpike: true },
+    {
+      date: '2026-01-13',
+      averageMs: 100,
+      p95Ms: 100,
+      maxMs: 100,
+      count: 1,
+      isSpike: false,
+    },
+    {
+      date: '2026-01-14',
+      averageMs: 2000,
+      p95Ms: 2000,
+      maxMs: 2000,
+      count: 1,
+      isSpike: true,
+    },
   ];
 
   it('places one point per sample', () => {
@@ -187,7 +222,14 @@ describe('buildLatencyPlot', () => {
   it('does not divide by zero with no samples or a zero peak', () => {
     expect(() => buildLatencyPlot([])).not.toThrow();
     const zero = buildLatencyPlot([
-      { date: '2026-01-13', averageMs: 0, p95Ms: 0, maxMs: 0, count: 1, isSpike: false },
+      {
+        date: '2026-01-13',
+        averageMs: 0,
+        p95Ms: 0,
+        maxMs: 0,
+        count: 1,
+        isSpike: false,
+      },
     ]);
     expect(zero.maxMs).toBeGreaterThan(0);
     expect(Number.isFinite(zero.points[0].y)).toBe(true);
@@ -206,8 +248,22 @@ describe('summarizeLatency', () => {
 
   it('reports the peak day and the spike count', () => {
     const summary = summarizeLatency([
-      { date: '2026-01-13', averageMs: 100, p95Ms: 100, maxMs: 100, count: 2, isSpike: false },
-      { date: '2026-01-14', averageMs: 2000, p95Ms: 2000, maxMs: 2000, count: 3, isSpike: true },
+      {
+        date: '2026-01-13',
+        averageMs: 100,
+        p95Ms: 100,
+        maxMs: 100,
+        count: 2,
+        isSpike: false,
+      },
+      {
+        date: '2026-01-14',
+        averageMs: 2000,
+        p95Ms: 2000,
+        maxMs: 2000,
+        count: 3,
+        isSpike: true,
+      },
     ]);
     expect(summary).toContain('2 days of data across 5 dispatches');
     expect(summary).toContain('Peak daily average 2000ms on 2026-01-14');
@@ -216,14 +272,28 @@ describe('summarizeLatency', () => {
 
   it('omits the spike sentence when nothing spiked', () => {
     const summary = summarizeLatency([
-      { date: '2026-01-13', averageMs: 100, p95Ms: 100, maxMs: 100, count: 1, isSpike: false },
+      {
+        date: '2026-01-13',
+        averageMs: 100,
+        p95Ms: 100,
+        maxMs: 100,
+        count: 1,
+        isSpike: false,
+      },
     ]);
     expect(summary).not.toContain('exceeded');
   });
 
   it('uses singular wording for a single day', () => {
     const summary = summarizeLatency([
-      { date: '2026-01-13', averageMs: 100, p95Ms: 100, maxMs: 100, count: 1, isSpike: false },
+      {
+        date: '2026-01-13',
+        averageMs: 100,
+        p95Ms: 100,
+        maxMs: 100,
+        count: 1,
+        isSpike: false,
+      },
     ]);
     expect(summary).toContain('1 day of data across 1 dispatch');
   });

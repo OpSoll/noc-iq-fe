@@ -6,12 +6,11 @@ import { Settings } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
-import {
-  RouteErrorState,
-  RouteLoadingState,
-} from '@/components/ui/route-state';
+import { RouteErrorState } from '@/components/ui/route-state';
+import { Skeleton, SkeletonStatus } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/toast';
 import { api } from '@/lib/api';
+import { formatSlaAmount, formatSlaMinutes } from '@/lib/formatSlaValue';
 import {
   getBoundsHint,
   SLA_BOUNDS,
@@ -126,6 +125,20 @@ export default function SlaConfigPage() {
 
   // #989: inline errors for out-of-range values, shown per field.
   const boundErrors = validateSlaConfig(formData);
+  const firstBoundError = Object.values(boundErrors)[0];
+  const isFormDirty = Boolean(
+    editingConfig &&
+    (formData.threshold_minutes !== editingConfig.threshold_minutes ||
+      formData.penalty_per_minute !== editingConfig.penalty_per_minute ||
+      formData.reward_base !== editingConfig.reward_base)
+  );
+  const saveDisabledReason = isSaving
+    ? 'Saving changes…'
+    : firstBoundError
+      ? firstBoundError
+      : editingConfig && !isFormDirty
+        ? 'No changes made yet.'
+        : null;
 
   useEffect(() => {
     void fetchConfigs();
@@ -238,10 +251,30 @@ export default function SlaConfigPage() {
 
   if (loading) {
     return (
-      <RouteLoadingState
-        title="Loading SLA configuration"
-        description="Fetching the latest severity thresholds and payout settings."
-      />
+      <div className="container mx-auto max-w-5xl px-4 py-8">
+        <SkeletonStatus label="Loading SLA configuration">
+          <Skeleton className="mb-6 h-9 w-72" aria-hidden="true" />
+          <Card>
+            <CardHeader>
+              <Skeleton className="h-6 w-64" aria-hidden="true" />
+            </CardHeader>
+            <CardContent className="space-y-3" aria-hidden="true">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="grid grid-cols-5 items-center gap-4 border-b py-3 last:border-b-0"
+                >
+                  <Skeleton className="h-6 w-20" />
+                  <Skeleton className="h-5 w-16" />
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="h-5 w-24" />
+                  <Skeleton className="ml-auto h-5 w-12" />
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        </SkeletonStatus>
+      </div>
     );
   }
 
@@ -303,12 +336,14 @@ export default function SlaConfigPage() {
                         {config.severity}
                       </Badge>
                     </td>
-                    <td className="p-3">{config.threshold_minutes}</td>
+                    <td className="p-3">
+                      {formatSlaMinutes(config.threshold_minutes)}
+                    </td>
                     <td className="p-3 font-medium text-emerald-600">
-                      {config.reward_base}
+                      {formatSlaAmount(config.reward_base)}
                     </td>
                     <td className="p-3 font-medium text-red-600">
-                      {config.penalty_per_minute}
+                      {formatSlaAmount(config.penalty_per_minute)}
                     </td>
                     <td className="p-3 text-right">
                       <button
@@ -398,12 +433,25 @@ export default function SlaConfigPage() {
               </button>
               <button
                 onClick={handleSave}
-                disabled={isSaving}
-                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                disabled={Boolean(saveDisabledReason)}
+                title={saveDisabledReason ?? undefined}
+                aria-describedby={
+                  saveDisabledReason ? 'sla-save-disabled-reason' : undefined
+                }
+                className="rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
             </div>
+            {saveDisabledReason && !isSaving ? (
+              <p
+                id="sla-save-disabled-reason"
+                data-testid="sla-save-disabled-reason"
+                className="mt-2 text-right text-xs text-muted-foreground"
+              >
+                {saveDisabledReason}
+              </p>
+            ) : null}
           </div>
         </div>
       ) : null}

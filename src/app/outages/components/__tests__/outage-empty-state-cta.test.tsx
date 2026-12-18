@@ -64,6 +64,8 @@ describe('outage empty-state CTA (#949)', () => {
     expect(
       screen.queryByRole('button', { name: 'Log an outage' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Clear Search' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Clear Search' })
+    ).toBeInTheDocument();
   });
 });

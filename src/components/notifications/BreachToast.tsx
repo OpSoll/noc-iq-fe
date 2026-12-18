@@ -293,8 +293,7 @@ export function BreachToast() {
   }, [configQuery.data]);
 
   const breaches = useMemo(
-    () =>
-      collectBreachEvents(outagesQuery.data?.items ?? [], thresholds, now),
+    () => collectBreachEvents(outagesQuery.data?.items ?? [], thresholds, now),
     [outagesQuery.data, thresholds, now]
   );
 

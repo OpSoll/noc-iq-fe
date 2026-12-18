@@ -51,13 +51,10 @@ vi.mock('@/services/paymentService', () => ({
 }));
 
 vi.mock('@/hooks/useUrlSync', () => ({
-  useUrlSync: (defaults: Record<string, unknown>) => {
+  useUrlSync: (defaults: Record<string, string>) => {
     const [state, setState] = React.useState(defaults);
-    const setUrlState = (patch: Record<string, unknown>) =>
-      setState((prev: Record<string, unknown>) => ({
-        ...prev,
-        ...patch,
-      }));
+    const setUrlState = (patch: Partial<Record<string, string>>) =>
+      setState((prev: Record<string, string>) => ({ ...prev, ...patch }));
     return [state, setUrlState];
   },
 }));

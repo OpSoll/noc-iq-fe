@@ -46,10 +46,8 @@ export function saveWalletSession(session: {
     storage.setItem('noc_wallet_public_key', session.publicKey);
     if (session.passphrase)
       storage.setItem('noc_wallet_passphrase', session.passphrase);
-    if (session.network)
-      storage.setItem('noc_wallet_network', session.network);
-    if (session.secret)
-      storage.setItem('noc_wallet_secret', session.secret);
+    if (session.network) storage.setItem('noc_wallet_network', session.network);
+    if (session.secret) storage.setItem('noc_wallet_secret', session.secret);
     storage.setItem(
       'noc_wallet_connected_at',
       session.connectedAt ?? new Date().toISOString()

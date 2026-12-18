@@ -1,18 +1,18 @@
 [
   {
-    "number": 413,
-    "title": "Dashboard: Add keyboard focus trap and ARIA labels to SLA SVG charts"
+    "number": 1137,
+    "title": "Add edge-case tests for useAutoRefresh hook"
   },
   {
-    "number": 412,
-    "title": "Dashboard: Add quick-preset date range selector buttons in SLADashboardView"
+    "number": 1136,
+    "title": "Add edge-case tests for useUrlSync hook"
   },
   {
-    "number": 411,
-    "title": "SLA Config: Add dirty form state confirmation before closing edit dialog"
+    "number": 1135,
+    "title": "Add edge-case tests for useMutationToast hook"
   },
   {
-    "number": 410,
-    "title": "Outages: Add resolution preview step in ResolveOutageModal"
+    "number": 1134,
+    "title": "Add edge-case tests for useSession hook"
   }
 ]

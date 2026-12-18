@@ -34,9 +34,7 @@ const jobs: ImportHistoryJob[] = [
 
 describe('ImportHistoryDrawer (#635)', () => {
   it('lists past import jobs with date, file, counts, and status', () => {
-    render(
-      <ImportHistoryDrawer isOpen onClose={() => {}} jobs={jobs} />,
-    );
+    render(<ImportHistoryDrawer isOpen onClose={() => {}} jobs={jobs} />);
     expect(screen.getByTestId('import-history-drawer')).toBeTruthy();
     expect(screen.getByText('outages-jan.csv')).toBeTruthy();
     expect(screen.getByText('failed.csv')).toBeTruthy();
@@ -53,7 +51,7 @@ describe('ImportHistoryDrawer (#635)', () => {
         onClose={() => {}}
         jobs={jobs}
         onRerun={onRerun}
-      />,
+      />
     );
     const rerunButtons = screen.getAllByRole('button', { name: /re-run/i });
     expect(rerunButtons.length).toBeGreaterThan(0);

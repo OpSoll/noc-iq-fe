@@ -42,13 +42,19 @@ export function AuditLogViewer({
         <option value="payment">Payment</option>
         <option value="outage">Outage</option>
       </select>
-      <ul className="space-y-1">
-        {visible.map((e) => (
-          <li key={e.id}>
-            {e.occurredAt}: {e.message}
-          </li>
-        ))}
-      </ul>
+      {visible.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No audit log entries found.
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {visible.map((e) => (
+            <li key={e.id}>
+              {e.occurredAt}: {e.message}
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

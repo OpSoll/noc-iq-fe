@@ -1,6 +1,7 @@
 import axios, { type AxiosRequestConfig } from 'axios';
 import { getCorrelationId } from '@/lib/telemetry/tracer';
 import { networkEvents } from '@/lib/network-events';
+import { env } from '@/lib/config/env';
 
 export const TOKEN_KEY = 'noc_access_token';
 export const REFRESH_KEY = 'noc_refresh_token';
@@ -25,11 +26,12 @@ export function clearTokens(): void {
   localStorage.removeItem(REFRESH_KEY);
 }
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000/api/v1';
+const API_BASE_URL = env.API_BASE_URL;
 
 if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
-  console.warn('[API] NEXT_PUBLIC_API_BASE_URL is not set — API calls will fail. Check your .env.local file.');
+  console.warn(
+    '[API] NEXT_PUBLIC_API_BASE_URL is not set — API calls will fail. Check your .env.local file.'
+  );
 }
 
 export const api = axios.create({

@@ -160,7 +160,9 @@ describe('stale replay deliveries', () => {
     });
     expect(message).toContain('no longer exists');
     expect(message).toContain('removed');
-    expect(getReplayStatusMessage(new Error('boom'))).toContain('still available');
+    expect(getReplayStatusMessage(new Error('boom'))).toContain(
+      'still available'
+    );
   });
 
   it('removes only the stale delivery rows', () => {

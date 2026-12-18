@@ -3,11 +3,15 @@ import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi } from 'vitest';
 
 import DisbursementHistoryTable from '@/components/payments/DisbursementHistoryTable';
-import { DISBURSEMENT_COLUMNS, type DisbursementRow } from '@/lib/disbursements';
+import {
+  DISBURSEMENT_COLUMNS,
+  type DisbursementRow,
+} from '@/lib/disbursements';
 import type { Payment } from '@/types/payment';
 
 const RECIPIENT_A = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
-const RECIPIENT_B = 'GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBH';
+const RECIPIENT_B =
+  'GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBH';
 const TX_A = 'a'.repeat(64);
 const TX_B = 'b'.repeat(64);
 
@@ -93,9 +97,7 @@ describe('DisbursementHistoryTable', () => {
     renderTable();
 
     const firstRow = screen.getAllByTestId('disbursement-row')[0];
-    expect(
-      within(firstRow).getByTitle(RECIPIENT_A)
-    ).toHaveTextContent('…');
+    expect(within(firstRow).getByTitle(RECIPIENT_A)).toHaveTextContent('…');
     expect(within(firstRow).getByTitle(TX_A)).not.toHaveTextContent(TX_A);
   });
 
@@ -119,7 +121,10 @@ describe('DisbursementHistoryTable', () => {
     const user = userEvent.setup();
     renderTable();
 
-    await user.type(screen.getByTestId('disbursement-search'), TX_B.slice(0, 20));
+    await user.type(
+      screen.getByTestId('disbursement-search'),
+      TX_B.slice(0, 20)
+    );
 
     const rows = screen.getAllByTestId('disbursement-row');
     expect(rows).toHaveLength(1);
@@ -168,9 +173,7 @@ describe('DisbursementHistoryTable', () => {
   });
 
   it('shows an empty state with no payments at all', () => {
-    render(
-      <DisbursementHistoryTable payments={[]} />
-    );
+    render(<DisbursementHistoryTable payments={[]} />);
     expect(
       screen.getByText('No disbursements recorded yet.')
     ).toBeInTheDocument();

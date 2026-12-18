@@ -11,7 +11,7 @@
  * @returns true if the hash is exactly 64 hexadecimal characters, false otherwise
  */
 export function isValidStellarTxHash(hash: string | null | undefined): boolean {
-  if (!hash || typeof hash !== "string") {
+  if (!hash || typeof hash !== 'string') {
     return false;
   }
   return /^[a-fA-F0-9]{64}$/.test(hash.trim());
@@ -27,8 +27,9 @@ export function isValidStellarTxHash(hash: string | null | undefined): boolean {
  */
 export function getStellarExpertTxUrl(
   hash: string,
-  network: "testnet" | "public" | "mainnet" = "testnet",
+  network: 'testnet' | 'public' | 'mainnet' = 'testnet'
 ): string {
-  const net = network === "mainnet" || network === "public" ? "public" : "testnet";
+  const net =
+    network === 'mainnet' || network === 'public' ? 'public' : 'testnet';
   return `https://stellar.expert/explorer/${net}/tx/${hash.trim()}`;
 }

@@ -60,9 +60,9 @@ describe('getDeliveryHttpStatus', () => {
   });
 
   it('categorises by status class', () => {
-    expect(getDeliveryHttpStatus(delivery({ response_code: 200 })).category).toBe(
-      'success'
-    );
+    expect(
+      getDeliveryHttpStatus(delivery({ response_code: 200 })).category
+    ).toBe('success');
     expect(
       getDeliveryHttpStatus(delivery({ response_code: 404 })).category
     ).toBe('client_error');
@@ -95,12 +95,18 @@ describe('getDeliveryAttemptCount', () => {
   });
 
   it('reads a stringified attempt count', () => {
-    expect(getDeliveryAttemptCount(delivery({ attempts: '9' } as never))).toBe(9);
+    expect(getDeliveryAttemptCount(delivery({ attempts: '9' } as never))).toBe(
+      9
+    );
   });
 
   it('ignores a malformed attempt count', () => {
-    expect(getDeliveryAttemptCount(delivery({ attempts: 'x' } as never))).toBe(1);
-    expect(getDeliveryAttemptCount(delivery({ attempts: -3 } as never))).toBe(0);
+    expect(getDeliveryAttemptCount(delivery({ attempts: 'x' } as never))).toBe(
+      1
+    );
+    expect(getDeliveryAttemptCount(delivery({ attempts: -3 } as never))).toBe(
+      0
+    );
   });
 });
 
@@ -112,12 +118,16 @@ describe('getDeliveryLatencyMs', () => {
   });
 
   it('reads a stringified latency', () => {
-    expect(getDeliveryLatencyMs(delivery({ latency_ms: '80' } as never))).toBe(80);
+    expect(getDeliveryLatencyMs(delivery({ latency_ms: '80' } as never))).toBe(
+      80
+    );
   });
 
   it('returns null when no latency was recorded', () => {
     expect(getDeliveryLatencyMs(delivery())).toBeNull();
-    expect(getDeliveryLatencyMs(delivery({ latency_ms: 'abc' } as never))).toBeNull();
+    expect(
+      getDeliveryLatencyMs(delivery({ latency_ms: 'abc' } as never))
+    ).toBeNull();
   });
 });
 
@@ -147,7 +157,10 @@ describe('getDeliveryHeaders', () => {
           'X-Signature': 'sig',
           'X-Safe': 'ok',
         },
-        response_headers: { 'Set-Cookie': 'a=b', 'Content-Type': 'application/json' },
+        response_headers: {
+          'Set-Cookie': 'a=b',
+          'Content-Type': 'application/json',
+        },
       } as never)
     );
 

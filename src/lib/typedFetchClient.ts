@@ -1,6 +1,8 @@
 // Closes #336: typed fetch-based client (opt-in alternative to axios)
 // Closes #236: cache shape validation + self-heal for corrupted entries
 
+import { resolveApiBaseUrl } from '@/lib/config/env';
+
 export interface FetchClientOptions extends RequestInit {
   baseUrl?: string;
 }
@@ -9,11 +11,7 @@ export async function typedFetch<T>(
   path: string,
   opts: FetchClientOptions = {}
 ): Promise<T> {
-  const {
-    baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ??
-      'http://localhost:8000/api/v1',
-    ...rest
-  } = opts;
+  const { baseUrl = resolveApiBaseUrl(), ...rest } = opts;
   const res = await fetch(`${baseUrl}${path}`, {
     credentials: 'include',
     headers: { 'Content-Type': 'application/json', ...rest.headers },

@@ -71,9 +71,10 @@ describe('parseStoredColumns', () => {
   });
 
   it('drops unknown ids and restores table order', () => {
-    expect(
-      parseStoredColumns('["status","ghost","title"]', KNOWN)
-    ).toEqual(['title', 'status']);
+    expect(parseStoredColumns('["status","ghost","title"]', KNOWN)).toEqual([
+      'title',
+      'status',
+    ]);
   });
 
   it('returns null when the stored set is entirely unusable', () => {

@@ -24,9 +24,9 @@ describe('checkDestinationSafety', () => {
 
     expect(result.safe).toBe(false);
     expect(result.url).not.toContain('private-token');
-    expect(result.warnings.map((warning) => warning.message).join(' ')).not.toContain(
-      'private-token'
-    );
+    expect(
+      result.warnings.map((warning) => warning.message).join(' ')
+    ).not.toContain('private-token');
     expect(getSafeExternalUrl('https://alice:private-token@example.com')).toBe(
       null
     );

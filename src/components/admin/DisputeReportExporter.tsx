@@ -41,14 +41,22 @@ interface DisputeReportExporterProps {
   className?: string;
 }
 
-export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({ dispute, className = '' }) => {
+export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({
+  dispute,
+  className = '',
+}) => {
   const [isExporting, setIsExporting] = useState(false);
 
   const handleExportJSON = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dispute, null, 2));
+    const dataStr =
+      'data:text/json;charset=utf-8,' +
+      encodeURIComponent(JSON.stringify(dispute, null, 2));
     const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute("href", dataStr);
-    downloadAnchor.setAttribute("download", `dispute-${dispute.id}-report.json`);
+    downloadAnchor.setAttribute('href', dataStr);
+    downloadAnchor.setAttribute(
+      'download',
+      `dispute-${dispute.id}-report.json`
+    );
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
     downloadAnchor.remove();
@@ -60,7 +68,9 @@ export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({ di
       // Create printable container for PDF generation / window print
       const printWindow = window.open('', '_blank');
       if (!printWindow) {
-        throw new Error('Popup blocked. Please allow popups to export PDF reports.');
+        throw new Error(
+          'Popup blocked. Please allow popups to export PDF reports.'
+        );
       }
 
       const htmlContent = `
@@ -95,7 +105,7 @@ export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({ di
 
             <h2>Evidence Records (${dispute.evidence.length})</h2>
             <ul>
-              ${dispute.evidence.map(e => `<li><strong>${e.title}</strong> — <a href="${e.url}" target="_blank">${e.url}</a> (Submitted by ${e.submittedBy} on${new Date(e.submittedAt).toLocaleDateString()})</li>`).join('')}
+              ${dispute.evidence.map((e) => `<li><strong>${e.title}</strong> — <a href="${e.url}" target="_blank">${e.url}</a> (Submitted by ${e.submittedBy} on${new Date(e.submittedAt).toLocaleDateString()})</li>`).join('')}
             </ul>
 
             <h2>Vote History (${dispute.votes.length})</h2>
@@ -109,12 +119,12 @@ export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({ di
                 </tr>
               </thead>
               <tbody>
-                ${dispute.votes.map(v => `<tr><td>${v.voterName}</td><td><strong>${v.vote}</strong></td><td>${v.comment || 'N/A'}</td><td>${new Date(v.timestamp).toLocaleString()}</td></tr>`).join('')}
+                ${dispute.votes.map((v) => `<tr><td>${v.voterName}</td><td><strong>${v.vote}</strong></td><td>${v.comment || 'N/A'}</td><td>${new Date(v.timestamp).toLocaleString()}</td></tr>`).join('')}
               </tbody>
             </table>
 
             <h2>Auditor Notes (${dispute.notes.length})</h2>
-            ${dispute.notes.map(n => `<div style="margin-bottom: 15px; border-left: 3px solid #0070f3; padding-left: 10px;"><p style="margin:0; font-size:13px; color:#555;"><strong>${n.author}</strong> —${new Date(n.createdAt).toLocaleString()}</p><p style="margin:5px 0 0 0; font-size:14px;">${n.content}</p></div>`).join('')}
+            ${dispute.notes.map((n) => `<div style="margin-bottom: 15px; border-left: 3px solid #0070f3; padding-left: 10px;"><p style="margin:0; font-size:13px; color:#555;"><strong>${n.author}</strong> —${new Date(n.createdAt).toLocaleString()}</p><p style="margin:5px 0 0 0; font-size:14px;">${n.content}</p></div>`).join('')}
           </body>
         </html>
       `;
@@ -122,7 +132,7 @@ export const DisputeReportExporter: React.FC<DisputeReportExporterProps> = ({ di
       printWindow.document.write(htmlContent);
       printWindow.document.close();
       printWindow.focus();
-      
+
       // Trigger print dialog after assets load
       setTimeout(() => {
         printWindow.print();

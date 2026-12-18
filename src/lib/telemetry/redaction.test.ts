@@ -35,13 +35,17 @@ describe('telemetry redaction (#977)', () => {
     });
 
     it('redacts a bare Bearer token', () => {
-      const out = redactSensitiveText('sent Bearer abcdef1234567890 to upstream');
+      const out = redactSensitiveText(
+        'sent Bearer abcdef1234567890 to upstream'
+      );
       expect(out).not.toContain('abcdef1234567890');
       expect(out).toContain(`Bearer ${REDACTED_TEXT}`);
     });
 
     it('redacts token query parameters', () => {
-      const out = redactSensitiveText('GET /api/outages?token=s3cr3tvalue&page=1');
+      const out = redactSensitiveText(
+        'GET /api/outages?token=s3cr3tvalue&page=1'
+      );
       expect(out).not.toContain('s3cr3tvalue');
       expect(out).toContain('page=1');
     });
@@ -55,7 +59,8 @@ describe('telemetry redaction (#977)', () => {
     });
 
     it('redacts a JWT anywhere in the string', () => {
-      const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+      const jwt =
+        'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
       const out = redactSensitiveText(`payload ${jwt} end`);
       expect(out).not.toContain(jwt);
       expect(out).toContain(REDACTED_TEXT);

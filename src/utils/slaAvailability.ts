@@ -1,7 +1,6 @@
-
 export type SlaClassification = {
   label: string;
-  color: "success" | "warning" | "danger" | "neutral";
+  color: 'success' | 'warning' | 'danger' | 'neutral';
   description: string;
 };
 
@@ -18,27 +17,27 @@ export type SlaAvailability = {
 const SLA_LEVELS = [
   {
     threshold: 99.9,
-    label: "3 Nines",
-    color: "success" as const,
-    description: "99.9% availability target",
+    label: '3 Nines',
+    color: 'success' as const,
+    description: '99.9% availability target',
   },
   {
     threshold: 99,
-    label: "2 Nines",
-    color: "warning" as const,
-    description: "99% availability target",
+    label: '2 Nines',
+    color: 'warning' as const,
+    description: '99% availability target',
   },
   {
     threshold: 95,
-    label: "Standard",
-    color: "warning" as const,
-    description: "Below three nines",
+    label: 'Standard',
+    color: 'warning' as const,
+    description: 'Below three nines',
   },
   {
     threshold: 0,
-    label: "Low Availability",
-    color: "danger" as const,
-    description: "Availability needs attention",
+    label: 'Low Availability',
+    color: 'danger' as const,
+    description: 'Availability needs attention',
   },
 ];
 
@@ -57,9 +56,9 @@ export function classifySla(availability: number): SlaClassification {
   const level = SLA_LEVELS.find(({ threshold }) => safe >= threshold);
 
   return {
-    label: level?.label ?? "Unknown",
-    color: level?.color ?? "neutral",
-    description: level?.description ?? "Availability classification",
+    label: level?.label ?? 'Unknown',
+    color: level?.color ?? 'neutral',
+    description: level?.description ?? 'Availability classification',
   };
 }
 
@@ -76,9 +75,7 @@ export function calculateDowntimeBudget(availability: number) {
   };
 }
 
-export function getSlaAvailability(
-  availability: number,
-): SlaAvailability {
+export function getSlaAvailability(availability: number): SlaAvailability {
   const safe = Number.isFinite(availability)
     ? Math.min(100, Math.max(0, availability))
     : 0;

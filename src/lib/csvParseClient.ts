@@ -40,7 +40,7 @@ let seq = 0;
  */
 export function parseCsvInWorker(
   text: string,
-  options: ParseCsvInWorkerOptions = {},
+  options: ParseCsvInWorkerOptions = {}
 ): { promise: Promise<CsvParseResult>; cancel: () => void } {
   const id = `csv-${++seq}`;
   const allRows: string[][] = [];
@@ -172,7 +172,7 @@ export function parseCsvSync(text: string): CsvParseResult {
 
 function parseCsvSyncAsAsync(
   text: string,
-  options: ParseCsvInWorkerOptions,
+  options: ParseCsvInWorkerOptions
 ): { promise: Promise<CsvParseResult>; cancel: () => void } {
   let cancelled = false;
   const promise = Promise.resolve().then(() => {

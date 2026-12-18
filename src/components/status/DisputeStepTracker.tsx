@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import { Check, Gavel, Scale, X } from "lucide-react";
+import { Check, Gavel, Scale, X } from 'lucide-react';
 
-import { cn } from "@/lib/utils";
-import type { DisputeStatus, SLADispute } from "@/types/sla";
+import { cn } from '@/lib/utils';
+import type { DisputeStatus, SLADispute } from '@/types/sla';
 
 /** Stages of the dispute lifecycle, in order. */
 export const DISPUTE_STAGES = [
-  "filed",
-  "under_review",
-  "arbitration",
-  "resolved",
+  'filed',
+  'under_review',
+  'arbitration',
+  'resolved',
 ] as const;
 
 export type DisputeStage = (typeof DISPUTE_STAGES)[number];
 
-export type StageState = "complete" | "active" | "upcoming";
+export type StageState = 'complete' | 'active' | 'upcoming';
 
 /** How a resolved dispute ended. */
-export type DisputeOutcome = "upheld" | "dismissed" | null;
+export type DisputeOutcome = 'upheld' | 'dismissed' | null;
 
 export interface DisputeStep {
   stage: DisputeStage;
@@ -29,10 +29,10 @@ export interface DisputeStep {
 }
 
 const STAGE_LABEL: Record<DisputeStage, string> = {
-  filed: "Filed",
-  under_review: "Under Review",
-  arbitration: "Arbitration",
-  resolved: "Resolved",
+  filed: 'Filed',
+  under_review: 'Under Review',
+  arbitration: 'Arbitration',
+  resolved: 'Resolved',
 };
 
 /**
@@ -59,8 +59,8 @@ const STATUS_INDEX: Record<DisputeStatus, number> = {
  * @returns `upheld` for resolved, `dismissed` for rejected, null otherwise.
  */
 export function disputeOutcome(status: DisputeStatus): DisputeOutcome {
-  if (status === "resolved") return "upheld";
-  if (status === "rejected") return "dismissed";
+  if (status === 'resolved') return 'upheld';
+  if (status === 'rejected') return 'dismissed';
   return null;
 }
 
@@ -74,21 +74,21 @@ export function disputeOutcome(status: DisputeStatus): DisputeOutcome {
  * @returns One step per stage, in lifecycle order.
  */
 export function buildDisputeSteps(
-  dispute: Pick<SLADispute, "status" | "created_at" | "resolved_at">,
+  dispute: Pick<SLADispute, 'status' | 'created_at' | 'resolved_at'>
 ): DisputeStep[] {
   const reached = STATUS_INDEX[dispute.status];
 
   return DISPUTE_STAGES.map((stage, index) => {
     const state: StageState =
-      index < reached ? "complete" : index === reached ? "active" : "upcoming";
+      index < reached ? 'complete' : index === reached ? 'active' : 'upcoming';
 
     // Only two timestamps exist in the contract: when it was filed and when it
     // was resolved. Inventing one for the middle stages would be a guess
     // presented as a fact, so those are left blank.
     const timestamp =
-      stage === "filed"
+      stage === 'filed'
         ? dispute.created_at
-        : stage === "resolved"
+        : stage === 'resolved'
           ? (dispute.resolved_at ?? null)
           : null;
 
@@ -101,11 +101,11 @@ function formatTimestamp(iso: string): string {
   if (Number.isNaN(date.getTime())) return iso;
 
   return date.toLocaleString(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 
@@ -116,28 +116,28 @@ function StepIcon({
   step: DisputeStep;
   outcome: DisputeOutcome;
 }) {
-  const isFinalResolved = step.stage === "resolved" && step.state === "active";
+  const isFinalResolved = step.stage === 'resolved' && step.state === 'active';
 
-  if (isFinalResolved && outcome === "dismissed") {
+  if (isFinalResolved && outcome === 'dismissed') {
     return <X className="h-4 w-4" aria-hidden="true" />;
   }
-  if (isFinalResolved && outcome === "upheld") {
+  if (isFinalResolved && outcome === 'upheld') {
     return <Check className="h-4 w-4" aria-hidden="true" />;
   }
-  if (step.state === "complete") {
+  if (step.state === 'complete') {
     return <Check className="h-4 w-4" aria-hidden="true" />;
   }
-  if (step.stage === "arbitration") {
+  if (step.stage === 'arbitration') {
     return <Gavel className="h-4 w-4" aria-hidden="true" />;
   }
-  if (step.stage === "under_review") {
+  if (step.stage === 'under_review') {
     return <Scale className="h-4 w-4" aria-hidden="true" />;
   }
   return <span className="text-xs font-semibold">1</span>;
 }
 
 export interface DisputeStepTrackerProps {
-  dispute: Pick<SLADispute, "status" | "created_at" | "resolved_at">;
+  dispute: Pick<SLADispute, 'status' | 'created_at' | 'resolved_at'>;
   className?: string;
 }
 
@@ -165,36 +165,36 @@ export function DisputeStepTracker({
   const outcome = disputeOutcome(dispute.status);
 
   const outcomeLabel =
-    outcome === "upheld"
-      ? "Upheld — SLA breach confirmed"
-      : outcome === "dismissed"
-        ? "Dismissed — no breach found"
+    outcome === 'upheld'
+      ? 'Upheld — SLA breach confirmed'
+      : outcome === 'dismissed'
+        ? 'Dismissed — no breach found'
         : null;
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn('space-y-3', className)}>
       <ol
         aria-label="Dispute progress"
         className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-0"
       >
         {steps.map((step, index) => {
-          const isResolvedStep = step.stage === "resolved";
-          const isFinal = isResolvedStep && step.state === "active";
+          const isResolvedStep = step.stage === 'resolved';
+          const isFinal = isResolvedStep && step.state === 'active';
 
           const tone = isFinal
-            ? outcome === "dismissed"
-              ? "border-destructive bg-destructive text-destructive-foreground"
-              : "border-green-600 bg-green-600 text-white dark:border-green-500 dark:bg-green-500"
-            : step.state === "complete"
-              ? "border-primary bg-primary text-primary-foreground"
-              : step.state === "active"
-                ? "border-primary bg-background text-primary"
-                : "border-border bg-background text-muted-foreground";
+            ? outcome === 'dismissed'
+              ? 'border-destructive bg-destructive text-destructive-foreground'
+              : 'border-green-600 bg-green-600 text-white dark:border-green-500 dark:bg-green-500'
+            : step.state === 'complete'
+              ? 'border-primary bg-primary text-primary-foreground'
+              : step.state === 'active'
+                ? 'border-primary bg-background text-primary'
+                : 'border-border bg-background text-muted-foreground';
 
           return (
             <li
               key={step.stage}
-              aria-current={step.state === "active" ? "step" : undefined}
+              aria-current={step.state === 'active' ? 'step' : undefined}
               className="flex flex-1 items-start gap-3 sm:flex-col sm:items-center sm:text-center"
             >
               <div className="flex items-center sm:w-full">
@@ -202,15 +202,15 @@ export function DisputeStepTracker({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "hidden h-0.5 flex-1 sm:block",
-                    index === 0 && "invisible",
-                    step.state === "upcoming" ? "bg-border" : "bg-primary",
+                    'hidden h-0.5 flex-1 sm:block',
+                    index === 0 && 'invisible',
+                    step.state === 'upcoming' ? 'bg-border' : 'bg-primary'
                   )}
                 />
                 <span
                   className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2",
-                    tone,
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2',
+                    tone
                   )}
                 >
                   <StepIcon step={step} outcome={outcome} />
@@ -218,11 +218,11 @@ export function DisputeStepTracker({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "hidden h-0.5 flex-1 sm:block",
-                    index === steps.length - 1 && "invisible",
-                    steps[index + 1]?.state === "upcoming"
-                      ? "bg-border"
-                      : "bg-primary",
+                    'hidden h-0.5 flex-1 sm:block',
+                    index === steps.length - 1 && 'invisible',
+                    steps[index + 1]?.state === 'upcoming'
+                      ? 'bg-border'
+                      : 'bg-primary'
                   )}
                 />
               </div>
@@ -230,14 +230,14 @@ export function DisputeStepTracker({
               <div className="sm:mt-2">
                 <p
                   className={cn(
-                    "text-sm",
-                    step.state === "upcoming"
-                      ? "text-muted-foreground"
-                      : "font-medium text-foreground",
+                    'text-sm',
+                    step.state === 'upcoming'
+                      ? 'text-muted-foreground'
+                      : 'font-medium text-foreground'
                   )}
                 >
                   {step.label}
-                  {step.state === "active" && (
+                  {step.state === 'active' && (
                     <span className="sr-only"> (current stage)</span>
                   )}
                 </p>
@@ -257,10 +257,10 @@ export function DisputeStepTracker({
       {outcomeLabel && (
         <p
           className={cn(
-            "text-sm font-medium",
-            outcome === "upheld"
-              ? "text-green-700 dark:text-green-400"
-              : "text-destructive",
+            'text-sm font-medium',
+            outcome === 'upheld'
+              ? 'text-green-700 dark:text-green-400'
+              : 'text-destructive'
           )}
         >
           {outcomeLabel}

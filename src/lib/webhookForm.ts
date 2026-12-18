@@ -33,7 +33,9 @@ export interface WebhookFormValues {
   topics: string[];
 }
 
-export type WebhookFieldErrors = Partial<Record<keyof WebhookFormValues, string>>;
+export type WebhookFieldErrors = Partial<
+  Record<keyof WebhookFormValues, string>
+>;
 
 export const WEBHOOK_URL_ERROR = 'Enter a valid http:// or https:// URL';
 export const WEBHOOK_HTTPS_ERROR =
@@ -91,8 +93,7 @@ export function validateWebhookForm(
 ): WebhookFieldErrors {
   const errors: WebhookFieldErrors = {};
   const isProduction =
-    options.requireHttps ??
-    process.env.NODE_ENV === 'production';
+    options.requireHttps ?? process.env.NODE_ENV === 'production';
 
   const url = parseUrl(values.url);
   if (!url) {

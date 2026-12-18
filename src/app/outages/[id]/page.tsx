@@ -355,7 +355,9 @@ export default function OutageDetailsPage() {
     return (
       <RouteErrorState
         title="Error loading outage"
-        description={error}
+        description={
+          error ?? 'The outage details could not be loaded. Try again.'
+        }
         primaryAction={{
           label: 'Reload page',
           onClick: () => window.location.reload(),
@@ -369,6 +371,10 @@ export default function OutageDetailsPage() {
       <RouteEmptyState
         title="Outage not found"
         description="The outage may have been removed or the link may be outdated."
+        action={{
+          label: 'Back to list',
+          onClick: () => router.push('/outages'),
+        }}
       />
     );
   }

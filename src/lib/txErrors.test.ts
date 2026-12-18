@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
-import { classifyTxError, explainTxError, type TxErrorCode } from '@/lib/txErrors';
+import {
+  classifyTxError,
+  explainTxError,
+  type TxErrorCode,
+} from '@/lib/txErrors';
 
 describe('classifyTxError', () => {
   const cases: Array<[string, TxErrorCode]> = [
@@ -28,7 +32,9 @@ describe('classifyTxError', () => {
   });
 
   it('matches case-insensitively', () => {
-    expect(classifyTxError('TX_INSUFFICIENT_BALANCE')).toBe('insufficient_balance');
+    expect(classifyTxError('TX_INSUFFICIENT_BALANCE')).toBe(
+      'insufficient_balance'
+    );
     expect(classifyTxError('Tx_Too_Early')).toBe('tx_too_early');
   });
 

@@ -79,13 +79,7 @@ export function revalidateCell(
         field === 'end_time' ? trimmed : (rows[rowIndex]?.[endIdx] ?? '');
       const startDate = parseTimestamp(startVal, sourceTimezone);
       const endDate = parseTimestamp(endVal, sourceTimezone);
-      if (
-        startVal &&
-        endVal &&
-        startDate &&
-        endDate &&
-        startDate >= endDate
-      ) {
+      if (startVal && endVal && startDate && endDate && startDate >= endDate) {
         errors.push({
           row: sheetRow,
           field: 'end_time',
@@ -230,9 +224,7 @@ export function ValidationPreview({
             ? ` · ${excludedRowIndexes.size} excluded`
             : ''}
         </span>
-        <span className="text-gray-400">
-          Double-click a red cell to edit
-        </span>
+        <span className="text-gray-400">Double-click a red cell to edit</span>
       </div>
       <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
         <table className="min-w-full divide-y divide-gray-200 text-sm">

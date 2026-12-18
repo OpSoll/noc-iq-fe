@@ -66,9 +66,10 @@ export function checkDestinationSafety(
     });
   }
 
-  const resultUrl = parsed && (parsed.username || parsed.password)
-    ? redactCredentials(url)
-    : url;
+  const resultUrl =
+    parsed && (parsed.username || parsed.password)
+      ? redactCredentials(url)
+      : url;
 
   if (existingUrls.includes(url)) {
     warnings.push({
@@ -110,7 +111,9 @@ export function checkDestinationSafety(
   };
 }
 
-export function getSafeExternalUrl(url: string | null | undefined): string | null {
+export function getSafeExternalUrl(
+  url: string | null | undefined
+): string | null {
   if (!url) return null;
   const result = checkDestinationSafety(url, []);
   return result.safe ? result.url : null;

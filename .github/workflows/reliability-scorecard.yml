@@ -31,13 +31,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run tests with coverage
-        run: npm test -- --coverage --reporter=json --outputFile=test-results.json
+      - name: Run tests
+        # No --coverage: the repo has no coverage provider installed
+        # (@vitest/coverage-*), which makes vitest abort before writing
+        # test-results.json. The scorecard only consumes the JSON report.
+        run: npm test -- --reporter=json --outputFile=test-results.json
         continue-on-error: true
         id: tests
 
       - name: Run linter
-        run: npm run lint -- --format json > lint-results.json 2>&1
+        # Write eslint's JSON straight to the artifact file. Redirecting
+        # stdout+stderr through npm used to mix npm's banners into the JSON
+        # and made the scorecard fall back to "N/A".
+        run: npx eslint . --format json --output-file lint-results.json
         continue-on-error: true
         id: lint
 

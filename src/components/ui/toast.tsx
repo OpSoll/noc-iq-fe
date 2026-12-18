@@ -133,6 +133,15 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+/**
+ * Provides toast notifications and notification history to its descendants.
+ * Place this provider around the part of the app that needs to call `useToast`.
+ *
+ * @example
+ * <ToastProvider>
+ *   <App />
+ * </ToastProvider>
+ */
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [announcement, setAnnouncement] = useState('');
@@ -222,12 +231,25 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Returns the toast function from the nearest `ToastProvider`.
+ * Messages default to the `info` variant; `success` and `error` are also
+ * supported. Calling this outside a provider throws an error.
+ *
+ * @example
+ * const toast = useToast();
+ * toast('Changes saved', 'success');
+ */
 export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used within ToastProvider');
   return ctx.toast;
 }
 
+/**
+ * Returns the provider's notification history and a function to mark all
+ * notifications as read. Calling this outside a `ToastProvider` throws.
+ */
 export function useNotifications() {
   const ctx = useContext(ToastContext);
   if (!ctx)

@@ -26,7 +26,9 @@ const DEFAULT_HEADING = 'Page content';
  * Scoped to the main region so a heading inside the nav or a drawer is never
  * focused by mistake.
  */
-export function findMainHeading(root: Document | HTMLElement = document): HTMLElement | null {
+export function findMainHeading(
+  root: Document | HTMLElement = document
+): HTMLElement | null {
   const main =
     root.querySelector('main') ??
     root.querySelector('[role="main"]') ??

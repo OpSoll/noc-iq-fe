@@ -22,25 +22,53 @@ import {
 // ─── Types ───────────────────────────────────────────────────────────────────
 export type TableDensity = 'default' | 'compact' | 'comfortable';
 
+/**
+ * Props for `DataTable`. Pass TanStack Table column definitions and row data.
+ * Optional state callbacks make the corresponding feature controlled; use
+ * `onPaginationChange` with `pagination` and `pageCount`/`rowCount` for
+ * server-side pagination.
+ *
+ * @example
+ * <DataTable columns={columns} data={rows} emptyMessage="No users found" />
+ */
 interface DataTableProps<TData, TValue> {
+  /** TanStack Table column definitions used to render headers and cells. */
   columns: ColumnDef<TData, TValue>[];
+  /** Rows to display (the current page when using server-side pagination). */
   data: TData[];
+  /** Controlled visibility state; use with `onColumnVisibilityChange`. */
   columnVisibility?: VisibilityState;
+  /** Enables the column chooser and receives visibility updates. */
   onColumnVisibilityChange?: (visibility: VisibilityState) => void;
+  /** Row density; defaults to `default`. */
   density?: TableDensity;
+  /** Enables density controls and receives density updates. */
   onDensityChange?: (density: TableDensity) => void;
+  /** Controlled sorting state; use with `onSortingChange`. */
   sorting?: SortingState;
+  /** Enables manual sorting and receives sorting updates. */
   onSortingChange?: (sorting: SortingState) => void;
+  /** Controlled pagination state; use with `onPaginationChange`. */
   pagination?: PaginationState;
+  /** Enables manual pagination controls and receives pagination updates. */
   onPaginationChange?: (pagination: PaginationState) => void;
+  /** Total page count for manual pagination. */
   pageCount?: number;
+  /** Total row count, used by pagination summary. */
   rowCount?: number;
+  /** Displays loading skeleton rows instead of data or the empty state. */
   loading?: boolean;
+  /** Empty-state text; defaults to `No data available`. */
   emptyMessage?: string;
+  /** Additional classes applied to the table wrapper. */
   className?: string;
+  /** Allows selecting rows by clicking them. */
   enableRowSelection?: boolean;
+  /** Controlled row selection state; use with `onRowSelectionChange`. */
   rowSelection?: Record<string, boolean>;
+  /** Receives row selection updates. */
   onRowSelectionChange?: (selection: Record<string, boolean>) => void;
+  /** Returns a stable ID for each row. */
   getRowId?: (row: TData, index: number) => string;
 }
 
@@ -274,6 +302,14 @@ function ColumnVisibilityControl<TData>({
 }
 
 // ─── Main Component ──────────────────────────────────────────────────────────
+/**
+ * Renders a sortable, optionally selectable table with loading and empty
+ * states. Supply TanStack Table `columns` and `data`; provide state and its
+ * matching callback to control sorting, pagination, visibility, or selection.
+ *
+ * @example
+ * <DataTable columns={columns} data={rows} emptyMessage="No records found" />
+ */
 export function DataTable<TData, TValue>({
   columns,
   data,

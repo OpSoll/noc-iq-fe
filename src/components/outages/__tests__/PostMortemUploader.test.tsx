@@ -27,9 +27,13 @@ describe('PostMortemUploader', () => {
 
   it('renders uploader card and empty state when outage is resolved', () => {
     render(<PostMortemUploader outageId={outageId} isResolved={true} />);
-    expect(screen.getByText(/Outage Post-Mortem & Incident Attachments/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Outage Post-Mortem & Incident Attachments/i)
+    ).toBeInTheDocument();
     expect(screen.getByTestId('upload-post-mortem-btn')).toBeInTheDocument();
-    expect(screen.getByText(/No post-mortem documents attached yet/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/No post-mortem documents attached yet/i)
+    ).toBeInTheDocument();
   });
 
   it('formats file sizes accurately', () => {
@@ -72,7 +76,9 @@ describe('PostMortemUploader', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('upload-error-banner')).toBeInTheDocument();
-      expect(screen.getByText(/Only PDF, PNG, and DOCX are allowed/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/Only PDF, PNG, and DOCX are allowed/i)
+      ).toBeInTheDocument();
       expect(mockToast).toHaveBeenCalledWith(
         expect.stringContaining('Only PDF, PNG, and DOCX are allowed'),
         'error'

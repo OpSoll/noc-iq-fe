@@ -66,7 +66,12 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         {/* A11y #679: announces the page title on a client-side route change.
             Separate from LiveRegion because that region is for transient
             status, while this one reports where the user has navigated to. */}
-        <div id="route-announcer" role="status" aria-live="polite" className="sr-only" />
+        <div
+          id="route-announcer"
+          role="status"
+          aria-live="polite"
+          className="sr-only"
+        />
         <ReactQueryProvider>
           <SessionProvider>
             <FeatureFlagProvider>

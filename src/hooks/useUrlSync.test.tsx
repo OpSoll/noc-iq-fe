@@ -102,3 +102,61 @@ describe('useUrlSync', () => {
     });
   });
 });
+
+// #1136 — reset/edge paths for parameter clean-up
+describe('useUrlSync — reset and clean-up edges', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSearchParamsGet.mockReturnValue(null);
+    mockSearchParamsToString.mockReturnValue('');
+    window.history.replaceState(null, '', '/outages#table');
+  });
+
+  it('removes a parameter when the update equals the default value', () => {
+    mockSearchParamsToString.mockReturnValue('search=db');
+    const { result } = renderHook(() => useUrlSync(defaults));
+
+    act(() => {
+      result.current[1]({ search: '' });
+    });
+
+    expect(new URLSearchParams(window.location.search).has('search')).toBe(
+      false
+    );
+    expect(window.location.hash).toBe('#table');
+  });
+
+  it('keeps unrelated query parameters and the hash intact across successive updates', () => {
+    mockSearchParamsToString.mockReturnValue('keep=1');
+    const { result } = renderHook(() => useUrlSync(defaults));
+
+    act(() => {
+      result.current[1]({ severity: 'critical' });
+    });
+    mockSearchParamsToString.mockReturnValue(
+      new URLSearchParams(window.location.search).toString()
+    );
+    act(() => {
+      result.current[1]({ date_from: '2026-01-01' });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    expect(params.get('keep')).toBe('1');
+    expect(params.get('severity')).toBe('critical');
+    expect(params.get('date_from')).toBe('2026-01-01');
+    expect(window.location.hash).toBe('#table');
+  });
+
+  it('drops an explicitly undefined update instead of stringifying it', () => {
+    mockSearchParamsToString.mockReturnValue('search=db');
+    const { result } = renderHook(() => useUrlSync(defaults));
+
+    act(() => {
+      result.current[1]({ search: undefined });
+    });
+
+    expect(new URLSearchParams(window.location.search).has('search')).toBe(
+      false
+    );
+  });
+});

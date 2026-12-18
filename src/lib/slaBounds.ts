@@ -62,7 +62,9 @@ export function describeBounds(spec: NumericBoundSpec): string {
 export function getBoundsHint(key: SlaBoundKey): string {
   const spec = SLA_BOUNDS[key];
   const step =
-    spec.step < 1 ? `Whole steps of ${spec.step}` : `Whole ${spec.unit ?? 'units'}`;
+    spec.step < 1
+      ? `Whole steps of ${spec.step}`
+      : `Whole ${spec.unit ?? 'units'}`;
   return `Enter ${describeBounds(spec)}. ${step}.`;
 }
 
@@ -71,10 +73,7 @@ export function getBoundsHint(key: SlaBoundKey): string {
  * when the value is valid. Non-finite input (empty field -> `Number('') === 0`
  * is handled by the caller) is reported as required.
  */
-export function validateBound(
-  key: SlaBoundKey,
-  value: number
-): string | null {
+export function validateBound(key: SlaBoundKey, value: number): string | null {
   const spec = SLA_BOUNDS[key];
   if (!Number.isFinite(value)) {
     return `${spec.label} must be a number.`;

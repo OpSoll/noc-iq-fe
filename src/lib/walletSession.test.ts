@@ -24,14 +24,18 @@ describe('walletSession', () => {
         network: 'TESTNET',
       });
 
-      expect(window.sessionStorage.getItem('noc_wallet_public_key')).toBe('GABC');
+      expect(window.sessionStorage.getItem('noc_wallet_public_key')).toBe(
+        'GABC'
+      );
       expect(window.sessionStorage.getItem('noc_wallet_passphrase')).toBe(
         'Test SDF Network ; September 2015'
       );
       expect(window.sessionStorage.getItem('noc_wallet_network')).toBe(
         'TESTNET'
       );
-      expect(window.sessionStorage.getItem('noc_wallet_connected_at')).toBeTruthy();
+      expect(
+        window.sessionStorage.getItem('noc_wallet_connected_at')
+      ).toBeTruthy();
     });
 
     it('omits optional fields that were not supplied', () => {
@@ -79,7 +83,10 @@ describe('walletSession', () => {
     it('only reports keys that actually existed', () => {
       saveWalletSession({ publicKey: 'GABC' });
       const cleared = clearWalletSession();
-      expect(cleared).toEqual(['noc_wallet_public_key', 'noc_wallet_connected_at']);
+      expect(cleared).toEqual([
+        'noc_wallet_public_key',
+        'noc_wallet_connected_at',
+      ]);
     });
   });
 });

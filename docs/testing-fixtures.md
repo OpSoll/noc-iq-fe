@@ -15,12 +15,12 @@ alongside the components or in `src/__mocks__/`. HTTP requests are intercepted w
 
 ## Fixture Locations
 
-| Path | Purpose |
-|---|---|
-| `src/mocks/handlers.ts` | MSW request handlers for all API routes |
-| `src/mocks/server.ts` | Node-side MSW server wired into Vitest setup |
-| `src/__fixtures__/wallet.ts` | Reusable wallet object stubs |
-| `src/__fixtures__/session.ts` | Auth session and user stubs |
+| Path                          | Purpose                                      |
+| ----------------------------- | -------------------------------------------- |
+| `src/mocks/handlers.ts`       | MSW request handlers for all API routes      |
+| `src/mocks/server.ts`         | Node-side MSW server wired into Vitest setup |
+| `src/__fixtures__/wallet.ts`  | Reusable wallet object stubs                 |
+| `src/__fixtures__/session.ts` | Auth session and user stubs                  |
 
 ---
 

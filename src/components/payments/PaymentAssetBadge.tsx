@@ -9,7 +9,9 @@ export function getPaymentAssetBadgeLabel(assetCode?: string | null): string {
   return trimmed ? trimmed : 'Unknown';
 }
 
-export default function PaymentAssetBadge({ assetCode }: PaymentAssetBadgeProps) {
+export default function PaymentAssetBadge({
+  assetCode,
+}: PaymentAssetBadgeProps) {
   const label = getPaymentAssetBadgeLabel(assetCode);
 
   return (

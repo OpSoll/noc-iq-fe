@@ -60,7 +60,9 @@ export function buildPingResult(
 ): PingResult {
   const statusLabel = formatPingStatus(statusCode);
   const ok = isPingSuccessful(statusCode);
-  const latency = Number.isFinite(latencyMs) ? Math.max(0, Math.round(latencyMs)) : 0;
+  const latency = Number.isFinite(latencyMs)
+    ? Math.max(0, Math.round(latencyMs))
+    : 0;
 
   if (ok) {
     return {

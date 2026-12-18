@@ -27,9 +27,9 @@ describe('stellarNetworks', () => {
     });
 
     it('resolves a network back from its passphrase', () => {
-      expect(getNetworkByPassphrase(STELLAR_NETWORKS.futurenet.passphrase)?.id).toBe(
-        'futurenet'
-      );
+      expect(
+        getNetworkByPassphrase(STELLAR_NETWORKS.futurenet.passphrase)?.id
+      ).toBe('futurenet');
       expect(getNetworkByPassphrase('nonsense')).toBeNull();
       expect(getNetworkByPassphrase(null)).toBeNull();
     });
@@ -37,9 +37,9 @@ describe('stellarNetworks', () => {
 
   describe('normalizePassphrase', () => {
     it('trims and collapses whitespace so env-var padding is tolerated', () => {
-      expect(normalizePassphrase('  Test SDF Network ;   September 2015  ')).toBe(
-        'Test SDF Network ; September 2015'
-      );
+      expect(
+        normalizePassphrase('  Test SDF Network ;   September 2015  ')
+      ).toBe('Test SDF Network ; September 2015');
     });
 
     it('treats null and undefined as empty', () => {
@@ -68,8 +68,12 @@ describe('stellarNetworks', () => {
     });
 
     it('returns null when either side is unknown, so we do not nag pre-connect', () => {
-      expect(detectNetworkMismatch(null, STELLAR_NETWORKS.testnet.passphrase)).toBeNull();
-      expect(detectNetworkMismatch(STELLAR_NETWORKS.testnet.passphrase, '')).toBeNull();
+      expect(
+        detectNetworkMismatch(null, STELLAR_NETWORKS.testnet.passphrase)
+      ).toBeNull();
+      expect(
+        detectNetworkMismatch(STELLAR_NETWORKS.testnet.passphrase, '')
+      ).toBeNull();
       expect(detectNetworkMismatch(null, null)).toBeNull();
     });
 
@@ -102,7 +106,9 @@ describe('stellarNetworks', () => {
       expect(mismatch).not.toBeNull();
       expect(mismatch?.walletNetwork).toBeNull();
       expect(mismatch?.consoleNetwork?.id).toBe('testnet');
-      expect(mismatch?.walletPassphrase).toBe('My Private Network ; January 2024');
+      expect(mismatch?.walletPassphrase).toBe(
+        'My Private Network ; January 2024'
+      );
     });
   });
 
@@ -124,7 +130,9 @@ describe('stellarNetworks', () => {
 
     it('returns null when nothing has been stored', () => {
       expect(readConsolePassphrase()).toBeNull();
-      expect(window.localStorage.getItem(ACTIVE_CONSOLE_NETWORK_KEY)).toBeNull();
+      expect(
+        window.localStorage.getItem(ACTIVE_CONSOLE_NETWORK_KEY)
+      ).toBeNull();
     });
   });
 });

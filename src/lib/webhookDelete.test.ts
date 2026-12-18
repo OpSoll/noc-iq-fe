@@ -14,7 +14,9 @@ describe('getEndpointLabel', () => {
   });
 
   it('keeps a longer path readable by showing only the last segment', () => {
-    expect(getEndpointLabel('https://example.com/a/b/c/d')).toBe('example.com/d');
+    expect(getEndpointLabel('https://example.com/a/b/c/d')).toBe(
+      'example.com/d'
+    );
   });
 
   it('falls back for a missing or empty URL', () => {
@@ -56,7 +58,9 @@ describe('getDeleteConfirmState', () => {
   });
 
   it('is case-insensitive, since casing is not a safety concern', () => {
-    expect(getDeleteConfirmState('EXAMPLE.COM/NOC', target).canDelete).toBe(true);
+    expect(getDeleteConfirmState('EXAMPLE.COM/NOC', target).canDelete).toBe(
+      true
+    );
   });
 
   it('reports the typed value as not matching when it is wrong', () => {

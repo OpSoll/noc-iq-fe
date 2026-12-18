@@ -22,17 +22,21 @@ import { cn } from '@/lib/utils';
 /** File extensions the import endpoint accepts. */
 export const ACCEPTED_EXTENSIONS = ['.csv', '.json'] as const;
 
-/** Hard ceiling for a single import file. */
-export const MAX_FILE_SIZE_MB = 10;
+/** Hard ceiling for a single import file (configurable via NEXT_PUBLIC_BULK_IMPORT_MAX_FILE_SIZE_MB). */
+const configuredMaxMb = Number(
+  process.env.NEXT_PUBLIC_BULK_IMPORT_MAX_FILE_SIZE_MB
+);
+export const MAX_FILE_SIZE_MB =
+  Number.isFinite(configuredMaxMb) && configuredMaxMb > 0
+    ? configuredMaxMb
+    : 10;
 export const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 const ACCEPTED_MIME_TYPES = ['text/csv', 'application/json'] as const;
 
 // ─── Domain types ────────────────────────────────────────────────────────────
 
-export type ImportFileCheck =
-  | { ok: true }
-  | { ok: false; message: string };
+export type ImportFileCheck = { ok: true } | { ok: false; message: string };
 
 export interface DropZoneProps {
   /** Receives the file once it passed validation. */
@@ -41,6 +45,8 @@ export interface DropZoneProps {
   onError?: (message: string) => void;
   /** Blocks drag & drop and the file picker while an import is running. */
   disabled?: boolean;
+  /** Optional override for max file size in MB (defaults to MAX_FILE_SIZE_MB). */
+  maxFileSizeMb?: number;
   /** Extra classes for the outer drop zone element. */
   className?: string;
 }
@@ -66,7 +72,10 @@ function isAcceptedFile(file: File): boolean {
  * then the 10MB ceiling, then a non-empty check. Returns the message to show
  * instead of the file so callers never have to re-implement the copy.
  */
-export function validateImportFile(file: File): ImportFileCheck {
+export function validateImportFile(
+  file: File,
+  maxFileSizeMb: number = MAX_FILE_SIZE_MB
+): ImportFileCheck {
   if (!isAcceptedFile(file)) {
     return {
       ok: false,
@@ -76,10 +85,11 @@ export function validateImportFile(file: File): ImportFileCheck {
     };
   }
 
-  if (file.size > MAX_FILE_SIZE_BYTES) {
+  const maxBytes = maxFileSizeMb * 1024 * 1024;
+  if (file.size > maxBytes) {
     return {
       ok: false,
-      message: `File too large. Maximum size: ${MAX_FILE_SIZE_MB}MB`,
+      message: `File too large. Maximum size: ${maxFileSizeMb}MB`,
     };
   }
 
@@ -116,6 +126,7 @@ export function DropZone({
   onFileSelected,
   onError,
   disabled = false,
+  maxFileSizeMb = MAX_FILE_SIZE_MB,
   className,
 }: DropZoneProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -158,7 +169,7 @@ export function DropZone({
 
   const acceptFile = useCallback(
     (file: File) => {
-      const check = validateImportFile(file);
+      const check = validateImportFile(file, maxFileSizeMb);
 
       if (!check.ok) {
         onError?.(check.message);
@@ -167,7 +178,7 @@ export function DropZone({
 
       onFileSelected(file);
     },
-    [onError, onFileSelected]
+    [maxFileSizeMb, onError, onFileSelected]
   );
 
   const openPicker = useCallback(() => {
@@ -308,13 +319,12 @@ export function DropZone({
           'peer-focus-visible:ring-blue-500'
         )}
       >
-        Drag and drop or{' '}
-        <span className="text-blue-600 underline">browse</span>
+        Drag and drop or <span className="text-blue-600 underline">browse</span>
       </label>
 
       <p className="mt-1 text-xs text-gray-400">
-        Accepted formats: {ACCEPTED_EXTENSIONS.join(', ')} (max{' '}
-        {MAX_FILE_SIZE_MB}MB)
+        Accepted formats: {ACCEPTED_EXTENSIONS.join(', ')} (max {maxFileSizeMb}
+        MB)
       </p>
     </div>
   );

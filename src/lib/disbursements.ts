@@ -28,7 +28,12 @@ const STELLAR_ACCOUNT_RE = /^G[A-Z2-7]{55}$/;
 const HEX64_RE = /^[0-9a-fA-F]{64}$/;
 
 /** Payment states the backend reports that mean "not yet final". */
-const PENDING_STATUSES = new Set(['pending', 'processing', 'queued', 'submitted']);
+const PENDING_STATUSES = new Set([
+  'pending',
+  'processing',
+  'queued',
+  'submitted',
+]);
 const FAILED_STATUSES = new Set(['failed', 'error', 'reversed', 'rejected']);
 
 export type DisbursementTone = 'success' | 'pending' | 'failed' | 'neutral';
@@ -37,7 +42,11 @@ export function getDisbursementTone(status: string): DisbursementTone {
   const normalized = (status ?? '').trim().toLowerCase();
   if (FAILED_STATUSES.has(normalized)) return 'failed';
   if (PENDING_STATUSES.has(normalized)) return 'pending';
-  if (normalized === 'completed' || normalized === 'success' || normalized === 'confirmed') {
+  if (
+    normalized === 'completed' ||
+    normalized === 'success' ||
+    normalized === 'confirmed'
+  ) {
     return 'success';
   }
   return 'neutral';

@@ -133,18 +133,14 @@ describe('ShortcutsModal contents', () => {
 
   it('documents the command palette shortcut', async () => {
     await open();
-    expect(
-      screen.getByText('Open the command palette')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Open the command palette')).toBeInTheDocument();
   });
 
   it('renders every registered shortcut', async () => {
     await open();
 
     for (const shortcut of SHORTCUTS) {
-      expect(
-        screen.getByTestId(`shortcut-${shortcut.id}`)
-      ).toBeInTheDocument();
+      expect(screen.getByTestId(`shortcut-${shortcut.id}`)).toBeInTheDocument();
     }
   });
 

@@ -9,7 +9,8 @@ const mockDispute: DisputeRecord = {
   status: 'RESOLVED',
   createdAt: '2026-09-01T10:00:00Z',
   updatedAt: '2026-09-03T14:30:00Z',
-  description: 'Dispute regarding SLA breach compensation during regional outage.',
+  description:
+    'Dispute regarding SLA breach compensation during regional outage.',
   evidence: [
     {
       id: 'ev-1',
@@ -41,19 +42,27 @@ const mockDispute: DisputeRecord = {
 describe('DisputeReportExporter', () => {
   it('renders export buttons correctly', () => {
     render(<DisputeReportExporter dispute={mockDispute} />);
-    
-    expect(screen.getByRole('button', { name: /download pdf report/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /export json bundle/i })).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('button', { name: /download pdf report/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /export json bundle/i })
+    ).toBeInTheDocument();
   });
 
   it('triggers JSON export download when JSON button is clicked', () => {
     const createObjectURLSpy = jest.fn();
     // Mock anchor click
-    const clickSpy = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const clickSpy = jest
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => {});
 
     render(<DisputeReportExporter dispute={mockDispute} />);
-    
-    fireEvent.click(screen.getByRole('button', { name: /export json bundle/i }));
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /export json bundle/i })
+    );
 
     expect(clickSpy).toHaveBeenCalled();
     clickSpy.mockRestore();

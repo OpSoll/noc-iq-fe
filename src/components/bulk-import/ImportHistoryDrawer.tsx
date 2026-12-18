@@ -9,7 +9,10 @@ import { useMemo } from 'react';
 import Modal from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { BulkImportRecord, ImportValidationError } from '@/types/bulkImport';
+import type {
+  BulkImportRecord,
+  ImportValidationError,
+} from '@/types/bulkImport';
 
 export type ImportJobStatus = 'success' | 'partial' | 'failed' | 'running';
 
@@ -33,7 +36,7 @@ function deriveStatus(job: BulkImportRecord): ImportJobStatus {
 }
 
 function statusVariant(
-  status: ImportJobStatus,
+  status: ImportJobStatus
 ): 'default' | 'secondary' | 'destructive' | 'outline' {
   switch (status) {
     case 'failed':
@@ -87,9 +90,9 @@ export function ImportHistoryDrawer({
     () =>
       [...jobs].sort(
         (a, b) =>
-          new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       ),
-    [jobs],
+    [jobs]
   );
 
   return (
@@ -99,7 +102,10 @@ export function ImportHistoryDrawer({
       title="Import History"
       maxWidth="max-w-3xl"
     >
-      <div className="max-h-[70vh] overflow-y-auto" data-testid="import-history-drawer">
+      <div
+        className="max-h-[70vh] overflow-y-auto"
+        data-testid="import-history-drawer"
+      >
         {sorted.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
             No past import jobs yet.
@@ -138,7 +144,9 @@ export function ImportHistoryDrawer({
                           size="sm"
                           variant="outline"
                           onClick={() => downloadErrorLog(job)}
-                          disabled={!job.errors?.length && job.error_count === 0}
+                          disabled={
+                            !job.errors?.length && job.error_count === 0
+                          }
                         >
                           Error log
                         </Button>

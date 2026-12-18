@@ -34,7 +34,8 @@ export interface WebhookListProps {
  * webhook surface shows the same skeleton, the same empty state (with a call
  * to action), and the same row affordances.
  *
- * Closes #1146 — consistent empty state for the webhooks list.
+ * Closes #1146 — consistent empty state for the webhooks list: the list,
+ * delivery history, and dead-letter tables share the same empty states.
  */
 export function WebhookList({
   webhooks,
@@ -49,7 +50,8 @@ export function WebhookList({
 }: WebhookListProps) {
   if (isLoading) {
     return (
-      <div data-testid="webhook-list-loading">
+      <div data-testid="webhook-list-loading" role="status">
+        <p className="sr-only">Loading webhooks…</p>
         <WebhookListSkeleton />
       </div>
     );
@@ -60,7 +62,7 @@ export function WebhookList({
       <div data-testid="webhook-list-empty">
         <EmptyState
           kind="no-data"
-          title="No webhook endpoints registered"
+          title="No webhooks configured yet."
           description="Register an endpoint to receive outage, SLA, and payment events the moment they happen."
           action={
             onCreate

@@ -72,9 +72,8 @@ export interface UseChartThemeResult {
 export function useChartTheme(): UseChartThemeResult {
   const requested = useSettingsStore((state) => state.theme);
   const [systemPrefersDark, setSystemPrefersDark] = useState(detectPrefersDark);
-  const [forcedHighContrast, setForcedHighContrast] = useState(
-    detectHighContrast
-  );
+  const [forcedHighContrast, setForcedHighContrast] =
+    useState(detectHighContrast);
 
   useEffect(() => {
     if (

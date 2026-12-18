@@ -29,10 +29,16 @@ export interface SlaMetricsSummary {
 /**
  * Computes SLA breach metrics while excluding outages flagged as scheduled maintenance.
  */
-export function calculateSlaMetrics(incidents: OutageIncident[]): SlaMetricsSummary {
+export function calculateSlaMetrics(
+  incidents: OutageIncident[]
+): SlaMetricsSummary {
   const totalIncidents = incidents.length;
-  const maintenanceIncidents = incidents.filter((item) => item.isScheduledMaintenance);
-  const unplannedIncidents = incidents.filter((item) => !item.isScheduledMaintenance);
+  const maintenanceIncidents = incidents.filter(
+    (item) => item.isScheduledMaintenance
+  );
+  const unplannedIncidents = incidents.filter(
+    (item) => !item.isScheduledMaintenance
+  );
 
   const breachedCount = unplannedIncidents.filter(
     (item) => item.durationMinutes > item.slaThresholdMinutes
@@ -42,7 +48,12 @@ export function calculateSlaMetrics(incidents: OutageIncident[]): SlaMetricsSumm
   const complianceRate =
     evaluatedIncidents === 0
       ? 100
-      : Number((((evaluatedIncidents - breachedCount) / evaluatedIncidents) * 100).toFixed(2));
+      : Number(
+          (
+            ((evaluatedIncidents - breachedCount) / evaluatedIncidents) *
+            100
+          ).toFixed(2)
+        );
 
   return {
     totalIncidents,
@@ -73,10 +84,13 @@ export const CreateOutageModal: React.FC<CreateOutageModalProps> = ({
   isSubmitting = false,
 }) => {
   const [title, setTitle] = useState('');
-  const [severity, setSeverity] = useState<'critical' | 'high' | 'medium' | 'low'>('medium');
+  const [severity, setSeverity] = useState<
+    'critical' | 'high' | 'medium' | 'low'
+  >('medium');
   const [durationMinutes, setDurationMinutes] = useState<number>(30);
   const [slaThresholdMinutes, setSlaThresholdMinutes] = useState<number>(60);
-  const [isScheduledMaintenance, setIsScheduledMaintenance] = useState<boolean>(false);
+  const [isScheduledMaintenance, setIsScheduledMaintenance] =
+    useState<boolean>(false);
 
   if (!isOpen) {
     return null;
@@ -113,7 +127,10 @@ export const CreateOutageModal: React.FC<CreateOutageModalProps> = ({
     >
       <div className="w-full max-w-md rounded-lg border border-gray-800 bg-gray-900 p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="create-outage-modal-title" className="text-lg font-semibold text-gray-100">
+          <h2
+            id="create-outage-modal-title"
+            className="text-lg font-semibold text-gray-100"
+          >
             Create Outage
           </h2>
           <button
@@ -127,7 +144,10 @@ export const CreateOutageModal: React.FC<CreateOutageModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="outage-title" className="mb-1 block text-sm font-medium text-gray-300">
+            <label
+              htmlFor="outage-title"
+              className="mb-1 block text-sm font-medium text-gray-300"
+            >
               Title
             </label>
             <input
@@ -153,7 +173,9 @@ export const CreateOutageModal: React.FC<CreateOutageModalProps> = ({
                 id="outage-severity"
                 value={severity}
                 onChange={(e) =>
-                  setSeverity(e.target.value as 'critical' | 'high' | 'medium' | 'low')
+                  setSeverity(
+                    e.target.value as 'critical' | 'high' | 'medium' | 'low'
+                  )
                 }
                 className="w-full rounded-md border border-gray-700 bg-gray-950 px-2.5 py-2 text-sm text-gray-100 focus:border-blue-500 focus:outline-none"
               >
@@ -208,9 +230,12 @@ export const CreateOutageModal: React.FC<CreateOutageModalProps> = ({
                 className="mt-0.5 h-4 w-4 rounded border-gray-600 bg-gray-900 text-blue-600 focus:ring-blue-500"
               />
               <span className="text-sm">
-                <span className="block font-medium text-gray-200">Scheduled Maintenance</span>
+                <span className="block font-medium text-gray-200">
+                  Scheduled Maintenance
+                </span>
                 <span className="block text-xs text-gray-400">
-                  Exclude this planned downtime window from SLA breach and penalty calculations.
+                  Exclude this planned downtime window from SLA breach and
+                  penalty calculations.
                 </span>
               </span>
             </label>
@@ -242,22 +267,28 @@ interface IncidentListProps {
   incidents: OutageIncident[];
 }
 
-export const OutageIncidentList: React.FC<IncidentListProps> = ({ incidents }) => {
+export const OutageIncidentList: React.FC<IncidentListProps> = ({
+  incidents,
+}) => {
   const metrics = calculateSlaMetrics(incidents);
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-4 rounded-lg border border-gray-800 bg-gray-900/70 px-4 py-3 text-xs text-gray-300">
         <span>
-          SLA Compliance: <strong className="text-gray-100">{metrics.complianceRate}%</strong>
+          SLA Compliance:{' '}
+          <strong className="text-gray-100">{metrics.complianceRate}%</strong>
         </span>
         <span>
-          Breaches: <strong className="text-red-400">{metrics.breachedCount}</strong> /{' '}
+          Breaches:{' '}
+          <strong className="text-red-400">{metrics.breachedCount}</strong> /{' '}
           {metrics.evaluatedIncidents} evaluated
         </span>
         <span>
           Excluded Maintenance:{' '}
-          <strong className="text-blue-300">{metrics.excludedMaintenanceCount}</strong>
+          <strong className="text-blue-300">
+            {metrics.excludedMaintenanceCount}
+          </strong>
         </span>
       </div>
 
@@ -268,10 +299,15 @@ export const OutageIncidentList: React.FC<IncidentListProps> = ({ incidents }) =
             incident.durationMinutes > incident.slaThresholdMinutes;
 
           return (
-            <li key={incident.id} className="flex items-center justify-between px-4 py-3">
+            <li
+              key={incident.id}
+              className="flex items-center justify-between px-4 py-3"
+            >
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-medium text-gray-100">{incident.title}</span>
+                  <span className="text-sm font-medium text-gray-100">
+                    {incident.title}
+                  </span>
                   {incident.isScheduledMaintenance && <MaintenanceBadge />}
                   {isBreached && (
                     <span className="inline-flex items-center rounded-full border border-red-500/30 bg-red-500/15 px-2 py-0.5 text-xs font-medium text-red-300">
@@ -280,11 +316,14 @@ export const OutageIncidentList: React.FC<IncidentListProps> = ({ incidents }) =
                   )}
                 </div>
                 <p className="text-xs text-gray-400">
-                  Severity: {incident.severity} · Duration: {incident.durationMinutes}m (SLA:{' '}
+                  Severity: {incident.severity} · Duration:{' '}
+                  {incident.durationMinutes}m (SLA:{' '}
                   {incident.slaThresholdMinutes}m)
                 </p>
               </div>
-              <span className="text-xs text-gray-500">{incident.createdAt}</span>
+              <span className="text-xs text-gray-500">
+                {incident.createdAt}
+              </span>
             </li>
           );
         })}
